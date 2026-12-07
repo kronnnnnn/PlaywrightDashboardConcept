@@ -38,7 +38,8 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
 - `intake-demo`: web submit → AWS receipt → Salesforce processing, with a callback back to the
   web car when Salesforce asks for another document, and a cleanup car (`finally`) that purges
   the test application afterwards. Passing, with flaky history.
-- `upload-receipt`: web submit → AWS receipt → web status check. Its status page was
+- `upload-receipt`: web submit → AWS receipt → web status check, then a cleanup car that purges
+  the smoke-test upload. Its status page was
   redesigned after its page object was generated, so the latest runs fail at a locator timeout.
   The dashboard marks `pages/StatusPage.mjs` **Stale**, and the Advisor's first card says to
   regenerate it.

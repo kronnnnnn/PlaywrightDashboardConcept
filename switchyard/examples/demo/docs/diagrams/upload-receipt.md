@@ -1,6 +1,6 @@
 # Train `upload-receipt`
 
-The short train — the web upload reaches the intake bucket. Nightly smoke check.
+The short train — the web upload reaches the intake bucket. Nightly smoke check; the smoke-test upload is always purged afterwards.
 
 - **Environments:** local
 - **MCP requests:** allowed in local
@@ -41,13 +41,30 @@ flowchart LR
     status__enter_reference --> status__check_status
     status__check_status --> status__read_status
   end
+  subgraph finally_["finally: always runs"]
+    direction LR
+    subgraph purge["purge · aws.purge_upload (aws)"]
+      direction TB
+      purge__delete_records["Delete the upload"]
+      purge__confirm_gone{{"Confirm nothing is left"}}
+      purge__delete_records --> purge__confirm_gone
+    end
+  end
   entry --> submit__open_form
   submit__read_confirmation ==>|"handoff: reference · wait ≤ 6s"| receipt__head_object
   submit__read_confirmation ==>|"handoff: reference"| status__open_status
+  submit__read_confirmation -.->|"cleanup reads: reference"| purge__delete_records
   receipt__verify_object -. "then" .-> status__open_status
   exit(["Outbound: manifest + notify"])
-  status__read_status --> exit
+  status__read_status -. "always" .-> purge__delete_records
+  purge__confirm_gone --> exit
 ```
+
+## Shape
+
+| car | runs |
+|---|---|
+| purge | after the main line, always (cleanup) |
 
 ## Handoffs
 
@@ -55,6 +72,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | submit | receipt | `reference` ← `{{ cars.submit.reference }}` | ≤ 6 s, every 0.5 s ×1.5 | — | stop |
 | submit | status | `reference` ← `{{ cars.submit.reference }}` | — | — | stop |
+| submit | purge | `reference` ← `{{ cars.submit.reference }}` | — | — | stop |
 
 ## Cars
 
@@ -197,3 +215,39 @@ flowchart TD
 | name | type | required | description |
 |---|---|---|---|
 | `status_text` | string | yes | What the status page shows the applicant |
+
+### purge · `aws.purge_upload`
+
+Deletes the test application's uploads, scan record and case, and checks nothing is left.
+
+- **System / adapter:** aws / `module` · timeout 10 s · retries 0 · side effects: deletes · requestable
+
+```mermaid
+flowchart TD
+  in(("in: reference"))
+  s__delete_records["Delete the upload"]
+  s__confirm_gone{{"Confirm nothing is left"}}
+  out(("handoff: removed"))
+  in --> s__delete_records
+  s__delete_records --> s__confirm_gone
+  s__confirm_gone --> out
+```
+
+**Steps**
+
+| # | step | kind | description |
+|---|---|---|---|
+| 1 | Delete the upload | action |  |
+| 2 | Confirm nothing is left | check |  |
+
+**Inputs**
+
+| name | type | required | description |
+|---|---|---|---|
+| `reference` | string | yes |  |
+
+**Outputs**
+
+| name | type | required | description |
+|---|---|---|---|
+| `removed` | string | yes | What was removed (bucket |

@@ -4,6 +4,8 @@ import * as G from "../dist/graphics.js";
 import { readFileSync, writeFileSync } from "node:fs";
 const P = G.CSS_PALETTE;
 const out = process.argv[2] ?? "gallery.html";
+// A dashboard screenshot in both themes (NAME.png and NAME-dark.png beside the page); the page shows the one that matches.
+const shot = (name, alt) => `<img class="shot l" src="${name}.png" alt="${alt}"><img class="shot d" src="${name}-dark.png" alt="${alt} (dark)">`;
 const STATUSES = ["design", "passed", "running", "broken", "failed", "error", "skipped"];
 const STLABEL = { design: "Design (no run)", passed: "Passed", running: "Running", broken: "Broken", failed: "Failed", error: "Error", skipped: "Skipped" };
 const css = readFileSync(new URL("../assets/dashboard.css", import.meta.url), "utf8").split("* { box-sizing")[0];
@@ -83,14 +85,14 @@ h += `</div></section>`;
 
 h += `<section id="trains"><h2>Trains</h2><p class="lede">Put together, a train reads left to right: trigger, cars in order, result. A break shows as a zig-zag between cars in the colour of the coupler's state.</p><div class="stack">`;
 for (const [name, d, t] of trains) h += `<figure class="tile wide"><div class="art scroll">${G.trainSvg(t, P)}</div><figcaption><b>${name}</b><span>${d}</span></figcaption><button class="copy" type="button">Copy SVG</button></figure>`;
-h += `</div><h3>In the dashboard</h3><p class="lede">The rail diagram uses the locomotive and caboose at its ends and a small car at the top left of each car. The Trains page shows each train as a strip.</p><img class="shot" src="rail-dashboard.png" alt="The rail diagram in the dashboard with locomotive, car icons and caboose"></section>`;
+h += `</div><h3>In the dashboard</h3><p class="lede">The rail diagram uses the locomotive and caboose at its ends and a small car at the top left of each car. The Trains page shows each train as a strip.</p>${shot("rail-dashboard", "The rail diagram in the dashboard with locomotive, car icons and caboose")}</section>`;
 
 h += `<section id="shapes"><h2>Train shapes</h2><p class="lede">A train need not be one straight line. In the rail diagram:</p><ul class="notes">
 <li><b>Parallel group</b> (<code>group:</code>): the cars stack in one column inside a dashed bracket labelled <i>⇉ parallel</i>. The line forks into each of them and joins after them: the next car waits for all.</li>
 <li><b>Optional</b> (<code>optional: true</code>): a dashed outline and an <i>optional</i> chip. If it fails or breaks, the run still passes and its summary says so; a car that needs its output is skipped.</li>
 <li><b>Condition</b> (<code>when:</code>): a purple-edged chip, <i>if params.priority is "high"</i>. When it doesn't hold, the car is skipped and the chip says why. It doesn't count against the run.</li>
-<li><b>Cleanup</b> (<code>finally:</code>): after a dotted <i>finally · always runs</i> divider, before the caboose. These cars run whatever happened, even after a failure; their own failure is reported and never changes the status.</li>
-</ul><img class="shot" src="rail-shapes.png" alt="The support-escalation train: a parallel group of email and Jira, an optional Slack car, a conditional escalation and a cleanup car after the finally divider"><img class="shot" src="rail-shapes-broken.png" alt="The same train when the Jira issue never appeared: the rest of the main line is skipped, the cleanup car still ran"></section>`;
+<li><b>Cleanup</b> (<code>finally:</code>): after a dotted <i>finally · always runs</i> divider, before the caboose. These cars run whatever happened, even after a failure; their own failure is reported and never changes the status. A cleanup car whose source produced nothing (no issue was ever opened, say) is skipped as <i>nothing to clean up</i>.</li>
+</ul>${shot("rail-shapes", "The support-escalation train: a parallel group of email and Jira, an optional Slack car, a conditional escalation and two cleanup cars after the finally divider")}${shot("rail-shapes-broken", "The same train when the Jira issue never appeared: the rest of the main line is skipped, closing the issue is skipped as nothing to clean up, and the withdraw still ran")}</section>`;
 
 h += `<section id="rules"><h2>Rules</h2><ol class="rules">
 <li><b>Shape says system, badge says status.</b> Never colour a whole car body by status, and never use a system colour on its own to mean anything about a run.</li>
@@ -131,7 +133,10 @@ table.grid td { background: var(--surface-1); border: 1px solid var(--border); b
 .stack { display: grid; gap: 12px; } .tile.wide .art { display: block; } .tile.wide .art svg { width: 100%; min-width: 640px; }
 .mono { color: var(--text-primary); display: inline-flex; } .favs { display: inline-flex; gap: 14px; align-items: end; }
 .notes, .rules { color: var(--text-secondary); max-width: 820px; } .rules li { margin: 8px 0; } .rules b { color: var(--text-primary); }
-.shot { width: 100%; border: 1px solid var(--border); border-radius: 10px; }
+.shot { width: 100%; border: 1px solid var(--border); border-radius: 10px; } .shot + .shot { margin-top: 12px; }
+.shot.d { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot.l { display: none; } :root:not([data-theme="light"]) .shot.d { display: block; } }
+:root[data-theme="dark"] .shot.l { display: none; } :root[data-theme="dark"] .shot.d { display: block; }
 table.tok { border-collapse: collapse; font-size: 13px; min-width: 520px; } table.tok td, table.tok th { padding: 6px 12px; border-bottom: 1px solid var(--border); text-align: left; } table.tok i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 8px; border: 1px solid var(--border); }
 code { font-size: 13px; }
 @media (max-width: 640px) { .tile.big { grid-column: auto; } .tiles { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }

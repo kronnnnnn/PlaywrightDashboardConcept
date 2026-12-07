@@ -3,7 +3,9 @@
 Companion to `DESIGN.md` section 8. That section says what each screen is for; this one says
 how it looks and behaves, so it can be reviewed or rebuilt without the code. The implementation
 is `assets/dashboard.css` (styles), `assets/dashboard.js` (the app) and `src/diagram.ts` (the
-rail diagram). Screenshots are in `docs/screenshots/` (1440 px wide, light unless named `-dark`).
+rail diagram). Screenshots are in `docs/screenshots/` (1440 px wide, light unless named `-dark`). The rail
+graphics in `docs/graphics/` come in pairs, `NAME.png` and `NAME-dark.png`, and the docs site and
+the gallery show the one that matches the reader's theme.
 
 The layout follows [Piwi](https://github.com/PiwiTests/piwi): a sidebar, health first,
 failures grouped by cause, every failure explained before its evidence. No Piwi code or

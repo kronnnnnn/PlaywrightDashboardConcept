@@ -119,6 +119,9 @@ test("portal_down: the web car fails, with a screenshot", async () => {
   assert.ok(shot, "screenshot recorded");
   assert.ok((await stat(join(c.root, shot))).size > 1000);
   assert.equal(m.cars[1].status, "skipped");
+  const purge = m.cars.find((v) => v.alias === "purge");
+  assert.equal(purge.status, "skipped");
+  assert.match(purge.skip_reason, /nothing to clean up: submit produced nothing/);
 });
 
 test("stale page object: the car fails at its locator, but the handoff into it held", async () => {
@@ -133,6 +136,11 @@ test("stale page object: the car fails at its locator, but the handoff into it h
   const into = m.couplings.find((c) => c.to === "status");
   assert.equal(into.held, true, "the reference reached the car; the car failed on its own");
   assert.equal(into.reason, undefined);
+  // The smoke upload is purged even though the train failed.
+  const purge = m.cars.at(-1);
+  assert.deepEqual([purge.alias, purge.cleanup, purge.status], ["purge", true, "passed"]);
+  assert.match(purge.outputs.removed, /bucket/);
+  assert.equal(m.status, "failed", "a cleanup car never changes the status");
 });
 
 test("bad params stop the train before it leaves", async () => {

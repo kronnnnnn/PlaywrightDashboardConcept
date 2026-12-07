@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "broken",
-  "started_at": "2026-12-01T19:56:28.463Z",
+  "started_at": "2026-12-01T20:02:58.417Z",
   "cars": [
     {
       "alias": "submit",
@@ -37,20 +37,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:28.756Z",
+          "started_at": "2026-12-01T20:02:58.710Z",
           "note": "site/intake.html",
           "duration_ms": 33
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:28.789Z",
+          "started_at": "2026-12-01T20:02:58.743Z",
           "duration_ms": 85
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:28.874Z",
+          "started_at": "2026-12-01T20:02:58.828Z",
           "duration_ms": 17
         },
         {
@@ -60,18 +60,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:28.891Z",
+          "started_at": "2026-12-01T20:02:58.845Z",
           "duration_ms": 47
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:28.938Z",
+          "started_at": "2026-12-01T20:02:58.892Z",
           "duration_ms": 309
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T19:56:28.467Z",
+      "started_at": "2026-12-01T20:02:58.421Z",
       "duration_ms": 789
     },
     {
@@ -90,13 +90,13 @@
         {
           "id": "head_object",
           "status": "failed",
-          "started_at": "2026-12-01T19:56:35.342Z",
+          "started_at": "2026-12-01T20:03:05.296Z",
           "note": "intake/INT-53SH5A/ — no object for INT-53SH5A in the intake bucket",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T19:56:29.260Z",
+      "started_at": "2026-12-01T20:02:59.214Z",
       "duration_ms": 6082,
       "error": "no object for INT-53SH5A in the intake bucket (waited 6 s)"
     },
@@ -129,20 +129,20 @@
         {
           "id": "delete_records",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:35.346Z",
+          "started_at": "2026-12-01T20:03:05.300Z",
           "note": "INT-53SH5A",
           "duration_ms": 0
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-12-01T19:56:35.346Z",
+          "started_at": "2026-12-01T20:03:05.300Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-12-01T19:56:35.344Z",
+      "started_at": "2026-12-01T20:03:05.298Z",
       "duration_ms": 2
     }
   ],
@@ -178,5 +178,5 @@
   ],
   "callbacks": [],
   "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-53SH5A in the intake bucket (waited 6 s)",
-  "finished_at": "2026-12-01T19:56:35.383Z"
+  "finished_at": "2026-12-01T20:03:05.337Z"
 }

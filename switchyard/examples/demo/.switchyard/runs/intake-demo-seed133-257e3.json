@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "failed",
-  "started_at": "2026-11-24T22:50:16.459Z",
+  "started_at": "2026-11-24T22:56:46.413Z",
   "cars": [
     {
       "alias": "submit",
@@ -33,38 +33,38 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-24T22:50:16.680Z",
+          "started_at": "2026-11-24T22:56:46.634Z",
           "note": "site/intake.html",
           "duration_ms": 35
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-24T22:50:16.715Z",
+          "started_at": "2026-11-24T22:56:46.669Z",
           "duration_ms": 77
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-24T22:50:16.792Z",
+          "started_at": "2026-11-24T22:56:46.746Z",
           "duration_ms": 13
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-24T22:50:16.805Z",
+          "started_at": "2026-11-24T22:56:46.759Z",
           "duration_ms": 44
         },
         {
           "id": "read_confirmation",
           "status": "failed",
-          "started_at": "2026-11-24T22:50:16.849Z",
+          "started_at": "2026-11-24T22:56:46.803Z",
           "note": "form rejected the submission: Service unavailable (503). Please try again later.",
           "duration_ms": 298
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-24T22:50:16.463Z",
+      "started_at": "2026-11-24T22:56:46.417Z",
       "duration_ms": 756,
       "error": "form rejected the submission: Service unavailable (503). Please try again later."
     },
@@ -110,5 +110,5 @@
   "couplings": [],
   "callbacks": [],
   "summary": "submit (web.submit_intake_form) failed: form rejected the submission: Service unavailable (503). Please try again later.",
-  "finished_at": "2026-11-24T22:50:17.277Z"
+  "finished_at": "2026-11-24T22:56:47.231Z"
 }

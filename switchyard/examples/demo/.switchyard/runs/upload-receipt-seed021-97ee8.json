@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-06T02:07:17.828Z",
+  "started_at": "2026-12-06T02:13:47.782Z",
   "cars": [
     {
       "alias": "submit",
@@ -25,32 +25,32 @@
         "document_type": "claim_form",
         "scenario": "happy",
         "applicant_name": "Smoke Test",
-        "email": "smoke+20261207123059@example.test"
+        "email": "smoke+20261207144807@example.test"
       },
       "outputs": {
-        "reference": "INT-FFELRL",
-        "submitted_at": "2026-12-07T12:31:00.583Z",
+        "reference": "INT-1IDVRI",
+        "submitted_at": "2026-12-07T14:48:08.818Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:18.056Z",
+          "started_at": "2026-12-06T02:13:48.075Z",
           "note": "site/intake.html",
-          "duration_ms": 54
+          "duration_ms": 63
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:18.110Z",
-          "duration_ms": 71
+          "started_at": "2026-12-06T02:13:48.138Z",
+          "duration_ms": 109
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:18.181Z",
-          "duration_ms": 16
+          "started_at": "2026-12-06T02:13:48.247Z",
+          "duration_ms": 22
         },
         {
           "id": "attach_supplement",
@@ -59,19 +59,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:18.197Z",
-          "duration_ms": 49
+          "started_at": "2026-12-06T02:13:48.269Z",
+          "duration_ms": 52
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:18.246Z",
-          "duration_ms": 296
+          "started_at": "2026-12-06T02:13:48.321Z",
+          "duration_ms": 305
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T02:07:17.830Z",
-      "duration_ms": 719
+      "started_at": "2026-12-06T02:13:47.786Z",
+      "duration_ms": 848
     },
     {
       "alias": "receipt",
@@ -81,32 +81,32 @@
       "status": "passed",
       "attempts": 3,
       "inputs": {
-        "reference": "INT-FFELRL"
+        "reference": "INT-1IDVRI"
       },
       "outputs": {
-        "key": "intake/INT-FFELRL/document.pdf",
+        "key": "intake/INT-1IDVRI/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-07T12:31:01.285Z"
+        "received_at": "2026-12-07T14:48:09.519Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:19.808Z",
-          "note": "intake/INT-FFELRL/",
+          "started_at": "2026-12-06T02:13:49.895Z",
+          "note": "intake/INT-1IDVRI/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:19.809Z",
+          "started_at": "2026-12-06T02:13:49.896Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T02:07:18.550Z",
-      "duration_ms": 1259
+      "started_at": "2026-12-06T02:13:48.636Z",
+      "duration_ms": 1260
     },
     {
       "alias": "status",
@@ -116,7 +116,7 @@
       "status": "passed",
       "attempts": 1,
       "inputs": {
-        "reference": "INT-FFELRL"
+        "reference": "INT-1IDVRI"
       },
       "outputs": {
         "status_text": "Received: we have your document and will process it shortly."
@@ -125,33 +125,66 @@
         {
           "id": "open_status",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:19.848Z",
+          "started_at": "2026-12-06T02:13:49.933Z",
           "note": "site/status.html",
-          "duration_ms": 25
+          "duration_ms": 23
         },
         {
           "id": "enter_reference",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:19.873Z",
-          "note": "INT-FFELRL",
-          "duration_ms": 48
+          "started_at": "2026-12-06T02:13:49.956Z",
+          "note": "INT-1IDVRI",
+          "duration_ms": 27
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:19.921Z",
-          "duration_ms": 44
+          "started_at": "2026-12-06T02:13:49.983Z",
+          "duration_ms": 46
         },
         {
           "id": "read_status",
           "status": "passed",
-          "started_at": "2026-12-06T02:07:19.965Z",
-          "duration_ms": 12
+          "started_at": "2026-12-06T02:13:50.029Z",
+          "duration_ms": 10
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T02:07:19.812Z",
-      "duration_ms": 171
+      "started_at": "2026-12-06T02:13:49.897Z",
+      "duration_ms": 146
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-1IDVRI"
+      },
+      "outputs": {
+        "removed": "bucket, scan"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-06T02:13:50.046Z",
+          "note": "INT-1IDVRI",
+          "duration_ms": 1
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-06T02:13:50.047Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-06T02:13:50.044Z",
+      "duration_ms": 3
     }
   ],
   "couplings": [
@@ -162,11 +195,11 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-FFELRL"
+        "reference": "INT-1IDVRI"
       },
       "held": true,
       "attempts": 3,
-      "waited_ms": 1259
+      "waited_ms": 1260
     },
     {
       "from": [
@@ -175,14 +208,27 @@
       "to": "status",
       "visit": 1,
       "carried": {
-        "reference": "INT-FFELRL"
+        "reference": "INT-1IDVRI"
       },
       "held": true,
       "attempts": 1,
-      "waited_ms": 171
+      "waited_ms": 146
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-1IDVRI"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
     }
   ],
   "callbacks": [],
-  "summary": "2/2 couplings held",
-  "finished_at": "2026-12-06T02:07:20.028Z"
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-12-06T02:13:50.084Z"
 }

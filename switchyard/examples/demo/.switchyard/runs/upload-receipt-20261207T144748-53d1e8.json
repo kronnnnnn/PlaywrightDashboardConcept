@@ -1,5 +1,5 @@
 {
-  "run_id": "upload-receipt-20261207T123044-d0ac14",
+  "run_id": "upload-receipt-20261207T144748-53d1e8",
   "train": "upload-receipt",
   "train_version": 1,
   "env": "local",
@@ -11,7 +11,7 @@
     "by": "cli"
   },
   "status": "passed",
-  "started_at": "2026-12-07T12:30:44.275Z",
+  "started_at": "2026-12-07T14:47:48.302Z",
   "cars": [
     {
       "alias": "submit",
@@ -24,32 +24,32 @@
         "document_type": "claim_form",
         "scenario": "happy",
         "applicant_name": "Smoke Test",
-        "email": "smoke+20261207123044@example.test"
+        "email": "smoke+20261207144748@example.test"
       },
       "outputs": {
-        "reference": "INT-FFPMP3",
-        "submitted_at": "2026-12-07T12:30:44.989Z",
+        "reference": "INT-6UXPPX",
+        "submitted_at": "2026-12-07T14:47:49.087Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:44.501Z",
+          "started_at": "2026-12-07T14:47:48.559Z",
           "note": "site/intake.html",
-          "duration_ms": 62
+          "duration_ms": 30
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:44.563Z",
-          "duration_ms": 66
+          "started_at": "2026-12-07T14:47:48.589Z",
+          "duration_ms": 124
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:44.629Z",
-          "duration_ms": 18
+          "started_at": "2026-12-07T14:47:48.713Z",
+          "duration_ms": 26
         },
         {
           "id": "attach_supplement",
@@ -58,19 +58,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:44.647Z",
-          "duration_ms": 42
+          "started_at": "2026-12-07T14:47:48.739Z",
+          "duration_ms": 38
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:44.689Z",
-          "duration_ms": 299
+          "started_at": "2026-12-07T14:47:48.778Z",
+          "duration_ms": 309
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T12:30:44.277Z",
-      "duration_ms": 718
+      "started_at": "2026-12-07T14:47:48.305Z",
+      "duration_ms": 796
     },
     {
       "alias": "receipt",
@@ -80,31 +80,31 @@
       "status": "passed",
       "attempts": 3,
       "inputs": {
-        "reference": "INT-FFPMP3"
+        "reference": "INT-6UXPPX"
       },
       "outputs": {
-        "key": "intake/INT-FFPMP3/document.pdf",
+        "key": "intake/INT-6UXPPX/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-07T12:30:45.689Z"
+        "received_at": "2026-12-07T14:47:49.789Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:46.256Z",
-          "note": "intake/INT-FFPMP3/",
-          "duration_ms": 0
+          "started_at": "2026-12-07T14:47:50.363Z",
+          "note": "intake/INT-6UXPPX/",
+          "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:46.256Z",
+          "started_at": "2026-12-07T14:47:50.364Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T12:30:44.996Z",
+      "started_at": "2026-12-07T14:47:49.104Z",
       "duration_ms": 1260
     },
     {
@@ -115,7 +115,7 @@
       "status": "passed",
       "attempts": 1,
       "inputs": {
-        "reference": "INT-FFPMP3"
+        "reference": "INT-6UXPPX"
       },
       "outputs": {
         "status_text": "Received: we have your document and will process it shortly."
@@ -124,33 +124,66 @@
         {
           "id": "open_status",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:46.291Z",
+          "started_at": "2026-12-07T14:47:50.407Z",
           "note": "site/status.html",
-          "duration_ms": 21
+          "duration_ms": 22
         },
         {
           "id": "enter_reference",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:46.312Z",
-          "note": "INT-FFPMP3",
-          "duration_ms": 25
+          "started_at": "2026-12-07T14:47:50.429Z",
+          "note": "INT-6UXPPX",
+          "duration_ms": 36
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:46.337Z",
-          "duration_ms": 51
+          "started_at": "2026-12-07T14:47:50.465Z",
+          "duration_ms": 46
         },
         {
           "id": "read_status",
           "status": "passed",
-          "started_at": "2026-12-07T12:30:46.388Z",
-          "duration_ms": 9
+          "started_at": "2026-12-07T14:47:50.511Z",
+          "duration_ms": 15
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T12:30:46.257Z",
-      "duration_ms": 150
+      "started_at": "2026-12-07T14:47:50.366Z",
+      "duration_ms": 167
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-6UXPPX"
+      },
+      "outputs": {
+        "removed": "bucket, scan"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-07T14:47:50.539Z",
+          "note": "INT-6UXPPX",
+          "duration_ms": 2
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-07T14:47:50.541Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T14:47:50.536Z",
+      "duration_ms": 6
     }
   ],
   "couplings": [
@@ -161,7 +194,7 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-FFPMP3"
+        "reference": "INT-6UXPPX"
       },
       "held": true,
       "attempts": 3,
@@ -174,14 +207,27 @@
       "to": "status",
       "visit": 1,
       "carried": {
-        "reference": "INT-FFPMP3"
+        "reference": "INT-6UXPPX"
       },
       "held": true,
       "attempts": 1,
-      "waited_ms": 150
+      "waited_ms": 167
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-6UXPPX"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 6
     }
   ],
   "callbacks": [],
-  "summary": "2/2 couplings held",
-  "finished_at": "2026-12-07T12:30:46.448Z"
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-12-07T14:47:50.596Z"
 }

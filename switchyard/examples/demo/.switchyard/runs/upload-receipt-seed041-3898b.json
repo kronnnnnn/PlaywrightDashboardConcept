@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-03T15:33:10.579Z",
+  "started_at": "2026-12-03T15:39:40.533Z",
   "cars": [
     {
       "alias": "submit",
@@ -25,32 +25,32 @@
         "document_type": "claim_form",
         "scenario": "happy",
         "applicant_name": "Smoke Test",
-        "email": "smoke+20261207123041@example.test"
+        "email": "smoke+20261207144744@example.test"
       },
       "outputs": {
-        "reference": "INT-WSRLUI",
-        "submitted_at": "2026-12-07T12:30:42.622Z",
+        "reference": "INT-54S22E",
+        "submitted_at": "2026-12-07T14:47:45.594Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:10.867Z",
+          "started_at": "2026-12-03T15:39:40.761Z",
           "note": "site/intake.html",
-          "duration_ms": 81
+          "duration_ms": 30
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:10.948Z",
-          "duration_ms": 93
+          "started_at": "2026-12-03T15:39:40.791Z",
+          "duration_ms": 74
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:11.041Z",
-          "duration_ms": 16
+          "started_at": "2026-12-03T15:39:40.865Z",
+          "duration_ms": 19
         },
         {
           "id": "attach_supplement",
@@ -59,19 +59,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:11.057Z",
-          "duration_ms": 52
+          "started_at": "2026-12-03T15:39:40.884Z",
+          "duration_ms": 37
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:11.109Z",
-          "duration_ms": 299
+          "started_at": "2026-12-03T15:39:40.921Z",
+          "duration_ms": 304
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-03T15:33:10.581Z",
-      "duration_ms": 835
+      "started_at": "2026-12-03T15:39:40.535Z",
+      "duration_ms": 698
     },
     {
       "alias": "receipt",
@@ -81,32 +81,32 @@
       "status": "passed",
       "attempts": 3,
       "inputs": {
-        "reference": "INT-WSRLUI"
+        "reference": "INT-54S22E"
       },
       "outputs": {
-        "key": "intake/INT-WSRLUI/document.pdf",
+        "key": "intake/INT-54S22E/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-07T12:30:43.323Z"
+        "received_at": "2026-12-07T14:47:46.295Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:12.678Z",
-          "note": "intake/INT-WSRLUI/",
-          "duration_ms": 1
+          "started_at": "2026-12-03T15:39:42.492Z",
+          "note": "intake/INT-54S22E/",
+          "duration_ms": 0
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:12.679Z",
-          "duration_ms": 0
+          "started_at": "2026-12-03T15:39:42.492Z",
+          "duration_ms": 1
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-03T15:33:11.418Z",
-      "duration_ms": 1261
+      "started_at": "2026-12-03T15:39:41.235Z",
+      "duration_ms": 1258
     },
     {
       "alias": "status",
@@ -116,7 +116,7 @@
       "status": "passed",
       "attempts": 1,
       "inputs": {
-        "reference": "INT-WSRLUI"
+        "reference": "INT-54S22E"
       },
       "outputs": {
         "status_text": "Received: we have your document and will process it shortly."
@@ -125,33 +125,66 @@
         {
           "id": "open_status",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:12.716Z",
+          "started_at": "2026-12-03T15:39:42.532Z",
           "note": "site/status.html",
-          "duration_ms": 19
+          "duration_ms": 15
         },
         {
           "id": "enter_reference",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:12.735Z",
-          "note": "INT-WSRLUI",
-          "duration_ms": 34
+          "started_at": "2026-12-03T15:39:42.547Z",
+          "note": "INT-54S22E",
+          "duration_ms": 23
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:12.769Z",
-          "duration_ms": 38
+          "started_at": "2026-12-03T15:39:42.571Z",
+          "duration_ms": 49
         },
         {
           "id": "read_status",
           "status": "passed",
-          "started_at": "2026-12-03T15:33:12.807Z",
-          "duration_ms": 9
+          "started_at": "2026-12-03T15:39:42.620Z",
+          "duration_ms": 10
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-03T15:33:12.680Z",
+      "started_at": "2026-12-03T15:39:42.494Z",
       "duration_ms": 142
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-54S22E"
+      },
+      "outputs": {
+        "removed": "bucket, scan"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-03T15:39:42.642Z",
+          "note": "INT-54S22E",
+          "duration_ms": 2
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-03T15:39:42.644Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-03T15:39:42.641Z",
+      "duration_ms": 3
     }
   ],
   "couplings": [
@@ -162,11 +195,11 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-WSRLUI"
+        "reference": "INT-54S22E"
       },
       "held": true,
       "attempts": 3,
-      "waited_ms": 1261
+      "waited_ms": 1258
     },
     {
       "from": [
@@ -175,14 +208,27 @@
       "to": "status",
       "visit": 1,
       "carried": {
-        "reference": "INT-WSRLUI"
+        "reference": "INT-54S22E"
       },
       "held": true,
       "attempts": 1,
       "waited_ms": 142
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-54S22E"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
     }
   ],
   "callbacks": [],
-  "summary": "2/2 couplings held",
-  "finished_at": "2026-12-03T15:33:12.860Z"
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-12-03T15:39:42.681Z"
 }

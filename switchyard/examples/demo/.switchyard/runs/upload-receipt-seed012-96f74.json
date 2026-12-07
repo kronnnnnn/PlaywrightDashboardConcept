@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-07T10:39:52.140Z",
+  "started_at": "2026-12-07T10:46:22.094Z",
   "cars": [
     {
       "alias": "submit",
@@ -25,32 +25,32 @@
         "document_type": "claim_form",
         "scenario": "happy",
         "applicant_name": "Smoke Test",
-        "email": "smoke+20261207123052@example.test"
+        "email": "smoke+20261207144758@example.test"
       },
       "outputs": {
-        "reference": "INT-0J2DPN",
-        "submitted_at": "2026-12-07T12:30:52.861Z",
+        "reference": "INT-N49HVA",
+        "submitted_at": "2026-12-07T14:47:59.088Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:52.356Z",
+          "started_at": "2026-12-07T10:46:22.355Z",
           "note": "site/intake.html",
-          "duration_ms": 53
+          "duration_ms": 44
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:52.409Z",
-          "duration_ms": 95
+          "started_at": "2026-12-07T10:46:22.399Z",
+          "duration_ms": 91
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:52.504Z",
-          "duration_ms": 15
+          "started_at": "2026-12-07T10:46:22.490Z",
+          "duration_ms": 19
         },
         {
           "id": "attach_supplement",
@@ -59,19 +59,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:52.519Z",
-          "duration_ms": 53
+          "started_at": "2026-12-07T10:46:22.509Z",
+          "duration_ms": 43
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:52.572Z",
-          "duration_ms": 304
+          "started_at": "2026-12-07T10:46:22.552Z",
+          "duration_ms": 298
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T10:39:52.142Z",
-      "duration_ms": 743
+      "started_at": "2026-12-07T10:46:22.097Z",
+      "duration_ms": 759
     },
     {
       "alias": "receipt",
@@ -81,32 +81,32 @@
       "status": "passed",
       "attempts": 3,
       "inputs": {
-        "reference": "INT-0J2DPN"
+        "reference": "INT-N49HVA"
       },
       "outputs": {
-        "key": "intake/INT-0J2DPN/document.pdf",
+        "key": "intake/INT-N49HVA/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-07T12:30:53.561Z"
+        "received_at": "2026-12-07T14:47:59.788Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:54.145Z",
-          "note": "intake/INT-0J2DPN/",
-          "duration_ms": 1
+          "started_at": "2026-12-07T10:46:24.115Z",
+          "note": "intake/INT-N49HVA/",
+          "duration_ms": 0
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:54.146Z",
-          "duration_ms": 0
+          "started_at": "2026-12-07T10:46:24.115Z",
+          "duration_ms": 1
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T10:39:52.886Z",
-      "duration_ms": 1261
+      "started_at": "2026-12-07T10:46:22.858Z",
+      "duration_ms": 1258
     },
     {
       "alias": "status",
@@ -116,7 +116,7 @@
       "status": "passed",
       "attempts": 1,
       "inputs": {
-        "reference": "INT-0J2DPN"
+        "reference": "INT-N49HVA"
       },
       "outputs": {
         "status_text": "Received: we have your document and will process it shortly."
@@ -125,33 +125,66 @@
         {
           "id": "open_status",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:54.188Z",
+          "started_at": "2026-12-07T10:46:24.165Z",
           "note": "site/status.html",
-          "duration_ms": 22
+          "duration_ms": 27
         },
         {
           "id": "enter_reference",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:54.210Z",
-          "note": "INT-0J2DPN",
-          "duration_ms": 26
+          "started_at": "2026-12-07T10:46:24.192Z",
+          "note": "INT-N49HVA",
+          "duration_ms": 35
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:54.236Z",
-          "duration_ms": 52
+          "started_at": "2026-12-07T10:46:24.227Z",
+          "duration_ms": 45
         },
         {
           "id": "read_status",
           "status": "passed",
-          "started_at": "2026-12-07T10:39:54.288Z",
-          "duration_ms": 12
+          "started_at": "2026-12-07T10:46:24.272Z",
+          "duration_ms": 14
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T10:39:54.148Z",
-      "duration_ms": 158
+      "started_at": "2026-12-07T10:46:24.117Z",
+      "duration_ms": 177
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-N49HVA"
+      },
+      "outputs": {
+        "removed": "bucket, scan"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-07T10:46:24.298Z",
+          "note": "INT-N49HVA",
+          "duration_ms": 2
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-07T10:46:24.300Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T10:46:24.296Z",
+      "duration_ms": 4
     }
   ],
   "couplings": [
@@ -162,11 +195,11 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-0J2DPN"
+        "reference": "INT-N49HVA"
       },
       "held": true,
       "attempts": 3,
-      "waited_ms": 1261
+      "waited_ms": 1258
     },
     {
       "from": [
@@ -175,14 +208,27 @@
       "to": "status",
       "visit": 1,
       "carried": {
-        "reference": "INT-0J2DPN"
+        "reference": "INT-N49HVA"
       },
       "held": true,
       "attempts": 1,
-      "waited_ms": 158
+      "waited_ms": 177
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-N49HVA"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 4
     }
   ],
   "callbacks": [],
-  "summary": "2/2 couplings held",
-  "finished_at": "2026-12-07T10:39:54.358Z"
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-12-07T10:46:24.343Z"
 }

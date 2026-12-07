@@ -1,5 +1,5 @@
 train: upload-receipt
-description: The short train — the web upload reaches the intake bucket. Nightly smoke check.
+description: The short train — the web upload reaches the intake bucket. Nightly smoke check; the smoke-test upload is always purged afterwards.
 owner: qa-automation
 environments: [local]
 params:
@@ -19,5 +19,12 @@ cars:
       wait: { timeout_s: 6, interval_s: 0.5 }
   - use: web.check_status
     as: status
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+# Cleanup: the nightly smoke upload never piles up in the bucket, even on the
+# nights the status page breaks. Skipped when the portal gave no reference.
+finally:
+  - use: aws.purge_upload
+    as: purge
     couple:
       carry: { reference: "{{ cars.submit.reference }}" }
