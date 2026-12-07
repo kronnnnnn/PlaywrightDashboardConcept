@@ -136,6 +136,13 @@ export function mermaidTrain(train: TrainSpec, catalog: Catalog, manifest?: Mani
     if (to.cleanup && !fromC.cleanup && h.keys.length) L.push(`  ${last(h.from)} -.->|"${mq(`cleanup reads: ${h.keys.join(", ")}`)}"| ${first(h.to)}`);
     else if (!(to.cleanup && !fromC.cleanup)) L.push(`  ${last(h.from)} ==>|"${mq(label + (wait ? ` · wait ≤ ${wait.timeout_s}s` : ""))}"| ${first(h.to)}`);
   }
+  // Order: a main-line car with no handoff from the column before it still runs after it.
+  const hs = handoffs(train, cars);
+  for (const c of cars) {
+    if (c.col === 0 || c.cleanup) continue;
+    const fed = hs.some((h) => h.to === c.alias && cars.find((o) => o.alias === h.from)!.col === c.col - 1);
+    if (!fed) for (const pc of cars.filter((o) => o.col === c.col - 1)) L.push(`  ${last(pc.alias)} -. "then" .-> ${first(c.alias)}`);
+  }
   for (const c of cars) {
     for (const cb of c.tc.callbacks) {
       const step = c.steps.find((s) => s.emits.includes(cb.on)) ?? c.steps[c.steps.length - 1];

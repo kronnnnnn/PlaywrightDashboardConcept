@@ -44,6 +44,7 @@ flowchart LR
   entry --> submit__open_form
   submit__read_confirmation ==>|"handoff: reference · wait ≤ 6s"| receipt__head_object
   submit__read_confirmation ==>|"handoff: reference"| status__open_status
+  receipt__verify_object -. "then" .-> status__open_status
   exit(["Outbound: manifest + notify"])
   status__read_status --> exit
 ```

@@ -70,6 +70,7 @@ flowchart LR
   issue__match ==>|"handoff: key · wait ≤ 4s"| notice__request
   issue__match ==>|"handoff: key"| escalate__request
   submit__read_reference -.->|"cleanup reads: reference"| withdraw__withdraw
+  notice__extract -. "then" .-> escalate__request
   exit(["Outbound: manifest + notify"])
   escalate__match -. "always" .-> withdraw__withdraw
   withdraw__confirm_gone --> exit

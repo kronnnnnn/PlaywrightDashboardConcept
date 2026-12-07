@@ -50,6 +50,7 @@ flowchart LR
   submit__read_reference ==>|"handoff: reference · wait ≤ 6s"| issue__request
   submit__read_reference ==>|"handoff: reference · wait ≤ 6s"| notice__request
   issue__match ==>|"handoff: key · wait ≤ 6s"| notice__request
+  email__extract -. "then" .-> issue__request
   exit(["Outbound: manifest + notify"])
   notice__extract --> exit
 ```
