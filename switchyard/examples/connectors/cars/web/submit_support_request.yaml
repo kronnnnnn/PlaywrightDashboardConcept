@@ -1,0 +1,18 @@
+car: web.submit_support_request
+system: web
+adapter: playwright
+description: Submits the support form and returns the request reference.
+requestable: true
+side_effects: creates
+timeout_s: 60
+inputs:
+  name: { type: string }
+  email: { type: string }
+  message: { type: string }
+outputs:
+  reference: { type: string }
+  email: { type: string }
+config:
+  module: cars/web/submit_support_request.mjs
+  start_url: "{{ env.base_url }}"
+  trace: on-failure

@@ -1,0 +1,17 @@
+car: web.sign_up
+system: web
+adapter: playwright
+description: Signs up with a test phone number and returns the account email.
+requestable: true
+side_effects: creates
+timeout_s: 60
+inputs:
+  email: { type: string }
+  phone: { type: string }
+outputs:
+  email: { type: string }
+  phone: { type: string }
+config:
+  module: cars/web/sign_up.mjs
+  start_url: "{{ env.base_url }}"
+  trace: on-failure

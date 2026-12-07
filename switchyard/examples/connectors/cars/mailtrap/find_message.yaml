@@ -1,0 +1,42 @@
+# Sample car for Mailtrap (mailtrap.find_message). Edit the config, keep the secrets in secrets.
+car: mailtrap.find_message
+system: mailtrap
+adapter: mailtrap.find_message
+description: Find an email in a Mailtrap sandbox inbox.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+  from:
+    type: string
+    required: false
+  text:
+    type: string
+    required: false
+  links:
+    type: array
+    required: false
+  first_link:
+    type: string
+    required: false
+config:
+  api_token: "{{ secrets.mailtrap_token }}"
+  account_id: "{{ env.mailtrap_account }}"
+  inbox_id: "{{ env.mailtrap_inbox }}"
+  search: "{{ inputs.email }}"
+  where:
+    subject:
+      contains: receipt

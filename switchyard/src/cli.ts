@@ -12,6 +12,7 @@
  *   timetable                    the timetable as crontab lines
  *   schema [--out DIR]           JSON Schemas for car, train, timetable, yard, manifest
  *   mcp                          MCP server on stdio
+ *   connectors [id]              the bundled third-party connectors (--docs FILE, --cars DIR)
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
@@ -60,6 +61,8 @@ const HELP = `switchyard <command> [--yard DIR]
   timetable                  the timetable as crontab lines
   schema [--out DIR]         JSON Schemas (for the crawler that writes cars)
   mcp                        MCP server on stdio
+  connectors [ID]            third-party connectors and their operations; with an id, a sample car per operation
+                             [--docs FILE] writes the reference, [--cars DIR] writes the sample cars
 
 The yard is --yard, else $SWITCHYARD_YARD, else the current folder.`;
 
@@ -158,6 +161,43 @@ async function main(): Promise<number> {
         await writeFile(join(out, `${name}.schema.json`), JSON.stringify(z.toJSONSchema(s, { io: "input", unrepresentable: "any" }), null, 2));
       }
       console.log(`wrote ${Object.keys(PUBLISHED_SCHEMAS).length} schemas to ${relative(process.cwd(), out)}`);
+      return 0;
+    }
+    case "connectors": {
+      const { CONNECTORS } = await import("./connectors/index.js");
+      const { connectorList, connectorsMarkdown, sampleCar } = await import("./connectors/docs.js");
+      const YAML = (await import("yaml")).default;
+      if (a.flags.docs) {
+        const file = resolve(a.flags.docs);
+        await mkdir(dirname(file), { recursive: true });
+        await writeFile(file, connectorsMarkdown());
+        console.log(`wrote ${relative(process.cwd(), file)}`);
+        return 0;
+      }
+      const pick = a.pos[0] ? CONNECTORS.filter((c) => c.id === a.pos[0]) : CONNECTORS;
+      if (a.pos[0] && !pick.length) {
+        console.error(`no connector "${a.pos[0]}". Known: ${CONNECTORS.map((c) => c.id).join(", ")}`);
+        return 1;
+      }
+      if (a.flags.cars) {
+        let count = 0;
+        for (const c of pick)
+          for (const op of c.ops) {
+            const car = sampleCar(c, op);
+            const dir = resolve(a.flags.cars, String(car.system));
+            await mkdir(dir, { recursive: true });
+            await writeFile(join(dir, `${op.id}.yaml`), `# Sample car for ${c.name} (${c.id}.${op.id}). Edit the config, keep the secrets in secrets.\n` + YAML.stringify(car, { lineWidth: 0 }));
+            count++;
+          }
+        console.log(`wrote ${count} sample car(s) to ${relative(process.cwd(), resolve(a.flags.cars))}`);
+        return 0;
+      }
+      if (!a.pos[0]) {
+        console.log(connectorList());
+        console.log(`\n${CONNECTORS.length} connectors. \`switchyard connectors <id>\` shows sample cars; --docs FILE writes the reference.`);
+        return 0;
+      }
+      for (const op of pick[0].ops) console.log(`# ${pick[0].id}.${op.id}: ${op.description}\n---\n${YAML.stringify(sampleCar(pick[0], op), { lineWidth: 0 })}`);
       return 0;
     }
     case "mcp":

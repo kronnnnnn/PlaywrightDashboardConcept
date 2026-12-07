@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsc -p .",
     "test": "npm run build && node --test test/*.test.mjs",
-    "validate": "node dist/cli.js validate --yard examples/demo && node dist/cli.js validate --yard examples/intake",
+    "validate": "node dist/cli.js validate --yard examples/demo && node dist/cli.js validate --yard examples/intake && node dist/cli.js validate --yard examples/connectors",
     "demo": "node dist/cli.js run intake-demo --yard examples/demo --env local --param scenario=needs_info",
     "mcp": "node dist/cli.js mcp"
   },

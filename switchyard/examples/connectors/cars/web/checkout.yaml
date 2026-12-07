@@ -1,0 +1,17 @@
+car: web.checkout
+system: web
+adapter: playwright
+description: Buys the test product with a Stripe test card.
+requestable: true
+side_effects: creates
+timeout_s: 60
+inputs:
+  email: { type: string }
+outputs:
+  reference: { type: string }
+  email: { type: string }
+  order_total: { type: string }
+config:
+  module: cars/web/checkout.mjs
+  start_url: "{{ env.base_url }}"
+  trace: on-failure

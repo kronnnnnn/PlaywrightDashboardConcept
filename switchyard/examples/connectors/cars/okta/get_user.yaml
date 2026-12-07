@@ -1,0 +1,31 @@
+# Sample car for Okta (okta.get_user). Edit the config, keep the secrets in secrets.
+car: okta.get_user
+system: okta
+adapter: okta.get_user
+description: Check an Okta user.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+outputs:
+  id:
+    type: string
+    required: false
+  status:
+    type: string
+    required: false
+  login:
+    type: string
+    required: false
+  profile:
+    type: object
+    required: false
+  created:
+    type: string
+    required: false
+config:
+  domain: acme.okta.com
+  api_token: "{{ secrets.okta_token }}"
+  login: "{{ inputs.email }}"
+  status: PROVISIONED,ACTIVE
+  fail_status: SUSPENDED,DEPROVISIONED

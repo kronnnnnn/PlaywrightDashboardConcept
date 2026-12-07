@@ -1,0 +1,21 @@
+# Sample car for Slack (slack.post_message). Edit the config, keep the secrets in secrets.
+car: slack.post_message
+system: slack
+adapter: slack.post_message
+description: Post a message to a Slack channel.
+side_effects: creates
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  ts:
+    type: string
+    required: false
+  channel:
+    type: string
+    required: false
+config:
+  bot_token: "{{ secrets.slack_bot_token }}"
+  channel: "{{ env.slack_test_channel }}"
+  text: "Run {{ run.id }}: order {{ inputs.reference }} submitted"

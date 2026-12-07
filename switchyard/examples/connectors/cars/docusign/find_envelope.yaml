@@ -1,0 +1,31 @@
+# Sample car for DocuSign (docusign.find_envelope). Edit the config, keep the secrets in secrets.
+car: docusign.find_envelope
+system: docusign
+adapter: docusign.find_envelope
+description: Find a DocuSign envelope.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  status:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+config:
+  account_id: "{{ env.docusign_account }}"
+  access_token: "{{ secrets.docusign_token }}"
+  base_uri: https://demo.docusign.net
+  search_text: "{{ inputs.email }}"
+  status: sent,delivered,completed

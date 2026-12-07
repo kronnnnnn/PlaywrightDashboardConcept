@@ -1,0 +1,17 @@
+car: web.request_contract
+system: web
+adapter: playwright
+description: Requests a contract for signature.
+requestable: true
+side_effects: creates
+timeout_s: 60
+inputs:
+  email: { type: string }
+  company: { type: string }
+outputs:
+  reference: { type: string }
+  email: { type: string }
+config:
+  module: cars/web/request_contract.mjs
+  start_url: "{{ env.base_url }}"
+  trace: on-failure

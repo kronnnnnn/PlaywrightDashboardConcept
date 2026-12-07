@@ -50,8 +50,8 @@ flowchart LR
   end
   inbound(["Inbound: timetable / CI / CLI / MCP"]) --> engine
   yard --> engine["Engine<br/>couple · wait · expect · callback"]
-  engine <--> adapters["Adapters<br/>playwright · aws.s3-object · aws.dynamodb-item<br/>salesforce.soql · salesforce.rest · http · module"]
-  adapters <--> systems[("Web app · AWS · Salesforce")]
+  engine <--> adapters["Adapters<br/>playwright · aws.s3-object · aws.dynamodb-item<br/>salesforce.soql · salesforce.rest · http · module<br/>+ 23 connectors (src/connectors)"]
+  adapters <--> systems[("Web app · AWS · Salesforce<br/>email · Microsoft 365 · Slack · Jira · Confluence<br/>storage · payments · identity · logs")]
   engine --> manifests[("Manifests<br/>.switchyard/runs/*.json")]
   manifests --> dash["Dashboard<br/>report (file) / serve (live)"]
   manifests --> mcp["MCP server<br/>dispatch · status · propose"]
@@ -67,6 +67,8 @@ flowchart LR
 | Templates | `src/expr.ts` | `{{ root.path }}` lookups only: no code, statically checkable |
 | Engine | `src/engine.ts` | runs one train, writes the manifest after every change |
 | Adapters | `src/adapters/*` | one per system type; `registerAdapter` for your own |
+| Connectors | `src/connectors/*` | third-party services; each operation registers as an adapter `<connector>.<op>` ([CONNECTORS.md](CONNECTORS.md)) |
+| Systems | `src/systems.ts` | every known system's name, category (car shape and glyph) and colour slot |
 | Diagrams | `src/diagram.ts` | Mermaid (docs) and SVG rail view (dashboard), from the same definitions |
 | Dashboard | `src/report.ts`, `src/serve.ts`, `assets/` | single-page app, static or live |
 | MCP | `src/mcp.ts` | stdio server, policy-checked |
@@ -335,6 +337,59 @@ in light and dark, type, shape), the page frame, each screen's layout and compon
 diagram's geometry, interactions, the rules behind every computed number, and open points.
 Screenshots of every screen are in [`screenshots/`](screenshots/).
 
+## 8a. Connectors: third-party systems
+
+A **connector** is one service (Mailsac, Jira, Slack...): its address, how it signs in, the
+connection settings it needs. Each of its **operations** registers as an adapter named
+`<connector>.<operation>`, so a car uses one exactly like a built-in adapter, and the engine,
+validator, MCP and dashboard need nothing new.
+
+```yaml
+car: mailsac.acknowledgement
+system: mailsac
+adapter: mailsac.find_message
+config:
+  api_key: "{{ secrets.mailsac_key }}"
+  inbox: "{{ inputs.email }}"
+  where: { subject: { contains: "{{ inputs.reference }}" } }
+  extract: { code: "Verification code: (\\d{6})" }
+```
+
+The rules every connector keeps, so a run reads the same whatever it touched:
+
+- **Not there yet is NotArrived**: a 404 on a lookup, a search with no match, a state not
+  reached yet (`status`). Inside the coupling's wait the engine asks again; past it the handoff is
+  *broken*. A 401, 403, 429, 5xx or a `fail_status` is the car *failing*. So "the email never
+  came" and "our Mailsac key was revoked" land in different places on the dashboard.
+- **Only this run counts**: searches keep what appeared after the run started (`since: run`), so
+  a message or ticket left by an earlier run cannot pass a later one.
+- **`where`** filters on any field of the result, **`expect: none`** inverts a search (no error
+  logged, no duplicate ticket), **`extract`** pulls a code or link out of a message body for the
+  next car, **`base_url`** points at a region, a self-hosted instance or a mock.
+- **Evidence**: the matched item is saved as a JSON artifact and linked from the run.
+- The validator errors when a car uses a connector operation that writes (`jira.create_issue`,
+  `slack.post_message`) without declaring `side_effects`, so read-only environments refuse it;
+  it warns when the car's `system` differs from the connector's, and when a credential is written
+  into a car instead of read from `{{ secrets.* }}`.
+
+| Category | Car | Connectors |
+|---|---|---|
+| Email | mail car, envelope | Mailsac, Mailosaur, MailSlurp, Mailtrap, Outlook (Microsoft 365), Gmail, SendGrid, Mailgun |
+| Messaging | mail car, speech bubble | Slack, Microsoft Teams, Twilio |
+| Work tracking | hopper, ticket | Jira, ServiceNow, Zendesk, GitHub, Azure DevOps |
+| Docs and e-signature | hopper, page | Confluence, DocuSign |
+| Storage | tank car, bucket | Azure Blob, Google Cloud Storage, SharePoint / OneDrive (plus the built-in S3) |
+| CRM, payments, identity | hopper; cloud, card, key | HubSpot, Stripe, Okta (plus the built-in Salesforce) |
+| Logs | flatcar, pulse | Datadog |
+
+Colour follows the system, not the category: web, AWS and Salesforce keep slots 1-3; other
+systems take slots 4-6 in the order they first appear in the yard's trains; past six, a car is
+neutral grey and its glyph and name say what it is. Every operation, its config, outputs and a
+sample car are in [CONNECTORS.md](CONNECTORS.md), generated from the code
+(`switchyard connectors --docs docs/CONNECTORS.md`). `examples/connectors` has a car for every
+operation in seven realistic trains; the demo's `support-request` train runs Mailsac, Jira and
+Slack end to end against local mock services.
+
 ## 9. Example: the demo train
 
 ```mermaid
@@ -425,6 +480,7 @@ it pass again, change the button back to "Check status" in `examples/demo/site/s
 | Diagrams: Mermaid train + per-car, SVG rail view, design docs | built; all Mermaid verified to render |
 | Dashboard: report + live serve, failure clusters, flaky scoring, rule-based diagnosis | built; screenshotted in light and dark |
 | MCP server, 8 tools, request policy, proposals | built; driven by a real MCP client in a smoke test |
+| Connectors: 23 services, 30 operations (email, Microsoft 365, messaging, work tracking, docs, storage, CRM, payments, identity, logs) | built; every operation's request is pinned by a test against a recording server; Mailsac, Jira and Slack run end to end against local mocks in the demo; **none run against the real services** (no accounts here) |
 | Outbound: Slack, Teams, webhook | built, not exercised; email not built |
 | Timetable | schema + `switchyard timetable` prints crontab lines; no built-in scheduler |
 | Secrets | `env:` only; `aws-sm:` / `ssm:` reserved |

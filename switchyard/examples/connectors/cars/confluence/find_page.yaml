@@ -1,0 +1,42 @@
+# Sample car for Confluence (confluence.find_page). Edit the config, keep the secrets in secrets.
+car: confluence.find_page
+system: confluence
+adapter: confluence.find_page
+description: Find a Confluence page.
+timeout_s: 30
+inputs:
+  version:
+    type: string
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  title:
+    type: string
+    required: false
+  version:
+    type: number
+    required: false
+  url:
+    type: string
+    required: false
+  text:
+    type: string
+    required: false
+config:
+  site: acme
+  email: "{{ env.jira_user }}"
+  api_token: "{{ secrets.jira_token }}"
+  title: Release notes {{ inputs.version }}
+  space_id: "{{ env.confluence_space }}"
+  where:
+    text:
+      contains: "{{ inputs.reference }}"

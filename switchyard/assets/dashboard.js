@@ -21,9 +21,11 @@
   var D = JSON.parse(document.getElementById("sy-data").textContent);
   var ICON = { passed: "✓", failed: "✕", broken: "⚠", skipped: "–", unreported: "·", running: "●", pending: "○", error: "✕", queued: "○" };
   var KIND = { action: "▸", check: "◇", wait: "◷", transform: "⇄", decision: "◆" };
-  var SYS = { web: 1, aws: 2, salesforce: 3 };
-  var SYSNAME = { web: "the web app", aws: "AWS", salesforce: "Salesforce" };
-  function sysName(s) { return SYSNAME[s] || s || "the system"; }
+  // Systems come from the report (systems.ts): display name, category, car, colour slot in this yard (0 = neutral).
+  var SYSTEMS = D.systems || {};
+  var SYS_FIXED = { web: 1, aws: 2, salesforce: 3 };
+  function sysName(s) { return (SYSTEMS[s] && SYSTEMS[s].name) || s || "the system"; }
+  function sysSlot(s) { return SYSTEMS[s] ? SYSTEMS[s].slot : (SYS_FIXED[s] || 0); }
   var RESULTS = ["passed", "broken", "failed"]; // "error" (the yard could not run the train) is counted with failed in charts
   var state = { range: "30d", train: "", env: "", status: "", trigger: "", q: "", shown: 50, open: {} };
   var picked = {}; // run id -> selected visit index
@@ -37,8 +39,8 @@
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function sysVar(s) { return "var(--series-" + (SYS[s] || 4) + ")"; }
-  function sysDot(s) { return '<i style="background:' + sysVar(s) + '"></i>'; }
+  function sysVar(s) { return "var(--series-" + sysSlot(s) + ")"; }
+  function sysDot(s) { var m = SYSTEMS[s]; return '<i style="background:' + sysVar(s) + '" title="' + esc(m ? m.name + " · " + m.category_name : s || "") + '"></i>'; }
   function badge(st, big) {
     return '<span class="badge st-' + esc(st) + (big ? " big" : "") + '"><span aria-hidden="true">' + (ICON[st] || "·") + "</span> " + esc(st) + "</span>";
   }
@@ -1365,7 +1367,7 @@
           liveOk = res.ok || res.status === 304;
           if (res.status === 200) {
             etag = res.headers.get("ETag");
-            return res.json().then(function (d) { D = d; var y = window.scrollY; render(); window.scrollTo(0, y); });
+            return res.json().then(function (d) { D = d; SYSTEMS = D.systems || {}; var y = window.scrollY; render(); window.scrollTo(0, y); });
           }
           if (was !== liveOk) render();
         })

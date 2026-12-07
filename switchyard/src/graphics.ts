@@ -3,11 +3,15 @@
  * train, drawn from code so the dashboard, the docs and the exported files are
  * always the same drawing.
  *
- *   car(system)        the car a step runs in, one shape per system:
- *                        web        boxcar   (sliding door, browser glyph)
- *                        aws        tank car (band, bucket glyph)
- *                        salesforce hopper   (panel, cloud glyph)
- *                        anything else flatcar with a crate
+ *   car(system)        the car a step runs in. The system's CATEGORY (systems.ts)
+ *                      picks the shape and the glyph; the system's colour slot
+ *                      in the yard picks the panel colour:
+ *                        web                      boxcar   (browser glyph)
+ *                        email, messaging         mail car (envelope, speech bubble)
+ *                        storage                  tank car (bucket)
+ *                        crm, work, docs,
+ *                        payments, identity       hopper   (cloud, ticket, page, card, key)
+ *                        logs, anything else      flatcar  (pulse, crate)
  *   locomotive(kind)   the trigger, at the head: schedule, ci, cli, mcp
  *   caboose(status)    the result, at the tail: a plaque and a marker lamp
  *   coupler(state)     a handoff: held, waiting, broken, skipped, design
@@ -27,6 +31,8 @@
  *   hex for exported files.
  */
 
+import { CATEGORIES, FIXED_SLOTS, categoryOf, systemName } from "./systems.js";
+
 export type Status = "passed" | "failed" | "broken" | "error" | "skipped" | "running" | "design" | "unreported" | "pending" | "queued";
 export type TriggerKind = "schedule" | "ci" | "cli" | "mcp";
 export type CouplerState = "held" | "waiting" | "broken" | "skipped" | "design";
@@ -45,6 +51,8 @@ export interface Palette {
   accent: string;
   onAccent: string;
   system: Record<string, string>;
+  /** Colour slots: [neutral, 1..6], the dataviz categorical order without green and red. */
+  series: string[];
   status: Record<string, string>;
 }
 
@@ -62,6 +70,7 @@ export const LIGHT: Palette = {
   accent: "#6d3fd8",
   onAccent: "#ffffff",
   system: { web: "#257de0", aws: "#f47230", salesforce: "#00b894", other: "#6a4ce2" },
+  series: ["#6f7787", "#257de0", "#f47230", "#00b894", "#6a4ce2", "#f2a600", "#ee7fac"],
   status: { passed: "#0aac23", broken: "#f18a59", failed: "#dc3c3d", error: "#8a1f20", skipped: "#9c9c9c", running: "#257de0", design: "#6d3fd8" },
 };
 
@@ -79,6 +88,7 @@ export const DARK: Palette = {
   accent: "#a98bf5",
   onAccent: "#14101f",
   system: { web: "#338ced", aws: "#e76624", salesforce: "#00a888", other: "#9887ef" },
+  series: ["#7d8492", "#338ced", "#e76624", "#00a888", "#9887ef", "#d28e05", "#e24d8b"],
   status: { passed: "#0aac23", broken: "#f18a59", failed: "#dc3c3d", error: "#b8393a", skipped: "#6b6b6b", running: "#338ced", design: "#a98bf5" },
 };
 
@@ -97,9 +107,11 @@ export const CSS_PALETTE: Palette = {
   accent: "var(--accent)",
   onAccent: "var(--g-on-accent)",
   system: { web: "var(--series-1)", aws: "var(--series-2)", salesforce: "var(--series-3)", other: "var(--series-4)" },
+  series: [0, 1, 2, 3, 4, 5, 6].map((i) => `var(--series-${i})`),
   status: { passed: "var(--good)", broken: "var(--serious)", failed: "var(--critical)", error: "var(--g-error)", skipped: "var(--neutral)", running: "var(--series-1)", design: "var(--accent)" },
 };
 
+/** @deprecated read CATEGORIES in systems.ts; kept for older callers. */
 export const SYSTEM_CAR: Record<string, { car: string; name: string; glyph: string }> = {
   web: { car: "Boxcar", name: "Web", glyph: "browser window" },
   aws: { car: "Tank car", name: "AWS", glyph: "bucket" },
@@ -120,8 +132,10 @@ function statusOf(p: Palette, st: string): string {
   return p.status[k] ?? p.status.skipped;
 }
 
-function sysColour(p: Palette, system: string): string {
-  return p.system[system] ?? p.system.other;
+/** The panel colour: the system's slot in this yard (FIXED_SLOTS, then order of appearance), 0 = neutral. */
+function sysColour(p: Palette, system: string, slot?: number): string {
+  const k = slot ?? FIXED_SLOTS[system] ?? 4;
+  return p.series?.[k] ?? p.system[system] ?? p.system.other;
 }
 
 /** Two trucks of two wheels, the frame, couplers at both ends and the rail. */
@@ -185,12 +199,29 @@ function faded(st: string, inner: string, p: Palette): string {
 
 function glyph(kind: string, cx: number, cy: number, c: string): string {
   switch (kind) {
+    case "browser window":
     case "web": // browser window
       return `<rect x="${cx - 10}" y="${cy - 7.5}" width="20" height="15" rx="2" ${so(c, 1.6)}/><path d="M${cx - 10} ${cy - 3} H${cx + 10}" ${so(c, 1.6)}/><circle cx="${cx - 7}" cy="${cy - 5.3}" r=".9" fill="${c}"/><circle cx="${cx - 4.4}" cy="${cy - 5.3}" r=".9" fill="${c}"/><path d="M${cx - 6} ${cy + 1} H${cx + 2} M${cx - 6} ${cy + 4} H${cx + 5}" ${so(c, 1.4)}/>`;
+    case "bucket":
     case "aws": // bucket / cylinder
       return `<ellipse cx="${cx}" cy="${cy - 5}" rx="8" ry="2.6" ${so(c, 1.6)}/><path d="M${cx - 8} ${cy - 5} L${cx - 6} ${cy + 6} Q${cx} ${cy + 8.5} ${cx + 6} ${cy + 6} L${cx + 8} ${cy - 5}" ${so(c, 1.6)}/>`;
+    case "cloud":
     case "salesforce": // cloud
       return `<path d="M${cx - 7} ${cy + 5} H${cx + 7.5} A4.2 4.2 0 0 0 ${cx + 7} ${cy - 3.3} A5.4 5.4 0 0 0 ${cx - 2.6} ${cy - 4.2} A4 4 0 0 0 ${cx - 7.5} ${cy - 0.6} A3 3 0 0 0 ${cx - 7} ${cy + 5} Z" ${so(c, 1.6)}/>`;
+    case "envelope":
+      return `<rect x="${cx - 9.5}" y="${cy - 6.5}" width="19" height="13" rx="1.6" ${so(c, 1.6)}/><path d="M${cx - 9} ${cy - 5.6} L${cx} ${cy + 1} L${cx + 9} ${cy - 5.6}" ${so(c, 1.6)}/>`;
+    case "speech bubble":
+      return `<path d="M${cx - 9} ${cy - 7} H${cx + 9} Q${cx + 10} ${cy - 7} ${cx + 10} ${cy - 6} V${cy + 2} Q${cx + 10} ${cy + 3} ${cx + 9} ${cy + 3} H${cx - 1} L${cx - 6} ${cy + 7.5} V${cy + 3} H${cx - 9} Q${cx - 10} ${cy + 3} ${cx - 10} ${cy + 2} V${cy - 6} Q${cx - 10} ${cy - 7} ${cx - 9} ${cy - 7} Z" ${so(c, 1.6)}/><circle cx="${cx - 4.5}" cy="${cy - 2}" r="1.1" fill="${c}"/><circle cx="${cx}" cy="${cy - 2}" r="1.1" fill="${c}"/><circle cx="${cx + 4.5}" cy="${cy - 2}" r="1.1" fill="${c}"/>`;
+    case "ticket":
+      return `<path d="M${cx - 10} ${cy - 6} H${cx + 10} V${cy - 2.2} A2.2 2.2 0 0 0 ${cx + 10} ${cy + 2.2} V${cy + 6} H${cx - 10} V${cy + 2.2} A2.2 2.2 0 0 0 ${cx - 10} ${cy - 2.2} Z" ${so(c, 1.6)}/><path d="M${cx + 3} ${cy - 6} V${cy + 6}" ${so(c, 1.3, "stroke-dasharray:1.6 1.8")}/><path d="M${cx - 6.5} ${cy - 1.5} H${cx} M${cx - 6.5} ${cy + 1.8} H${cx - 2}" ${so(c, 1.3)}/>`;
+    case "page":
+      return `<path d="M${cx - 6.5} ${cy - 8} H${cx + 2.5} L${cx + 6.5} ${cy - 4} V${cy + 8} H${cx - 6.5} Z M${cx + 2.5} ${cy - 8} V${cy - 4} H${cx + 6.5}" ${so(c, 1.6)}/><path d="M${cx - 3.5} ${cy - 0.5} H${cx + 3.5} M${cx - 3.5} ${cy + 3} H${cx + 3.5}" ${so(c, 1.3)}/>`;
+    case "card":
+      return `<rect x="${cx - 10}" y="${cy - 6.5}" width="20" height="13" rx="2" ${so(c, 1.6)}/><path d="M${cx - 10} ${cy - 2.5} H${cx + 10}" ${so(c, 2.4)}/><path d="M${cx - 6.5} ${cy + 3} H${cx - 2}" ${so(c, 1.4)}/>`;
+    case "key":
+      return `<circle cx="${cx - 4.5}" cy="${cy}" r="4.2" ${so(c, 1.6)}/><path d="M${cx - 0.3} ${cy} H${cx + 9} M${cx + 5.5} ${cy} V${cy + 3.5} M${cx + 8.5} ${cy} V${cy + 2.5}" ${so(c, 1.6)}/>`;
+    case "pulse":
+      return `<path d="M${cx - 10} ${cy + 1} H${cx - 5} L${cx - 2.5} ${cy - 6} L${cx + 1} ${cy + 6} L${cx + 3.5} ${cy - 2} L${cx + 5} ${cy + 1} H${cx + 10}" ${so(c, 1.7)}/>`;
     case "schedule":
       return `<circle cx="${cx}" cy="${cy}" r="7" ${so(c, 1.7)}/><path d="M${cx} ${cy - 4} V${cy} L${cx + 3} ${cy + 2}" ${so(c, 1.7)}/>`;
     case "ci": // branch
@@ -206,8 +237,8 @@ function glyph(kind: string, cx: number, cy: number, c: string): string {
 
 // ── cars ───────────────────────────────────────────────────────────────────
 
-function boxcar(p: Palette, sys: string): string {
-  const c = sysColour(p, sys);
+function boxcar(p: Palette, sys: string, slot?: number, g = "web"): string {
+  const c = sysColour(p, sys, slot);
   const ribs = [14, 22, 30, 38, 90, 98, 106, 114].map((x) => `<path d="M${x} 16 V48" ${so(p.shade, 1.2)}/>`).join("");
   return [
     `<rect x="8" y="14" width="112" height="36" rx="2" ${fs(p.body, p.line)}/>`,
@@ -216,12 +247,12 @@ function boxcar(p: Palette, sys: string): string {
     `<path d="M42 17 H86" ${so(p.line, 1.4)}/>`,
     `<rect x="44" y="18" width="40" height="30" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
     `<path d="M64 18 V48" ${so("#ffffff", 0.9, "opacity:.35")}/>`,
-    glyph("web", 64, 33, "#fff"),
+    glyph(g, 64, 33, "#fff"),
   ].join("");
 }
 
-function tankcar(p: Palette, sys: string): string {
-  const c = sysColour(p, sys);
+function tankcar(p: Palette, sys: string, slot?: number, g = "aws"): string {
+  const c = sysColour(p, sys, slot);
   return [
     `<path d="M24 50 L28 42 H40 L44 50 M84 50 L88 42 H100 L104 50" ${fs(p.shade, p.line, 1.2)}/>`,
     `<rect x="58" y="11" width="12" height="9" rx="2" ${fs(p.shade, p.line, 1.2)}/>`,
@@ -230,42 +261,69 @@ function tankcar(p: Palette, sys: string): string {
     `<path d="M22 22 H106" ${so("#ffffff", 1.4, "opacity:.55")}/>`,
     `<rect x="46" y="18" width="36" height="28" ${fs(c, p.line, 1.2)}/>`,
     `<path d="M30 18 V46 M98 18 V46" ${so(p.shade, 1.2)}/>`,
-    glyph("aws", 64, 32, "#fff"),
+    glyph(g, 64, 32, "#fff"),
   ].join("");
 }
 
-function hopper(p: Palette, sys: string): string {
-  const c = sysColour(p, sys);
+function hopper(p: Palette, sys: string, slot?: number, g = "salesforce"): string {
+  const c = sysColour(p, sys, slot);
   return [
     `<path d="M8 15 H120 V38 L106 50 H88 L80 40 H48 L40 50 H22 L8 38 Z" ${fs(p.body, p.line)}/>`,
     `<path d="M8 15 H120" ${so(p.line, 2.4)}/>`,
     `<path d="M20 17 V38 M32 17 V38 M96 17 V38 M108 17 V38" ${so(p.shade, 1.2)}/>`,
     `<path d="M24 48 L30 42 H36 M92 42 H98 L104 48" ${so(p.line, 1.2)}/>`,
     `<rect x="44" y="18" width="40" height="22" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    glyph("salesforce", 64, 29, "#fff"),
+    glyph(g, 64, 29, "#fff"),
   ].join("");
 }
 
-function flatcar(p: Palette, sys: string): string {
-  const c = sysColour(p, sys);
+function flatcar(p: Palette, sys: string, slot?: number, g = "crate"): string {
+  const c = sysColour(p, sys, slot);
+  const face =
+    g === "crate"
+      ? `<path d="M40 26 H88 M40 38 H88" ${so("#ffffff", 1, "opacity:.45")}/><path d="M44 22 L84 42 M84 22 L44 42" ${so("#ffffff", 1.5, "opacity:.9")}/>`
+      : `<path d="M40 26 H88" ${so("#ffffff", 1, "opacity:.35")}/>${glyph(g, 64, 33, "#fff")}`;
   return [
     `<rect x="6" y="44" width="116" height="6" rx="1" ${fs(p.body, p.line)}/>`,
     `<path d="M12 44 V32 M116 44 V32" ${so(p.line, 2)}/>`,
     `<rect x="40" y="20" width="48" height="24" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    `<path d="M40 26 H88 M40 38 H88" ${so("#ffffff", 1, "opacity:.45")}/>`,
-    `<path d="M44 22 L84 42 M84 22 L44 42" ${so("#ffffff", 1.5, "opacity:.9")}/>`,
+    face,
     `<path d="M34 44 L40 20 M94 44 L88 20" ${so(p.line, 1, "stroke-dasharray:2 2")}/>`,
   ].join("");
 }
 
+/** The mail car (email, messaging): a round-roofed railway post office car with a catcher arm. */
+function mailcar(p: Palette, sys: string, slot?: number, g = "envelope"): string {
+  const c = sysColour(p, sys, slot);
+  return [
+    `<path d="M8 48 V20 Q8 14 16 13 Q64 8 112 13 Q120 14 120 20 V48 Z" ${fs(p.body, p.line)}/>`,
+    `<path d="M14 16.5 Q64 12 114 16.5" ${so("#ffffff", 1.3, "opacity:.5")}/>`,
+    `<rect x="14" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="27" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
+    `<rect x="92" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="105" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
+    `<path d="M14 36 H36 M92 36 H114" ${so(p.shade, 1.2)}/>`,
+    `<rect x="44" y="19" width="40" height="27" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
+    `<path d="M41 22 V44" ${so(p.line, 1.6)}/><path d="M41 26 L36 22 M41 40 L36 44" ${so(p.line, 1.4)}/>`,
+    glyph(g, 64, 32.5, "#fff"),
+  ].join("");
+}
+
+/** @deprecated use categoryOf (systems.ts). */
 export function carKind(system: string): "web" | "aws" | "salesforce" | "other" {
   return system === "web" || system === "aws" || system === "salesforce" ? system : "other";
 }
 
-/** The car for a system, in a status, as an SVG group in a 128 x 72 box. */
-export function carGroup(system: string, status: Status | string = "design", p: Palette = LIGHT): string {
-  const k = carKind(system);
-  const body = k === "web" ? boxcar(p, system) : k === "aws" ? tankcar(p, system) : k === "salesforce" ? hopper(p, system) : flatcar(p, system);
+/** System glyphs that differ from their category's (AWS keeps the bucket, Salesforce the cloud). */
+function glyphOf(system: string): string {
+  const cat = CATEGORIES[categoryOf(system)];
+  return system === "salesforce" ? "cloud" : cat.glyph;
+}
+
+/** The car for a system, in a status, as an SVG group in a 128 x 72 box. `slot` is the system's colour slot in the yard. */
+export function carGroup(system: string, status: Status | string = "design", p: Palette = LIGHT, slot?: number): string {
+  const shape = CATEGORIES[categoryOf(system)].car;
+  const g = glyphOf(system);
+  const body =
+    shape === "boxcar" ? boxcar(p, system, slot, g) : shape === "mailcar" ? mailcar(p, system, slot, g) : shape === "tankcar" ? tankcar(p, system, slot, g) : shape === "hopper" ? hopper(p, system, slot, g) : flatcar(p, system, slot, g);
   const dashed = status === "skipped" ? `<rect x="3" y="5" width="122" height="57" rx="6" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
   return faded(status, chassis(p) + body, p) + dashed + badge(p, status);
 }
@@ -476,8 +534,8 @@ export function svg(inner: string, w: number, h: number, opts: { width?: number;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${width}" height="${height}"${opts.cls ? ` class="${opts.cls}"` : ""}${label}>${inner}</svg>`;
 }
 
-export function carSvg(system: string, status: string = "design", p: Palette = LIGHT, width = 128): string {
-  return svg(carGroup(system, status, p), 128, 72, { width, label: `${SYSTEM_CAR[carKind(system)].car} (${system}), ${status}`, pad: 2 });
+export function carSvg(system: string, status: string = "design", p: Palette = LIGHT, width = 128, slot?: number): string {
+  return svg(carGroup(system, status, p, slot), 128, 72, { width, label: `${CATEGORIES[categoryOf(system)].carName} (${systemName(system)}), ${status}`, pad: 2 });
 }
 export function locomotiveSvg(trigger: string, status: string = "design", p: Palette = LIGHT, width = 128): string {
   return svg(locomotiveGroup(trigger, status, p), 128, 72, { width, label: `Locomotive: ${trigger} trigger`, pad: 2 });
@@ -511,12 +569,12 @@ export function lockupSvg(p: Palette = LIGHT, layout: "horizontal" | "stacked" =
 
 /** A whole train: locomotive, cars, caboose, each joined by a coupler state. */
 export function trainSvg(
-  parts: { trigger: string; cars: { system: string; status: string }[]; couplers?: string[]; result: string },
+  parts: { trigger: string; cars: { system: string; status: string; slot?: number }[]; couplers?: string[]; result: string },
   p: Palette = LIGHT,
   width?: number,
 ): string {
   const unit = 128;
-  const items = [locomotiveGroup(parts.trigger, "design", p), ...parts.cars.map((c) => carGroup(c.system, c.status, p)), cabooseGroup(parts.result, p)];
+  const items = [locomotiveGroup(parts.trigger, "design", p), ...parts.cars.map((c) => carGroup(c.system, c.status, p, c.slot)), cabooseGroup(parts.result, p)];
   const gap = 6;
   const W = items.length * unit + (items.length - 1) * gap;
   const inner = items

@@ -1,0 +1,33 @@
+# Sample car for HubSpot (hubspot.find_record). Edit the config, keep the secrets in secrets.
+car: hubspot.find_record
+system: hubspot
+adapter: hubspot.find_record
+description: Find a HubSpot CRM record.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  properties:
+    type: object
+    required: false
+config:
+  access_token: "{{ secrets.hubspot_token }}"
+  object: contacts
+  filters:
+    email: "{{ inputs.email }}"
+  properties:
+    - email
+    - lifecyclestage
+    - hs_lead_status
+  where:
+    properties.lifecyclestage: lead

@@ -1,0 +1,19 @@
+car: jira.support_issue
+system: jira
+adapter: jira.find_issue
+description: Finds the Jira issue the request opened and checks it is waiting in To Do.
+requestable: true
+timeout_s: 15
+inputs:
+  reference: { type: string }
+outputs:
+  key: { type: string }
+  status: { type: string }
+  url: { type: string }
+config:
+  base_url: "{{ env.mock_url }}/jira"
+  site: acme
+  email: "{{ env.jira_user }}"
+  api_token: "{{ secrets.jira_token }}"
+  jql: 'project = SUP AND summary ~ "{{ inputs.reference }}"'
+  status: To Do

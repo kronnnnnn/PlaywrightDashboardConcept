@@ -1,0 +1,34 @@
+# Sample car for GitHub (github.find_issue). Edit the config, keep the secrets in secrets.
+car: github.find_issue
+system: github
+adapter: github.find_issue
+description: Find a GitHub issue or pull request.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  number:
+    type: string
+    required: false
+  title:
+    type: string
+    required: false
+  state:
+    type: string
+    required: false
+  url:
+    type: string
+    required: false
+config:
+  token: "{{ secrets.github_token }}"
+  q: repo:acme/support is:issue "{{ inputs.reference }}" in:title

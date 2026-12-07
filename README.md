@@ -7,7 +7,9 @@ writes a manifest, and the dashboard reads the manifests.
 
 The concept is working code: a TypeScript engine, CLI, MCP server and a single-file dashboard,
 plus a runnable demo yard that drives real headless Chromium against a simulated AWS and
-Salesforce.
+Salesforce. 23 third-party connectors (email test inboxes, Microsoft 365, Gmail, Slack, Teams,
+Twilio, Jira, ServiceNow, Zendesk, GitHub, Azure DevOps, Confluence, DocuSign, Azure and Google
+storage, HubSpot, Stripe, Okta, Datadog) plug into the same model.
 
 ## What to open first
 
@@ -16,6 +18,7 @@ Salesforce.
 | `demo/dashboard.html` | The dashboard, prebuilt from the demo yard (self-contained, no server). Download it and open it in a browser; GitHub shows HTML as source. |
 | `docs-site/index.html` | The design doc and the dashboard spec as one page, with every screenshot. Open the same way. |
 | `switchyard/docs/DESIGN.md` | The design: concepts, schema, run semantics, validation, MCP, the demo, open questions. |
+| `switchyard/docs/CONNECTORS.md` | Every third-party connector and operation: config, outputs, the request it makes, a sample car. |
 | `switchyard/docs/DASHBOARD.md` | The dashboard spec: every screen and state, interactions, derived numbers, graphics. |
 | `switchyard/docs/screenshots/` | Every screen at 1440px, dark mode, and on a phone. |
 | `design/gallery.html` | Every graphic in one page: the logo, the cars in every status, locomotives, cabooses, couplers, trains. Light and dark, Copy SVG. |
@@ -38,8 +41,12 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
   redesigned after its page object was generated, so the latest runs fail at a locator timeout.
   The dashboard marks `pages/StatusPage.mjs` **Stale**, and the Advisor's first card says to
   regenerate it.
+- `support-request`: web support form → Mailsac (the acknowledgement email, with its
+  verification code extracted) → Jira (the issue, in To Do) → Slack (the channel post). Three
+  real connectors against local mock services, with a slow email, a lost ticket (broken) and a
+  revoked Slack token (failed) in its history.
 
-The 50 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
+The 54 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
 trend views have something to draw. The dashboard shows a banner saying so.
 
 ## Run it
@@ -47,11 +54,13 @@ trend views have something to draw. The dashboard shows a banner saying so.
 ```bash
 cd switchyard
 npm install
-npm test                                            # builds, then 12 tests (real headless Chromium)
+npm test                                            # builds, then 17 tests (real headless Chromium)
 node dist/cli.js validate --yard examples/demo
 node dist/cli.js report   --yard examples/demo      # writes examples/demo/.switchyard/report/index.html
 node dist/cli.js serve    --yard examples/demo      # live dashboard on http://127.0.0.1:4477/
 node dist/cli.js run upload-receipt --yard examples/demo --env local
+node dist/cli.js run support-request --yard examples/demo --env local --param scenario=no_ticket
+node dist/cli.js connectors                         # the third-party connectors
 ```
 
 Node 20+. Playwright's Chromium is needed for the web cars (`npx playwright install chromium`).
@@ -64,11 +73,11 @@ demo/           prebuilt dashboard for the demo yard
 docs-site/      the docs as one HTML page, with screenshots and graphics
 design/         graphics gallery, coupler drawings, contact sheet, logo concept rounds
 switchyard/
-  src/          engine, adapters (playwright, aws, salesforce, http, module), CLI, MCP, report
+  src/          engine, adapters (playwright, aws, salesforce, http, module), connectors/ (23), CLI, MCP, report
   assets/       dashboard.js / dashboard.css (no framework), graphics/
   schema/       JSON Schemas for cars, trains, yards and manifests
-  examples/     demo (runnable) and intake (a realistic layout)
-  docs/         DESIGN.md, DASHBOARD.md, screenshots
+  examples/     demo (runnable), intake (a realistic layout), connectors (every connector, validate only)
+  docs/         DESIGN.md, DASHBOARD.md, CONNECTORS.md, screenshots
   test/         node --test suite
   tools/        graphics export, gallery, seed-history
 ```

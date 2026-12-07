@@ -1,0 +1,36 @@
+# Sample car for Azure Blob Storage (azure.find_blob). Edit the config, keep the secrets in secrets.
+car: azure.find_blob
+system: azure
+adapter: azure.find_blob
+description: Find a blob in Azure Storage.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  url:
+    type: string
+    required: false
+  size:
+    type: number
+    required: false
+  modified:
+    type: string
+    required: false
+  etag:
+    type: string
+    required: false
+  content_type:
+    type: string
+    required: false
+  content:
+    type: object
+    required: false
+config:
+  account: acmeexports
+  sas: "{{ secrets.azure_sas }}"
+  container: exports
+  blob: receipts/{{ inputs.reference }}.json
+  read: true
+  where:
+    content.status: processed

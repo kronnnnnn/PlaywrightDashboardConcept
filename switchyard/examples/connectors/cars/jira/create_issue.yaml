@@ -1,0 +1,27 @@
+# Sample car for Jira (jira.create_issue). Edit the config, keep the secrets in secrets.
+car: jira.create_issue
+system: jira
+adapter: jira.create_issue
+description: Create a Jira issue.
+side_effects: creates
+timeout_s: 30
+inputs: {}
+outputs:
+  key:
+    type: string
+    required: false
+  id:
+    type: string
+    required: false
+  url:
+    type: string
+    required: false
+config:
+  site: acme
+  email: "{{ env.jira_user }}"
+  api_token: "{{ secrets.jira_token }}"
+  project: SUP
+  summary: Switchyard {{ run.id }}
+  issue_type: Task
+  labels:
+    - switchyard

@@ -1,0 +1,30 @@
+train: support-request
+description: A customer asks for help on the web; the acknowledgement email arrives (Mailsac), a Jira issue is opened and the support channel in Slack hears about it.
+owner: support-tools
+environments: [local]
+params:
+  scenario: { type: string, default: happy, enum: [happy, slow_email, no_ticket, slack_token_revoked] }
+requests: { allowed: true, environments: [local] }
+cars:
+  - use: web.submit_support_request
+    as: submit
+    with:
+      name: Sam Rivera
+      email: "sam-{{ run.stamp }}@mailsac.com"
+      message: "I can't download last month's invoice."
+      scenario: "{{ params.scenario }}"
+  - use: mailsac.acknowledgement
+    as: email
+    couple:
+      carry: { email: "{{ cars.submit.email }}", reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 6, interval_s: 0.5 }
+  - use: jira.support_issue
+    as: issue
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 6, interval_s: 0.5 }
+  - use: slack.support_notice
+    as: notice
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}", key: "{{ cars.issue.key }}" }
+      wait: { timeout_s: 6, interval_s: 0.5 }

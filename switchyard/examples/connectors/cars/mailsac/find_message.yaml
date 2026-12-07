@@ -1,0 +1,44 @@
+# Sample car for Mailsac (mailsac.find_message). Edit the config, keep the secrets in secrets.
+car: mailsac.find_message
+system: mailsac
+adapter: mailsac.find_message
+description: Find an email in a Mailsac inbox.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+  from:
+    type: string
+    required: false
+  text:
+    type: string
+    required: false
+  links:
+    type: array
+    required: false
+  first_link:
+    type: string
+    required: false
+config:
+  api_key: "{{ secrets.mailsac_key }}"
+  inbox: "{{ inputs.email }}"
+  where:
+    subject:
+      contains: "{{ inputs.reference }}"
+  extract:
+    code: \b(\d{6})\b

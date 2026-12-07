@@ -1,0 +1,34 @@
+train: incident-triage
+description: An alert's reference is traced from the logs to a ServiceNow incident, an Azure DevOps bug and a GitHub issue, then the run posts the outcome to Slack.
+owner: sre-qa
+environments: [staging]
+params:
+  reference: { type: string }
+cars:
+  - use: datadog.find_logs
+    as: logs
+    with: { reference: "{{ params.reference }}" }
+
+  - use: servicenow.find_record
+    as: incident
+    with: { reference: "{{ params.reference }}" }
+    couple:
+      wait: { timeout_s: 300, interval_s: 20 }
+
+  - use: azuredevops.find_work_item
+    as: bug
+    with: { reference: "{{ params.reference }}" }
+    couple:
+      wait: { timeout_s: 300, interval_s: 20 }
+
+  - use: github.find_issue
+    as: issue
+    with: { reference: "{{ params.reference }}" }
+    couple:
+      wait: { timeout_s: 300, interval_s: 20 }
+
+  - use: slack.post_message
+    as: post
+    with: { reference: "{{ params.reference }}" }
+    couple:
+      wait: { timeout_s: 30, interval_s: 5 }

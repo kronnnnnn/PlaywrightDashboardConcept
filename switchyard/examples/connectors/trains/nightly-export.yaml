@@ -1,0 +1,29 @@
+train: nightly-export
+description: The report export writes to Azure and is mirrored to Cloud Storage, and the release-notes page in Confluence picks it up.
+owner: data-platform-qa
+environments: [staging]
+params:
+  period: { type: string, default: yesterday }
+cars:
+  - use: web.export_report
+    as: export
+    with:
+      period: "{{ params.period }}"
+
+  - use: azure.find_blob
+    as: blob
+    couple:
+      carry: { reference: "{{ cars.export.reference }}" }
+      wait: { timeout_s: 600, interval_s: 30 }
+
+  - use: gcs.find_object
+    as: mirror
+    couple:
+      carry: { reference: "{{ cars.export.reference }}" }
+      wait: { timeout_s: 600, interval_s: 30 }
+
+  - use: confluence.find_page
+    as: notes
+    couple:
+      carry: { version: "{{ cars.export.version }}", reference: "{{ cars.export.reference }}" }
+      wait: { timeout_s: 300, interval_s: 30 }

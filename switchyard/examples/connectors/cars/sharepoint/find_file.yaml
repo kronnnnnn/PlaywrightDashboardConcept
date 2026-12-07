@@ -1,0 +1,34 @@
+# Sample car for Microsoft 365 (microsoft365.find_file). Edit the config, keep the secrets in secrets.
+car: sharepoint.find_file
+system: sharepoint
+adapter: microsoft365.find_file
+description: Find a file in SharePoint or OneDrive.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  id:
+    type: string
+    required: false
+  name:
+    type: string
+    required: false
+  size:
+    type: number
+    required: false
+  modified:
+    type: string
+    required: false
+  web_url:
+    type: string
+    required: false
+  download_url:
+    type: string
+    required: false
+config:
+  tenant_id: "{{ env.m365_tenant }}"
+  client_id: "{{ env.m365_client_id }}"
+  client_secret: "{{ secrets.m365_secret }}"
+  drive_id: "{{ env.sharepoint_drive }}"
+  path: Exports/{{ inputs.reference }}.csv

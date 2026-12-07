@@ -45,7 +45,10 @@ CSS custom properties on `.viz-root`. Dark mode follows the OS unless the user p
 | `--series-1` | `#257de0` | `#338ced` | web; running; single-series lines |
 | `--series-2` | `#f47230` | `#e76624` | AWS |
 | `--series-3` | `#00b894` | `#00a888` | Salesforce |
-| `--series-4` | `#6a4ce2` | `#9887ef` | callbacks, signals, flaky |
+| `--series-4` | `#6a4ce2` | `#9887ef` | callbacks, signals, flaky; the first connector system in a yard |
+| `--series-5` | `#f2a600` | `#d28e05` | the second connector system |
+| `--series-6` | `#ee7fac` | `#e24d8b` | the third connector system |
+| `--series-0` | `#6f7787` | `#7d8492` | any system past the sixth (neutral; its name and glyph say which) |
 | `--accent` (+ wash) | `#6d3fd8` (`#f1ecfd`) | `#a98bf5` (`#241d3a`) | links, active nav, tabs, ghost buttons, logo |
 
 The status and series values come from a data-viz palette that was checked for colour-blind
@@ -337,12 +340,21 @@ the same drawing. `node tools/export-graphics.mjs` writes 108 SVGs (light and da
 `assets/graphics/`; `node tools/gallery.mjs OUT.html` builds the gallery page (every drawing,
 a Copy SVG button on each).
 
+A car's **shape and glyph** come from its system's category (`src/systems.ts`); its **panel
+colour** from the system's slot in the yard: web, AWS and Salesforce keep slots 1-3, other
+systems take 4-6 in the order they first appear in the trains, then neutral. The report sends
+`systems` (name, category, car, slot) in its data, so the dashboard's dots, headers and rail
+cars all agree.
+
 | Piece | Means | Drawing |
 |---|---|---|
 | Boxcar | a **web** car (Playwright) | sliding door in `--series-1`, browser-window glyph |
 | Tank car | an **AWS** car (S3, DynamoDB) | band in `--series-2`, bucket glyph |
 | Hopper | a **Salesforce** car (SOQL, REST) | panel in `--series-3`, cloud glyph |
-| Flatcar | any other system (http, module) | crate in `--series-4` |
+| Mail car | an **email** or **messaging** car (Mailsac, Outlook, Gmail, Slack, Teams, Twilio...) | round roof, end windows, catcher arm; envelope or speech-bubble glyph |
+| Hopper (more) | work tracking, docs, payments, identity, CRM connectors | ticket, page, card, key, cloud glyph |
+| Tank car (more) | storage connectors (Azure Blob, Cloud Storage, SharePoint) | bucket glyph |
+| Flatcar | logs (Datadog), and any other system (http, module) | pulse, or a crate |
 | Locomotive | the **trigger**, at the head | accent hood panel: clock (schedule), branch (CI), `>_` (CLI), chat bubble (MCP) |
 | Caboose | the **result**, at the tail | plaque with the result's icon, marker lamp in its colour |
 | Coupler | a **handoff** | held (joined), waiting (gap, dotted), broken (gap, zig-zag), skipped (faded) |

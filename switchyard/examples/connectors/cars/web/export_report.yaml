@@ -1,0 +1,16 @@
+car: web.export_report
+system: web
+adapter: playwright
+description: Starts the nightly report export from the admin screen.
+requestable: true
+side_effects: creates
+timeout_s: 60
+inputs:
+  period: { type: string }
+outputs:
+  reference: { type: string }
+  version: { type: string }
+config:
+  module: cars/web/export_report.mjs
+  start_url: "{{ env.base_url }}"
+  trace: on-failure

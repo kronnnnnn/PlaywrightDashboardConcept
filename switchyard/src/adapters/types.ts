@@ -17,6 +17,8 @@ export class NotArrived extends Error {
 
 export interface CarContext {
   runId: string;
+  /** When the run started (ISO). Connectors use it so a check never matches what an earlier run left behind. */
+  runStartedAt: string;
   env: string;
   /** The environment's plain vars (never secrets). */
   vars: Record<string, unknown>;
@@ -48,6 +50,8 @@ export interface Adapter {
   config: { required: string[]; optional: string[] };
   /** Steps used for diagrams and reporting when a car declares none. */
   defaultSteps: CarStep[];
+  /** Set for a third-party connector's operation (src/connectors). */
+  connector?: { id: string; system: string; op: string; side_effects: "none" | "creates" | "updates" };
   run(ctx: CarContext, config: Record<string, unknown>, inputs: Record<string, unknown>): Promise<Record<string, unknown>>;
 }
 

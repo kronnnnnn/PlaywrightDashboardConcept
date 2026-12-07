@@ -1,0 +1,27 @@
+train: sign-up
+description: A new account verifies its phone by text, is provisioned in Okta and gets the welcome email.
+owner: identity-qa
+environments: [staging]
+cars:
+  - use: web.sign_up
+    as: signup
+    with:
+      email: "qa.signup+{{ run.stamp }}@gmail.com"
+      phone: "+15005550006"
+
+  - use: twilio.find_message
+    as: code
+    couple:
+      wait: { timeout_s: 90, interval_s: 5 }
+
+  - use: okta.get_user
+    as: account
+    couple:
+      carry: { email: "{{ cars.signup.email }}" }
+      wait: { timeout_s: 180, interval_s: 15 }
+
+  - use: gmail.find_message
+    as: welcome
+    couple:
+      carry: { email: "{{ cars.signup.email }}" }
+      wait: { timeout_s: 180, interval_s: 10 }

@@ -1,0 +1,40 @@
+# Sample car for Gmail (gmail.find_message). Edit the config, keep the secrets in secrets.
+car: gmail.find_message
+system: gmail
+adapter: gmail.find_message
+description: Find an email in a Gmail mailbox.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+  from:
+    type: string
+    required: false
+  text:
+    type: string
+    required: false
+  links:
+    type: array
+    required: false
+  first_link:
+    type: string
+    required: false
+config:
+  access_token: "{{ secrets.gmail_token }}"
+  user: me
+  q: to:{{ inputs.email }} subject:receipt
+  extract:
+    reference: (INT-\d+)

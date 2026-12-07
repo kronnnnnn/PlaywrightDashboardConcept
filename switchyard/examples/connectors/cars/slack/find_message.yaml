@@ -1,0 +1,31 @@
+# Sample car for Slack (slack.find_message). Edit the config, keep the secrets in secrets.
+car: slack.find_message
+system: slack
+adapter: slack.find_message
+description: Find a message in a Slack channel.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  text:
+    type: string
+    required: false
+  permalink_ts:
+    type: string
+    required: false
+config:
+  bot_token: "{{ secrets.slack_bot_token }}"
+  channel: "{{ env.slack_alerts_channel }}"
+  where:
+    text:
+      contains: "{{ inputs.reference }}"

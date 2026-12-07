@@ -1,0 +1,17 @@
+car: slack.support_notice
+system: slack
+adapter: slack.find_message
+description: Finds the bot's post about the new request in the support channel.
+requestable: true
+timeout_s: 15
+inputs:
+  reference: { type: string }
+  key: { type: string }
+outputs:
+  id: { type: string }
+  text: { type: string }
+config:
+  base_url: "{{ env.mock_url }}/slack"
+  bot_token: "{{ secrets.slack_token }}"
+  channel: C0SUPPORT1
+  where: { text: { contains: "{{ inputs.reference }}" } }

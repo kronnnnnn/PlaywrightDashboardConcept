@@ -7,3 +7,5 @@ export { registerAdapter, getAdapter, adapters, NotArrived, type Adapter, type C
 export { mermaidTrain, mermaidCar, svgTrain, designDoc } from "./diagram.js";
 export { buildData, renderDashboard } from "./report.js";
 export { listManifests, getManifest, saveManifest } from "./store.js";
+export { CONNECTORS, toAdapters, matchesWhere, sinceMs, awaitStatus, getPath, type Connector, type Op } from "./connectors/index.js";
+export { SYSTEMS, CATEGORIES, registerSystem, categoryOf, systemName, systemSlots } from "./systems.js";

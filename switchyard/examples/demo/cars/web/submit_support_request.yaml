@@ -1,0 +1,29 @@
+# The support form (site/support.html), through its page object.
+car: web.submit_support_request
+system: web
+adapter: playwright
+description: Sends a request from the support form and reads the reference shown to the customer.
+requestable: true
+side_effects: creates
+timeout_s: 30
+inputs:
+  name: { type: string }
+  email: { type: string }
+  message: { type: string }
+  scenario: { type: string, default: happy, description: Demo only — picks what the simulated services do }
+outputs:
+  reference: { type: string, description: Request reference shown to the customer }
+  email: { type: string }
+steps:
+  - { id: open_form, name: Open the support form, kind: action }
+  - { id: fill_request, name: Fill in the request, kind: action }
+  - { id: send, name: Send it, kind: action }
+  - { id: read_reference, name: Read the reference, kind: check }
+config:
+  module: cars/web/submit_support_request.mjs
+  trace: on-failure
+source:
+  generator: playwright-crawler (example)
+  generated_at: "2026-12-07T00:00:00Z"
+  page_object: pages/SupportPage.mjs#send
+  crawl_url: site/support.html

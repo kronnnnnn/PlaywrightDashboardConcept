@@ -1,0 +1,37 @@
+# Sample car for Azure DevOps (azuredevops.find_work_item). Edit the config, keep the secrets in secrets.
+car: azuredevops.find_work_item
+system: azuredevops
+adapter: azuredevops.find_work_item
+description: Find an Azure DevOps work item.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  title:
+    type: string
+    required: false
+  state:
+    type: string
+    required: false
+  type:
+    type: string
+    required: false
+  url:
+    type: string
+    required: false
+config:
+  organization: acme
+  project: Support
+  pat: "{{ secrets.ado_pat }}"
+  where_wiql: "[System.Title] CONTAINS '{{ inputs.reference }}' AND [System.WorkItemType] = 'Bug'"
+  status: New,Active

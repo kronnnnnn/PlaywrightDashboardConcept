@@ -1,0 +1,35 @@
+# Sample car for ServiceNow (servicenow.find_record). Edit the config, keep the secrets in secrets.
+car: servicenow.find_record
+system: servicenow
+adapter: servicenow.find_record
+description: Find a ServiceNow record.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  number:
+    type: string
+    required: false
+  state:
+    type: string
+    required: false
+  short_description:
+    type: string
+    required: false
+config:
+  instance: acme
+  username: "{{ env.snow_user }}"
+  password: "{{ secrets.snow_password }}"
+  table: incident
+  query: short_descriptionLIKE{{ inputs.reference }}
+  status: 1,2

@@ -1,0 +1,103 @@
+# Every bundled connector, as cars, in realistic trains. Validate-only: the
+# services are real and need real accounts. `switchyard validate --yard examples/connectors`.
+# The runnable version of one of these flows (web -> Mailsac -> Jira -> Slack)
+# is the demo yard's support-request train, against local mock services.
+#
+# The cars were started from `switchyard connectors --cars cars` and edited.
+yard: connectors
+environments:
+  staging:
+    description: Staging, with sandbox / test-mode accounts at every provider
+    vars:
+      base_url: https://app.staging.acme.example
+      confluence_space: "65538"
+      docusign_account: 0b2c6d5e-1111-4a5b-9c3d-acme00000001
+      jira_user: qa-bot@acme.example
+      m365_client_id: 4f1d2c3b-0000-4000-8000-acme00000002
+      m365_tenant: acme.onmicrosoft.com
+      mailosaur_server: abcd1234
+      mailslurp_inbox: 7d1c2b3a-0000-4000-8000-acme00000003
+      mailtrap_account: "123456"
+      mailtrap_inbox: "2345678"
+      sharepoint_drive: b!AcmeQaDocsDriveId
+      slack_alerts_channel: C07ALERTS1
+      slack_test_channel: C07QARUNS1
+      snow_user: svc_switchyard
+      teams_channel: "19:qa-runs@thread.tacv2"
+      teams_team: 2f3e4d5c-0000-4000-8000-acme00000004
+      twilio_sid: AC00000000000000000000000000acme0
+      twilio_test_number: "+15005550006"
+      zendesk_user: qa-bot@acme.example
+    secrets:
+      ado_pat: env:ADO_PAT
+      azure_sas: env:AZURE_SAS
+      dd_api_key: env:DD_API_KEY
+      dd_app_key: env:DD_APP_KEY
+      docusign_token: env:DOCUSIGN_TOKEN
+      gcp_token: env:GCP_TOKEN
+      github_token: env:GITHUB_TOKEN
+      gmail_token: env:GMAIL_TOKEN
+      hubspot_token: env:HUBSPOT_TOKEN
+      jira_token: env:JIRA_TOKEN
+      m365_secret: env:M365_SECRET
+      mailgun_key: env:MAILGUN_KEY
+      mailosaur_key: env:MAILOSAUR_KEY
+      mailsac_key: env:MAILSAC_KEY
+      mailslurp_key: env:MAILSLURP_KEY
+      mailtrap_token: env:MAILTRAP_TOKEN
+      okta_token: env:OKTA_TOKEN
+      sendgrid_key: env:SENDGRID_KEY
+      slack_bot_token: env:SLACK_BOT_TOKEN
+      snow_password: env:SNOW_PASSWORD
+      stripe_test_key: env:STRIPE_TEST_KEY
+      twilio_token: env:TWILIO_TOKEN
+      zendesk_token: env:ZENDESK_TOKEN
+  prod:
+    description: "Production. Read-only checks only: a car that creates or updates data is refused here"
+    read_only: true
+    vars:
+      base_url: https://app.acme.example
+      confluence_space: "65538"
+      docusign_account: 0b2c6d5e-1111-4a5b-9c3d-acme00000001
+      jira_user: qa-bot@acme.example
+      m365_client_id: 4f1d2c3b-0000-4000-8000-acme00000002
+      m365_tenant: acme.onmicrosoft.com
+      mailosaur_server: abcd1234
+      mailslurp_inbox: 7d1c2b3a-0000-4000-8000-acme00000003
+      mailtrap_account: "123456"
+      mailtrap_inbox: "2345678"
+      sharepoint_drive: b!AcmeQaDocsDriveId
+      slack_alerts_channel: C07ALERTS1
+      slack_test_channel: C07QARUNS1
+      snow_user: svc_switchyard
+      teams_channel: "19:qa-runs@thread.tacv2"
+      teams_team: 2f3e4d5c-0000-4000-8000-acme00000004
+      twilio_sid: AC00000000000000000000000000acme0
+      twilio_test_number: "+15005550006"
+      zendesk_user: qa-bot@acme.example
+    secrets:
+      ado_pat: env:PROD_ADO_PAT
+      azure_sas: env:PROD_AZURE_SAS
+      dd_api_key: env:PROD_DD_API_KEY
+      dd_app_key: env:PROD_DD_APP_KEY
+      docusign_token: env:PROD_DOCUSIGN_TOKEN
+      gcp_token: env:PROD_GCP_TOKEN
+      github_token: env:PROD_GITHUB_TOKEN
+      gmail_token: env:PROD_GMAIL_TOKEN
+      hubspot_token: env:PROD_HUBSPOT_TOKEN
+      jira_token: env:PROD_JIRA_TOKEN
+      m365_secret: env:PROD_M365_SECRET
+      mailgun_key: env:PROD_MAILGUN_KEY
+      mailosaur_key: env:PROD_MAILOSAUR_KEY
+      mailsac_key: env:PROD_MAILSAC_KEY
+      mailslurp_key: env:PROD_MAILSLURP_KEY
+      mailtrap_token: env:PROD_MAILTRAP_TOKEN
+      okta_token: env:PROD_OKTA_TOKEN
+      sendgrid_key: env:PROD_SENDGRID_KEY
+      slack_bot_token: env:PROD_SLACK_BOT_TOKEN
+      snow_password: env:PROD_SNOW_PASSWORD
+      stripe_test_key: env:PROD_STRIPE_TEST_KEY
+      twilio_token: env:PROD_TWILIO_TOKEN
+      zendesk_token: env:PROD_ZENDESK_TOKEN
+runs_dir: .switchyard/runs
+artifacts_dir: .switchyard/artifacts

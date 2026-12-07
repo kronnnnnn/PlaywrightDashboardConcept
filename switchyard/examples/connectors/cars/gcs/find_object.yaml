@@ -1,0 +1,33 @@
+# Sample car for Google Cloud Storage (gcs.find_object). Edit the config, keep the secrets in secrets.
+car: gcs.find_object
+system: gcs
+adapter: gcs.find_object
+description: Find an object in Cloud Storage.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  name:
+    type: string
+    required: false
+  size:
+    type: number
+    required: false
+  updated:
+    type: string
+    required: false
+  md5:
+    type: string
+    required: false
+  content_type:
+    type: string
+    required: false
+  content:
+    type: object
+    required: false
+config:
+  access_token: "{{ secrets.gcp_token }}"
+  bucket: acme-exports
+  object: receipts/{{ inputs.reference }}.json
+  read: true

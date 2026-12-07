@@ -8,6 +8,8 @@ let n = 0;
 for (const [mode, P] of [["light", G.LIGHT], ["dark", G.DARK]]) {
   const put = (name, svg) => { mkdirSync(`${root}${mode}`, { recursive: true }); writeFileSync(`${root}${mode}/${name}.svg`, svg); n++; };
   for (const sys of ["web", "aws", "salesforce", "other"]) for (const st of STATUSES) put(`car-${sys}-${st}`, G.carSvg(sys, st, P));
+  // One design car per connector system, in slot 4 (the first free slot).
+  for (const sys of Object.keys((await import("../dist/systems.js")).SYSTEMS)) if (!["web", "aws", "salesforce"].includes(sys)) put(`car-${sys}-design`, G.carSvg(sys, "design", P, 128, 4));
   for (const t of ["schedule", "ci", "cli", "mcp"]) put(`locomotive-${t}`, G.locomotiveSvg(t, "design", P));
   for (const st of STATUSES) put(`caboose-${st}`, G.cabooseSvg(st, P));
   for (const st of ["design", "held", "waiting", "broken", "skipped"]) put(`coupler-${st}`, G.couplerSvg(st, P));

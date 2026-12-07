@@ -1,0 +1,28 @@
+# Sample car for DocuSign (docusign.get_envelope). Edit the config, keep the secrets in secrets.
+car: docusign.get_envelope
+system: docusign
+adapter: docusign.get_envelope
+description: Check a DocuSign envelope's status.
+timeout_s: 30
+inputs:
+  envelope_id:
+    type: string
+outputs:
+  id:
+    type: string
+    required: false
+  status:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+  completed:
+    type: string
+    required: false
+config:
+  account_id: "{{ env.docusign_account }}"
+  access_token: "{{ secrets.docusign_token }}"
+  base_uri: https://demo.docusign.net
+  envelope_id: "{{ inputs.envelope_id }}"
+  status: completed

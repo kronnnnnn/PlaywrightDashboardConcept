@@ -177,9 +177,10 @@ export async function runTrain(opts: RunOptions): Promise<Manifest> {
     const ref = environment.secrets[name];
     if (!ref) throw new TemplateError(`no secret "${name}" in environment ${opts.env}`);
     const [scheme, ...rest] = ref.split(":");
-    const key = rest.join(":");
+    // env:NAME, or env:NAME:-fallback (shell style; for mocks and demos, never a real credential).
+    const [key, fallback] = rest.join(":").split(":-");
     if (scheme !== "env") throw new TemplateError(`secret scheme "${scheme}:" needs a secrets adapter (only env: is built in)`);
-    const v = process.env[key];
+    const v = process.env[key] || fallback;
     if (v === undefined || v === "") throw new TemplateError(`secret "${name}": $${key} is not set`);
     secretValues.add(v);
     return v;
@@ -267,6 +268,7 @@ export async function runTrain(opts: RunOptions): Promise<Manifest> {
         const ctx: CarContext = {
           runId,
           env: opts.env,
+          runStartedAt: m.started_at,
           vars: environment.vars,
           car,
           alias,

@@ -14,6 +14,7 @@ import { refs } from "./expr.js";
 import type { CarSpec, CarStep, Manifest, TrainSpec } from "./schema.js";
 import { aliasOf, stepsOf } from "./validate.js";
 import { CSS_PALETTE, cabooseGroup, carGroup, locomotiveGroup } from "./graphics.js";
+import { FIXED_SLOTS, systemSlots } from "./systems.js";
 
 interface Placed {
   alias: string;
@@ -154,9 +155,22 @@ function brokenInto(m: Manifest, alias: string): boolean {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const SYSTEM_SLOT: Record<string, number> = { web: 1, aws: 2, salesforce: 3 };
-export function systemVar(system: string): string {
-  return `var(--series-${SYSTEM_SLOT[system] ?? 4})`;
+const slotCache = new WeakMap<Catalog, Record<string, number>>();
+/** Each system's colour slot in this yard: web, aws, salesforce fixed; the rest in order of first appearance in the trains. */
+export function yardSlots(catalog: Catalog): Record<string, number> {
+  let slots = slotCache.get(catalog);
+  if (!slots) {
+    const order: string[] = [];
+    for (const { spec: t } of [...catalog.trains.values()].sort((a, b) => a.spec.train.localeCompare(b.spec.train))) for (const tc of t.cars) order.push(catalog.cars.get(tc.use)?.spec.system ?? "other");
+    for (const { spec: c } of [...catalog.cars.values()].sort((a, b) => a.spec.car.localeCompare(b.spec.car))) order.push(c.system);
+    slots = systemSlots(order);
+    slotCache.set(catalog, slots);
+  }
+  return slots;
+}
+export function systemVar(system: string, catalog?: Catalog): string {
+  const slot = catalog ? yardSlots(catalog)[system] ?? 0 : FIXED_SLOTS[system] ?? 4;
+  return `var(--series-${slot})`;
 }
 
 export const STATUS_ICON: Record<string, string> = {
@@ -267,8 +281,8 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
     ].filter(Boolean).join("\n");
     P.push(`<g class="car st-${st}" data-alias="${esc(c.alias)}"><title>${esc(tip)}</title>`);
     P.push(`<rect x="${X}" y="${top}" width="${CAR_W}" height="${carH}" rx="6" class="body"/>`);
-    P.push(`<rect x="${X}" y="${top}" width="${CAR_W}" height="5" rx="2" style="fill:${systemVar(c.car?.system ?? "")}"/>`);
-    P.push(`<g class="car-icon" transform="translate(${X + 6} ${top + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE)}</g>`);
+    P.push(`<rect x="${X}" y="${top}" width="${CAR_W}" height="5" rx="2" style="fill:${systemVar(c.car?.system ?? "", catalog)}"/>`);
+    P.push(`<g class="car-icon" transform="translate(${X + 6} ${top + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0)}</g>`);
     P.push(`<text x="${X + 68}" y="${top + 22}" class="car-title">${esc(truncate(c.alias, 14))}</text>`);
     P.push(`<text x="${X + CAR_W - 12}" y="${top + 22}" class="car-status">${manifest ? `${STATUS_ICON[st]} ${st}${visits.length > 1 ? ` ×${visits.length}` : ""}` : ""}</text>`);
     P.push(`<text x="${X + 68}" y="${top + 37}" class="car-sub">${esc(truncate(`${c.car?.system ?? "?"} · ${c.use}`, 24))}</text>`);

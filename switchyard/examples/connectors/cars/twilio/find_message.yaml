@@ -1,0 +1,32 @@
+# Sample car for Twilio (twilio.find_message). Edit the config, keep the secrets in secrets.
+car: twilio.find_message
+system: twilio
+adapter: twilio.find_message
+description: Find a text message in Twilio.
+timeout_s: 30
+inputs: {}
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  body:
+    type: string
+    required: false
+  status:
+    type: string
+    required: false
+config:
+  account_sid: "{{ env.twilio_sid }}"
+  auth_token: "{{ secrets.twilio_token }}"
+  to: "{{ env.twilio_test_number }}"
+  where:
+    body:
+      contains: code
+  extract:
+    code: \b(\d{6})\b

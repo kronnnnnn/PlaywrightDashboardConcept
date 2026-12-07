@@ -2,12 +2,22 @@
 # Chromium; the AWS and Salesforce cars read a simulated pipeline on disk
 # (sim/backend.mjs), so every outcome — pass, slow handoff, lost handoff,
 # callback, failed car — can be produced on demand with the `scenario` param.
+# The support-request train uses three real connectors (Mailsac, Jira, Slack)
+# against local mock services (sim/mock-services.mjs).
 yard: demo
 environments:
   local:
     description: Everything simulated on this machine.
     vars:
       sim_dir: .switchyard/sim
+      mock_url: http://127.0.0.1:4791
+      jira_user: qa-bot@acme.example
+    # The mock services accept any value, so each has a fallback (env:NAME:-value).
+    # A real yard has no fallback: the run stops if the variable is not set.
+    secrets:
+      mailsac_key: env:DEMO_MAILSAC_KEY:-mock-mailsac
+      jira_token: env:DEMO_JIRA_TOKEN:-mock-jira
+      slack_token: env:DEMO_SLACK_TOKEN:-mock-slack
 runs_dir: .switchyard/runs
 artifacts_dir: .switchyard/artifacts
 mcp:

@@ -1,0 +1,40 @@
+# Sample car for MailSlurp (mailslurp.find_message). Edit the config, keep the secrets in secrets.
+car: mailslurp.find_message
+system: mailslurp
+adapter: mailslurp.find_message
+description: Find an email in a MailSlurp inbox.
+timeout_s: 30
+inputs: {}
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+  from:
+    type: string
+    required: false
+  text:
+    type: string
+    required: false
+  links:
+    type: array
+    required: false
+  first_link:
+    type: string
+    required: false
+config:
+  api_key: "{{ secrets.mailslurp_key }}"
+  inbox_id: "{{ env.mailslurp_inbox }}"
+  where:
+    subject:
+      contains: Verify
+  extract:
+    code: "code[: ]+(\\d{6})"

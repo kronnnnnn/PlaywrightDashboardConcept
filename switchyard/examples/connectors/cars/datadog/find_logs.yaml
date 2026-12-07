@@ -1,0 +1,36 @@
+# Sample car for Datadog (datadog.find_logs). Edit the config, keep the secrets in secrets.
+car: datadog.find_logs
+system: datadog
+adapter: datadog.find_logs
+description: Find log events in Datadog.
+timeout_s: 30
+inputs:
+  reference:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  message:
+    type: string
+    required: false
+  service:
+    type: string
+    required: false
+  status:
+    type: string
+    required: false
+config:
+  api_key: "{{ secrets.dd_api_key }}"
+  app_key: "{{ secrets.dd_app_key }}"
+  site: datadoghq.eu
+  query: service:receipts-worker "{{ inputs.reference }}" status:info
+  where:
+    message:
+      contains: processed

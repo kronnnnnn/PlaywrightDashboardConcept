@@ -1,0 +1,31 @@
+# Sample car for SendGrid (sendgrid.check_delivery). Edit the config, keep the secrets in secrets.
+car: sendgrid.check_delivery
+system: sendgrid
+adapter: sendgrid.check_delivery
+description: Check SendGrid delivered an email.
+timeout_s: 30
+inputs:
+  email:
+    type: string
+outputs:
+  match:
+    type: object
+    required: false
+  count:
+    type: number
+    required: false
+  id:
+    type: string
+    required: false
+  status:
+    type: string
+    required: false
+  subject:
+    type: string
+    required: false
+config:
+  api_key: "{{ secrets.sendgrid_key }}"
+  to_email: "{{ inputs.email }}"
+  where:
+    subject:
+      contains: receipt

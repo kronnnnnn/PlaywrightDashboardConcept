@@ -1,0 +1,31 @@
+train: support-request
+description: A customer asks for help on the web; they get an acknowledgement email, a Jira issue is opened and the support channel hears about it.
+owner: support-tools
+environments: [staging]
+params:
+  name: { type: string, default: QA Customer }
+cars:
+  - use: web.submit_support_request
+    as: submit
+    with:
+      name: "{{ params.name }}"
+      email: "qa-{{ run.stamp }}@mailsac.com"
+      message: "Switchyard run {{ run.id }}: cannot download my invoice"
+
+  - use: mailsac.find_message
+    as: ack
+    couple:
+      carry: { email: "{{ cars.submit.email }}", reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 120, interval_s: 5 }
+
+  - use: jira.find_issue
+    as: issue
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 180, interval_s: 10 }
+
+  - use: slack.find_message
+    as: notice
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 120, interval_s: 10 }

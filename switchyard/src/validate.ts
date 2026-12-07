@@ -3,6 +3,8 @@
  * A train that passes here can only fail on what the systems actually do.
  */
 import { getAdapter } from "./adapters/index.js";
+import { CONNECTORS } from "./connectors/index.js";
+import { systemName } from "./systems.js";
 import type { Catalog, Problem } from "./catalog.js";
 import { refs } from "./expr.js";
 import type { CarSpec, CarStep, TrainCar, TrainSpec } from "./schema.js";
@@ -33,6 +35,16 @@ export function validateCar(car: CarSpec, file: string): Problem[] {
     for (const k of adapter.config.required) if (!(k in car.config)) err(`config.${k}`, `required by ${adapter.name}`);
     const known = new Set([...adapter.config.required, ...adapter.config.optional]);
     for (const k of Object.keys(car.config)) if (!known.has(k)) warn(`config.${k}`, `not read by ${adapter.name}`);
+    const c = adapter.connector;
+    if (c) {
+      if (car.system !== c.system) warn("system", `${adapter.name} reads ${systemName(c.system)}; this car says system "${car.system}", so the dashboard will draw and colour it as that`);
+      if (c.side_effects !== "none" && car.side_effects === "none") err("side_effects", `${adapter.name} ${c.side_effects} data in ${systemName(c.system)}: declare side_effects: ${c.side_effects} (read-only environments then refuse it)`);
+      const conn = CONNECTORS.find((k) => k.id === c.id);
+      for (const k of conn?.auth.keys ?? []) {
+        const v = car.config[k];
+        if (typeof v === "string" && v && !/\{\{\s*(secrets|env)\./.test(v)) warn(`config.${k}`, "a credential written into the car: read it from {{ secrets.<name> }}");
+      }
+    }
   }
   for (const r of refs(car.config)) {
     const root = rootOf(r);

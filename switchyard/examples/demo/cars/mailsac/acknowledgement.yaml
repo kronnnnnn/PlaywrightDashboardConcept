@@ -1,0 +1,23 @@
+# A connector car: the real Mailsac connector, pointed at the demo's mock
+# services by base_url. In a real yard, drop base_url.
+car: mailsac.acknowledgement
+system: mailsac
+adapter: mailsac.find_message
+description: Finds the acknowledgement email in the customer's inbox and reads the verification code from it.
+requestable: true
+timeout_s: 15
+inputs:
+  email: { type: string }
+  reference: { type: string }
+outputs:
+  id: { type: string }
+  subject: { type: string }
+  code: { type: string, description: Verification code from the email body }
+  first_link: { type: string }
+config:
+  base_url: "{{ env.mock_url }}/mailsac"
+  api_key: "{{ secrets.mailsac_key }}"
+  inbox: "{{ inputs.email }}"
+  where: { subject: { contains: "{{ inputs.reference }}" } }
+  extract: { code: "Verification code: (\\d{6})" }
+  link_contains: "/requests/"

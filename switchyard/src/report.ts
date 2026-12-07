@@ -14,7 +14,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Catalog } from "./catalog.js";
-import { mermaidCar, mermaidTrain, svgTrain } from "./diagram.js";
+import { mermaidCar, mermaidTrain, svgTrain, yardSlots } from "./diagram.js";
+import { CATEGORIES, categoryOf, systemName } from "./systems.js";
 import { CSS_PALETTE, trainSvg } from "./graphics.js";
 import { refs } from "./expr.js";
 import type { Manifest } from "./schema.js";
@@ -32,9 +33,17 @@ export interface DashboardData {
   inline: Record<string, string>;
   trains: unknown[];
   runs: unknown[];
+  /** Every system in the yard: display name, category, car shape and colour slot (0 = neutral). */
+  systems: Record<string, { name: string; category: string; category_name: string; car: string; slot: number }>;
 }
 
 export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live: boolean; artifactBase: string; inlineImages?: boolean }): DashboardData {
+  const slots = yardSlots(catalog);
+  const systems: Record<string, { name: string; category: string; category_name: string; car: string; slot: number }> = {};
+  for (const sys of new Set([...Object.keys(slots), ...[...catalog.cars.values()].map((c) => c.spec.system)])) {
+    const cat = categoryOf(sys);
+    systems[sys] = { name: systemName(sys), category: cat, category_name: CATEGORIES[cat].name, car: CATEGORIES[cat].carName, slot: slots[sys] ?? 0 };
+  }
   const trains = [...catalog.trains.values()].map(({ spec: t }) => ({
     train: t.train,
     description: t.description,
@@ -43,7 +52,10 @@ export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live:
     requests: t.requests,
     params: t.params,
     design_svg: svgTrain(t, catalog),
-    strip: trainSvg({ trigger: "schedule", cars: t.cars.map((tc) => ({ system: catalog.cars.get(tc.use)?.spec.system ?? "other", status: "design" })), result: "design" }, CSS_PALETTE).replace("<svg ", '<svg class="train-strip" '),
+    strip: trainSvg({ trigger: "schedule", cars: t.cars.map((tc) => {
+          const system = catalog.cars.get(tc.use)?.spec.system ?? "other";
+          return { system, status: "design", slot: slots[system] ?? 0 };
+        }), result: "design" }, CSS_PALETTE).replace("<svg ", '<svg class="train-strip" '),
     mermaid: mermaidTrain(t, catalog),
     cars: t.cars.map((tc) => {
       const car = catalog.cars.get(tc.use)?.spec;
@@ -90,7 +102,7 @@ export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live:
       }
     }
   }
-  return { yard: catalog.yard.yard, generated_at: new Date().toISOString(), live: opts.live, artifact_base: opts.artifactBase, inline, trains, runs };
+  return { yard: catalog.yard.yard, generated_at: new Date().toISOString(), live: opts.live, artifact_base: opts.artifactBase, inline, trains, runs, systems };
 }
 
 /** `</script>` inside embedded JSON would end the script element early. */
