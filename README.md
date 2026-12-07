@@ -18,7 +18,9 @@ Salesforce.
 | `switchyard/docs/DESIGN.md` | The design: concepts, schema, run semantics, validation, MCP, the demo, open questions. |
 | `switchyard/docs/DASHBOARD.md` | The dashboard spec: every screen and state, interactions, derived numbers, graphics. |
 | `switchyard/docs/screenshots/` | Every screen at 1440px, dark mode, and on a phone. |
-| `switchyard/assets/graphics/` | The logo and rolling-stock SVGs (light and dark), and `gallery.html` to browse them. |
+| `design/gallery.html` | Every graphic in one page: the logo, the cars in every status, locomotives, cabooses, couplers, trains. Light and dark, Copy SVG. |
+| `design/logo-concepts/` | The five rounds of logo concepts and how 2.1 was chosen (`design/README.md`). |
+| `switchyard/assets/graphics/` | The shipping SVGs (logo and rolling stock), light and dark. |
 
 ## The dashboard, in one list
 
@@ -60,6 +62,7 @@ More in `switchyard/README.md`.
 ```
 demo/           prebuilt dashboard for the demo yard
 docs-site/      the docs as one HTML page, with screenshots and graphics
+design/         graphics gallery, coupler drawings, contact sheet, logo concept rounds
 switchyard/
   src/          engine, adapters (playwright, aws, salesforce, http, module), CLI, MCP, report
   assets/       dashboard.js / dashboard.css (no framework), graphics/
