@@ -5,7 +5,7 @@ export default async function withdraw(inputs, ctx) {
   const n = await ctx.step("withdraw", async () => withdrawRequest(inputs.reference), inputs.reference);
   await ctx.step("confirm_gone", async () => {
     const again = withdrawRequest(inputs.reference);
-    if (again.mail + again.issues + again.slack) throw new Error("records came back after the withdraw");
+    if (again.mail + again.slack) throw new Error("records came back after the withdraw");
   });
-  return { withdrawn: n.mail + n.issues + n.slack };
+  return { withdrawn: n.mail + n.slack };
 }

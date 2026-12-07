@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-07T10:06:15.947Z",
+  "started_at": "2026-12-07T10:17:55.092Z",
   "cars": [
     {
       "alias": "submit",
@@ -36,20 +36,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:16.163Z",
+          "started_at": "2026-12-07T10:17:55.308Z",
           "note": "site/intake.html",
           "duration_ms": 53
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:16.216Z",
+          "started_at": "2026-12-07T10:17:55.361Z",
           "duration_ms": 95
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:16.311Z",
+          "started_at": "2026-12-07T10:17:55.456Z",
           "duration_ms": 15
         },
         {
@@ -59,18 +59,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:16.326Z",
+          "started_at": "2026-12-07T10:17:55.471Z",
           "duration_ms": 53
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:16.379Z",
+          "started_at": "2026-12-07T10:17:55.524Z",
           "duration_ms": 304
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T10:06:15.949Z",
+      "started_at": "2026-12-07T10:17:55.094Z",
       "duration_ms": 743
     },
     {
@@ -93,19 +93,19 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:17.952Z",
+          "started_at": "2026-12-07T10:17:57.097Z",
           "note": "intake/INT-0J2DPN/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:17.953Z",
+          "started_at": "2026-12-07T10:17:57.098Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T10:06:16.693Z",
+      "started_at": "2026-12-07T10:17:55.838Z",
       "duration_ms": 1261
     },
     {
@@ -125,32 +125,32 @@
         {
           "id": "open_status",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:17.995Z",
+          "started_at": "2026-12-07T10:17:57.140Z",
           "note": "site/status.html",
           "duration_ms": 22
         },
         {
           "id": "enter_reference",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:18.017Z",
+          "started_at": "2026-12-07T10:17:57.162Z",
           "note": "INT-0J2DPN",
           "duration_ms": 26
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:18.043Z",
+          "started_at": "2026-12-07T10:17:57.188Z",
           "duration_ms": 52
         },
         {
           "id": "read_status",
           "status": "passed",
-          "started_at": "2026-12-07T10:06:18.095Z",
+          "started_at": "2026-12-07T10:17:57.240Z",
           "duration_ms": 12
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T10:06:17.955Z",
+      "started_at": "2026-12-07T10:17:57.100Z",
       "duration_ms": 158
     }
   ],
@@ -184,5 +184,5 @@
   ],
   "callbacks": [],
   "summary": "2/2 couplings held",
-  "finished_at": "2026-12-07T10:06:18.165Z"
+  "finished_at": "2026-12-07T10:17:57.310Z"
 }

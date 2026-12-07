@@ -3,14 +3,14 @@
 car: web.withdraw_request
 system: web
 adapter: module
-description: Withdraws the test request on the support site, so the queue, the inbox and the channel stay clean.
+description: Withdraws the test request on the support site, so the inbox and the channel stay clean (the Jira issue is closed by jira.close_issue).
 side_effects: deletes
 requestable: true
 timeout_s: 10
 inputs:
   reference: { type: string }
 outputs:
-  withdrawn: { type: number, description: Records removed (email, issue, channel post) }
+  withdrawn: { type: number, description: Records removed (email, channel post) }
 steps:
   - { id: withdraw, name: Withdraw the request, kind: action }
   - { id: confirm_gone, name: Confirm nothing is left, kind: check }

@@ -1,6 +1,6 @@
 # Train `support-escalation`
 
-A support request fans out to the inbox and Jira at once, optionally reaches Slack, escalates when high priority, and is always withdrawn afterwards.
+A support request fans out to the inbox and Jira at once, optionally reaches Slack, escalates when high priority, and is always cleaned up afterwards (the issue closed, the request withdrawn).
 
 - **Environments:** local
 - **MCP requests:** allowed in local
@@ -56,6 +56,12 @@ flowchart LR
   end
   subgraph finally_["finally: always runs"]
     direction LR
+    subgraph close["close · jira.close_issue (jira)"]
+      direction TB
+      close__close["Move the issue to Done"]
+      close__confirm_closed{{"Confirm it left the queue"}}
+      close__close --> close__confirm_closed
+    end
     subgraph withdraw["withdraw · web.withdraw_request (web)"]
       direction TB
       withdraw__withdraw["Withdraw the request"]
@@ -69,10 +75,12 @@ flowchart LR
   submit__read_reference ==>|"handoff: reference · wait ≤ 4s"| notice__request
   issue__match ==>|"handoff: key · wait ≤ 4s"| notice__request
   issue__match ==>|"handoff: key"| escalate__request
+  issue__match -.->|"cleanup reads: key"| close__close
   submit__read_reference -.->|"cleanup reads: reference"| withdraw__withdraw
   notice__extract -. "then" .-> escalate__request
   exit(["Outbound: manifest + notify"])
-  escalate__match -. "always" .-> withdraw__withdraw
+  escalate__match -. "always" .-> close__close
+  close__confirm_closed --> withdraw__withdraw
   withdraw__confirm_gone --> exit
 ```
 
@@ -84,6 +92,7 @@ flowchart LR
 | issue | in parallel with email (group `confirm`) |
 | notice | optional: its failure does not fail the run |
 | escalate | only if `params.priority is "high"` |
+| close | after the main line, always (cleanup) |
 | withdraw | after the main line, always (cleanup) |
 
 ## Handoffs
@@ -94,6 +103,7 @@ flowchart LR
 | submit | issue | `reference` ← `{{ cars.submit.reference }}` | ≤ 6 s, every 0.5 s ×1.5 | — | stop |
 | submit, issue | notice | `reference` ← `{{ cars.submit.reference }}`<br>`key` ← `{{ cars.issue.key }}` | ≤ 4 s, every 0.5 s ×1.5 | — | stop |
 | issue | escalate | `key` ← `{{ cars.issue.key }}` | — | — | stop |
+| issue | close | `key` ← `{{ cars.issue.key }}` | — | — | stop |
 | submit | withdraw | `reference` ← `{{ cars.submit.reference }}` | — | — | stop |
 
 ## Cars
@@ -307,9 +317,47 @@ flowchart TD
 | `key` | string | yes |  |
 | `status` | string | yes |  |
 
+### close · `jira.close_issue`
+
+Closes the test request's Jira issue as Won't Do and labels it switchyard-cleanup, so it leaves the support queue.
+
+- **System / adapter:** jira / `module` · timeout 10 s · retries 0 · side effects: modifies · requestable
+
+```mermaid
+flowchart TD
+  in(("in: key"))
+  s__close["Move the issue to Done"]
+  s__confirm_closed{{"Confirm it left the queue"}}
+  out(("handoff: key, was, status"))
+  in --> s__close
+  s__close --> s__confirm_closed
+  s__confirm_closed --> out
+```
+
+**Steps**
+
+| # | step | kind | description |
+|---|---|---|---|
+| 1 | Move the issue to Done | action |  |
+| 2 | Confirm it left the queue | check |  |
+
+**Inputs**
+
+| name | type | required | description |
+|---|---|---|---|
+| `key` | string | yes |  |
+
+**Outputs**
+
+| name | type | required | description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `was` | string | yes | Status before the close |
+| `status` | string | yes |  |
+
 ### withdraw · `web.withdraw_request`
 
-Withdraws the test request on the support site, so the queue, the inbox and the channel stay clean.
+Withdraws the test request on the support site, so the inbox and the channel stay clean (the Jira issue is closed by jira.close_issue).
 
 - **System / adapter:** web / `module` · timeout 10 s · retries 0 · side effects: deletes · requestable
 

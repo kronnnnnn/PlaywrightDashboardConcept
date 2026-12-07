@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "broken",
-  "started_at": "2026-12-01T19:22:52.270Z",
+  "started_at": "2026-12-01T19:34:31.415Z",
   "cars": [
     {
       "alias": "submit",
@@ -37,20 +37,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-01T19:22:52.585Z",
+          "started_at": "2026-12-01T19:34:31.730Z",
           "note": "site/intake.html",
           "duration_ms": 53
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-01T19:22:52.639Z",
+          "started_at": "2026-12-01T19:34:31.784Z",
           "duration_ms": 128
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-01T19:22:52.767Z",
+          "started_at": "2026-12-01T19:34:31.912Z",
           "duration_ms": 22
         },
         {
@@ -60,18 +60,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-01T19:22:52.789Z",
+          "started_at": "2026-12-01T19:34:31.934Z",
           "duration_ms": 73
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-01T19:22:52.862Z",
+          "started_at": "2026-12-01T19:34:32.007Z",
           "duration_ms": 323
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T19:22:52.273Z",
+      "started_at": "2026-12-01T19:34:31.418Z",
       "duration_ms": 922
     },
     {
@@ -90,13 +90,13 @@
         {
           "id": "head_object",
           "status": "failed",
-          "started_at": "2026-12-01T19:22:59.290Z",
+          "started_at": "2026-12-01T19:34:38.435Z",
           "note": "intake/INT-YGI94P/ — no object for INT-YGI94P in the intake bucket",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T19:22:53.198Z",
+      "started_at": "2026-12-01T19:34:32.343Z",
       "duration_ms": 6093,
       "error": "no object for INT-YGI94P in the intake bucket (waited 6 s)"
     },
@@ -132,5 +132,5 @@
   ],
   "callbacks": [],
   "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-YGI94P in the intake bucket (waited 6 s)",
-  "finished_at": "2026-12-01T19:22:59.338Z"
+  "finished_at": "2026-12-01T19:34:38.483Z"
 }

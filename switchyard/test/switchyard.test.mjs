@@ -180,3 +180,24 @@ test("a callback round a parallel group re-runs the whole group on the supplemen
   assert.equal(b.status, "broken");
   assert.equal(b.cars.find((v) => v.alias === "purge").status, "passed");
 });
+
+test("support-escalation cleans up with two cars: the issue is closed, then the request withdrawn", async () => {
+  const c = await demoCopy();
+  const m = await run(c, "support-escalation", { scenario: "happy" });
+  assert.equal(m.status, "passed", m.summary);
+  const tail = m.cars.slice(-2);
+  assert.deepEqual(tail.map((v) => v.alias), ["close", "withdraw"]);
+  for (const v of tail) assert.equal(v.cleanup, true);
+  assert.equal(tail[0].status, "passed");
+  assert.equal(tail[0].outputs.status, "Done");
+  assert.equal(tail[0].outputs.was, "To Do");
+  assert.equal(tail[1].status, "passed");
+
+  // No issue was ever found: closing it is skipped, withdrawing still runs.
+  const b = await run(c, "support-escalation", { scenario: "no_ticket" });
+  assert.equal(b.status, "broken");
+  const close = b.cars.find((v) => v.alias === "close");
+  assert.equal(close.status, "skipped");
+  assert.match(close.skip_reason, /nothing to clean up: issue produced nothing/);
+  assert.equal(b.cars.find((v) => v.alias === "withdraw").status, "passed");
+});

@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-11-25T19:28:01.922Z",
+  "started_at": "2026-11-25T19:39:41.067Z",
   "cars": [
     {
       "alias": "submit",
@@ -35,31 +35,31 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:02.162Z",
+          "started_at": "2026-11-25T19:39:41.307Z",
           "note": "site/support.html",
           "duration_ms": 49
         },
         {
           "id": "fill_request",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:02.211Z",
+          "started_at": "2026-11-25T19:39:41.356Z",
           "duration_ms": 66
         },
         {
           "id": "send",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:02.277Z",
+          "started_at": "2026-11-25T19:39:41.422Z",
           "duration_ms": 47
         },
         {
           "id": "read_reference",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:02.324Z",
+          "started_at": "2026-11-25T19:39:41.469Z",
           "duration_ms": 12
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T19:28:01.925Z",
+      "started_at": "2026-11-25T19:39:41.070Z",
       "duration_ms": 421
     },
     {
@@ -108,34 +108,34 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:03.618Z",
+          "started_at": "2026-11-25T19:39:42.763Z",
           "note": "GET 127.0.0.1:4791/mailsac/addresses/sam-20261207130457%40mailsac.com/messages",
           "duration_ms": 3
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:03.621Z",
+          "started_at": "2026-11-25T19:39:42.766Z",
           "note": "email where subject",
           "duration_ms": 2
         },
         {
           "id": "read",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:03.623Z",
+          "started_at": "2026-11-25T19:39:42.768Z",
           "note": "GET 127.0.0.1:4791/mailsac/text/sam-20261207130457%40mailsac.com/msg-1",
           "duration_ms": 2
         },
         {
           "id": "extract",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:03.625Z",
+          "started_at": "2026-11-25T19:39:42.770Z",
           "note": "code",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T19:28:02.348Z",
+      "started_at": "2026-11-25T19:39:41.493Z",
       "duration_ms": 1277
     },
     {
@@ -180,20 +180,20 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:03.628Z",
+          "started_at": "2026-11-25T19:39:42.773Z",
           "note": "GET 127.0.0.1:4791/jira/rest/api/3/search/jql",
           "duration_ms": 2
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:03.630Z",
+          "started_at": "2026-11-25T19:39:42.775Z",
           "note": "issue",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T19:28:03.627Z",
+      "started_at": "2026-11-25T19:39:42.772Z",
       "duration_ms": 4
     },
     {
@@ -223,14 +223,14 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:04.892Z",
+          "started_at": "2026-11-25T19:39:44.037Z",
           "note": "GET 127.0.0.1:4791/slack/conversations.history",
           "duration_ms": 2
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-11-25T19:28:04.894Z",
+          "started_at": "2026-11-25T19:39:44.039Z",
           "note": "Slack message where text",
           "duration_ms": 1
         },
@@ -240,7 +240,7 @@
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T19:28:03.632Z",
+      "started_at": "2026-11-25T19:39:42.777Z",
       "duration_ms": 1263
     }
   ],
@@ -290,5 +290,5 @@
   ],
   "callbacks": [],
   "summary": "3/3 couplings held",
-  "finished_at": "2026-11-25T19:28:04.932Z"
+  "finished_at": "2026-11-25T19:39:44.077Z"
 }

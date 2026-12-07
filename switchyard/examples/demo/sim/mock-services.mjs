@@ -120,13 +120,23 @@ export function supportRequested({ reference, email, name, scenario = "happy" })
     });
 }
 
-/** The cleanup car's stand-in for "withdraw the test request": drops everything filed under the reference. */
+/** The cleanup car's stand-in for "withdraw the test request": the site drops the email and the channel post filed under the reference. The Jira issue is closed by its own cleanup car. */
 export function withdrawRequest(reference) {
   const s = state();
   const has = (t) => String(t ?? "").includes(reference);
-  const before = { mail: s.mail.length, issues: s.issues.length, slack: s.slack.length };
+  const before = { mail: s.mail.length, slack: s.slack.length };
   s.mail = s.mail.filter((x) => !has(x.subject));
-  s.issues = s.issues.filter((x) => !has(x.fields.summary));
   s.slack = s.slack.filter((x) => !has(x.text));
-  return { mail: before.mail - s.mail.length, issues: before.issues - s.issues.length, slack: before.slack - s.slack.length };
+  return { mail: before.mail - s.mail.length, slack: before.slack - s.slack.length };
+}
+
+/** The close_issue cleanup car's stand-in for a Jira "Done" transition. Returns the status before and after, or null for an unknown key. */
+export function closeIssue(key) {
+  const issue = state().issues.find((i) => i.key === key);
+  if (!issue) return null;
+  const was = issue.fields.status.name;
+  issue.fields.status = { name: "Done" };
+  issue.fields.resolution = { name: "Won't Do" };
+  if (!issue.fields.labels.includes("switchyard-cleanup")) issue.fields.labels.push("switchyard-cleanup");
+  return { was, now: issue.fields.status.name };
 }

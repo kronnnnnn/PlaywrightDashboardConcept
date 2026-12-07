@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-01T18:06:24.564Z",
+  "started_at": "2026-12-01T18:18:03.709Z",
   "cars": [
     {
       "alias": "submit",
@@ -37,20 +37,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:25.198Z",
+          "started_at": "2026-12-01T18:18:04.343Z",
           "note": "site/intake.html",
           "duration_ms": 127
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:25.325Z",
+          "started_at": "2026-12-01T18:18:04.470Z",
           "duration_ms": 139
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:25.464Z",
+          "started_at": "2026-12-01T18:18:04.609Z",
           "duration_ms": 28
         },
         {
@@ -60,18 +60,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:25.492Z",
+          "started_at": "2026-12-01T18:18:04.637Z",
           "duration_ms": 34
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:25.526Z",
+          "started_at": "2026-12-01T18:18:04.671Z",
           "duration_ms": 308
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T18:06:24.568Z",
+      "started_at": "2026-12-01T18:18:03.713Z",
       "duration_ms": 1275
     },
     {
@@ -96,20 +96,20 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.109Z",
+          "started_at": "2026-12-01T18:18:06.254Z",
           "note": "intake/INT-B57SUN/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.110Z",
+          "started_at": "2026-12-01T18:18:06.255Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-01T18:06:25.847Z",
+      "started_at": "2026-12-01T18:18:04.992Z",
       "duration_ms": 1264
     },
     {
@@ -132,20 +132,20 @@
         {
           "id": "get_item",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.110Z",
+          "started_at": "2026-12-01T18:18:06.255Z",
           "note": "scan#INT-B57SUN",
           "duration_ms": 1
         },
         {
           "id": "check_verdict",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.111Z",
+          "started_at": "2026-12-01T18:18:06.256Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-01T18:06:25.847Z",
+      "started_at": "2026-12-01T18:18:04.992Z",
       "duration_ms": 1264
     },
     {
@@ -168,14 +168,14 @@
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.621Z",
+          "started_at": "2026-12-01T18:18:06.766Z",
           "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-B57SUN'",
           "duration_ms": 0
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.621Z",
+          "started_at": "2026-12-01T18:18:06.766Z",
           "note": "Needs Info",
           "duration_ms": 0
         },
@@ -185,7 +185,7 @@
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T18:06:27.115Z",
+      "started_at": "2026-12-01T18:18:06.260Z",
       "duration_ms": 507,
       "signal": {
         "name": "needs_more_info",
@@ -220,44 +220,44 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.661Z",
+          "started_at": "2026-12-01T18:18:06.806Z",
           "note": "site/intake.html",
           "duration_ms": 28
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.689Z",
+          "started_at": "2026-12-01T18:18:06.834Z",
           "duration_ms": 84
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.773Z",
+          "started_at": "2026-12-01T18:18:06.918Z",
           "duration_ms": 18
         },
         {
           "id": "attach_supplement",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.791Z",
+          "started_at": "2026-12-01T18:18:06.936Z",
           "note": "INT-B57SUN + proof_of_address",
           "duration_ms": 25
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.816Z",
+          "started_at": "2026-12-01T18:18:06.961Z",
           "duration_ms": 55
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:27.871Z",
+          "started_at": "2026-12-01T18:18:07.016Z",
           "duration_ms": 303
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T18:06:27.624Z",
+      "started_at": "2026-12-01T18:18:06.769Z",
       "duration_ms": 557
     },
     {
@@ -282,20 +282,20 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:28.688Z",
+          "started_at": "2026-12-01T18:18:07.833Z",
           "note": "intake/INT-B57SUN/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:28.689Z",
+          "started_at": "2026-12-01T18:18:07.834Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-01T18:06:28.184Z",
+      "started_at": "2026-12-01T18:18:07.329Z",
       "duration_ms": 505
     },
     {
@@ -318,20 +318,20 @@
         {
           "id": "get_item",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.442Z",
+          "started_at": "2026-12-01T18:18:08.587Z",
           "note": "scan#INT-B57SUN",
           "duration_ms": 1
         },
         {
           "id": "check_verdict",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.443Z",
+          "started_at": "2026-12-01T18:18:08.588Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-01T18:06:28.184Z",
+      "started_at": "2026-12-01T18:18:07.329Z",
       "duration_ms": 1259
     },
     {
@@ -354,27 +354,27 @@
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.447Z",
+          "started_at": "2026-12-01T18:18:08.592Z",
           "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-B57SUN'",
           "duration_ms": 0
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.447Z",
+          "started_at": "2026-12-01T18:18:08.592Z",
           "note": "Processed",
           "duration_ms": 0
         },
         {
           "id": "read_document",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.447Z",
+          "started_at": "2026-12-01T18:18:08.592Z",
           "note": "069B57SUN",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-01T18:06:29.446Z",
+      "started_at": "2026-12-01T18:18:08.591Z",
       "duration_ms": 2
     },
     {
@@ -394,20 +394,20 @@
         {
           "id": "delete_records",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.455Z",
+          "started_at": "2026-12-01T18:18:08.600Z",
           "note": "INT-B57SUN",
           "duration_ms": 3
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-12-01T18:06:29.458Z",
+          "started_at": "2026-12-01T18:18:08.603Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-12-01T18:06:29.451Z",
+      "started_at": "2026-12-01T18:18:08.596Z",
       "duration_ms": 7
     }
   ],
@@ -524,10 +524,10 @@
         "existing_reference": "INT-B57SUN",
         "supplement": "proof_of_address"
       },
-      "at": "2026-12-01T18:06:27.623Z",
+      "at": "2026-12-01T18:18:06.768Z",
       "honoured": true
     }
   ],
   "summary": "7/7 couplings held, 1 callback",
-  "finished_at": "2026-12-01T18:06:29.508Z"
+  "finished_at": "2026-12-01T18:18:08.653Z"
 }

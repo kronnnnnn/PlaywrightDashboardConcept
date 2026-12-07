@@ -1,0 +1,19 @@
+{
+  "_id": "msg-1",
+  "to": [
+    {
+      "address": "ada-20261207142005@mailsac.com"
+    }
+  ],
+  "from": [
+    {
+      "address": "support@acme.example",
+      "name": "Acme Support"
+    }
+  ],
+  "subject": "We received your request SUP-5RVA0L",
+  "received": "2026-12-07T14:20:06.499Z",
+  "links": [
+    "https://support.acme.example/requests/SUP-5RVA0L?code=583829"
+  ]
+}

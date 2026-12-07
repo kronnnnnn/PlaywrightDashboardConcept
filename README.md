@@ -53,8 +53,9 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
   record and case, whatever happened.
 - `support-escalation`: the same services as a **shaped** train. The email and the Jira issue
   are checked side by side (a parallel group), the Slack post is optional (a revoked token is
-  noted, not a failure), an escalation car runs only for high-priority requests (`when`), and the
-  test request is always withdrawn afterwards (`finally`), even when the run breaks.
+  noted, not a failure), an escalation car runs only for high-priority requests (`when`), and two
+  cleanup cars always run afterwards (`finally`), even when the run breaks: the Jira issue is
+  closed (skipped when no issue was ever found), then the test request is withdrawn.
 
 The 55 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
 trend views have something to draw. The dashboard shows a banner saying so.

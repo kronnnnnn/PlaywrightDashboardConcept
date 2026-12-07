@@ -3,9 +3,10 @@
 #     and the train joins before it goes on;
 #   - the Slack notice is optional: a revoked Slack token is reported, not a failure;
 #   - the escalation car runs only for high-priority requests (`when`);
-#   - the test request is withdrawn in `finally`, whatever happened before.
+#   - two cleanup cars run in `finally`, whatever happened before: the Jira issue
+#     is closed (skipped when no issue was found), then the request is withdrawn.
 train: support-escalation
-description: A support request fans out to the inbox and Jira at once, optionally reaches Slack, escalates when high priority, and is always withdrawn afterwards.
+description: A support request fans out to the inbox and Jira at once, optionally reaches Slack, escalates when high priority, and is always cleaned up afterwards (the issue closed, the request withdrawn).
 owner: support-tools
 environments: [local]
 params:
@@ -44,6 +45,10 @@ cars:
     couple:
       carry: { key: "{{ cars.issue.key }}" }
 finally:
+  - use: jira.close_issue
+    as: close
+    couple:
+      carry: { key: "{{ cars.issue.key }}" }
   - use: web.withdraw_request
     as: withdraw
     couple:

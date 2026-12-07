@@ -1,0 +1,22 @@
+# A cleanup car: it runs in the train's `finally`. Jira keeps history, so the
+# test issue is closed (Done, Won't Do, labelled switchyard-cleanup), not deleted.
+# It carries the key from the `issue` car, so when no issue was ever found
+# (the no_ticket scenario) it is skipped as "nothing to clean up".
+car: jira.close_issue
+system: jira
+adapter: module
+description: Closes the test request's Jira issue as Won't Do and labels it switchyard-cleanup, so it leaves the support queue.
+side_effects: modifies
+requestable: true
+timeout_s: 10
+inputs:
+  key: { type: string }
+outputs:
+  key: { type: string }
+  was: { type: string, description: Status before the close }
+  status: { type: string }
+steps:
+  - { id: close, name: Move the issue to Done, kind: action }
+  - { id: confirm_closed, name: Confirm it left the queue, kind: check }
+config:
+  module: cars/jira/close_issue.mjs

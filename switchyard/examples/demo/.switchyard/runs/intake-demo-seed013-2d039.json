@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "failed",
-  "started_at": "2026-12-06T17:33:56.038Z",
+  "started_at": "2026-12-06T17:45:35.183Z",
   "cars": [
     {
       "alias": "submit",
@@ -33,38 +33,38 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-06T17:33:56.360Z",
+          "started_at": "2026-12-06T17:45:35.505Z",
           "note": "site/intake.html",
           "duration_ms": 56
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-06T17:33:56.416Z",
+          "started_at": "2026-12-06T17:45:35.561Z",
           "duration_ms": 124
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-06T17:33:56.540Z",
+          "started_at": "2026-12-06T17:45:35.685Z",
           "duration_ms": 23
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-06T17:33:56.563Z",
+          "started_at": "2026-12-06T17:45:35.708Z",
           "duration_ms": 39
         },
         {
           "id": "read_confirmation",
           "status": "failed",
-          "started_at": "2026-12-06T17:33:56.602Z",
+          "started_at": "2026-12-06T17:45:35.747Z",
           "note": "form rejected the submission: Service unavailable (503). Please try again later.",
           "duration_ms": 310
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T17:33:56.042Z",
+      "started_at": "2026-12-06T17:45:35.187Z",
       "duration_ms": 996,
       "error": "form rejected the submission: Service unavailable (503). Please try again later."
     },
@@ -96,5 +96,5 @@
   "couplings": [],
   "callbacks": [],
   "summary": "submit (web.submit_intake_form) failed: form rejected the submission: Service unavailable (503). Please try again later.",
-  "finished_at": "2026-12-06T17:33:57.075Z"
+  "finished_at": "2026-12-06T17:45:36.220Z"
 }

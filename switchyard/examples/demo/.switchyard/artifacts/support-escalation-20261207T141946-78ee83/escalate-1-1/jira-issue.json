@@ -1,0 +1,14 @@
+{
+  "id": "10101",
+  "key": "SUP-101",
+  "fields": {
+    "summary": "Support request SUP-3WD6XL from Ada Okafor",
+    "status": {
+      "name": "To Do"
+    },
+    "created": "2026-12-07T14:19:48.091Z",
+    "labels": [
+      "web-form"
+    ]
+  }
+}

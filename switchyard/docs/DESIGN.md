@@ -202,7 +202,10 @@ cars:
     as: escalate
     when: { path: params.priority, equals: high }   # runs only when this holds
     couple: { carry: { key: "{{ cars.issue.key }}" } }
-finally:                                     # cleanup: always runs, after the main line
+finally:                                     # cleanup: always runs, in order, after the main line
+  - use: jira.close_issue
+    as: close                                # skipped ("nothing to clean up") when no issue was found
+    couple: { carry: { key: "{{ cars.issue.key }}" } }
   - use: web.withdraw_request
     as: withdraw
     couple: { carry: { reference: "{{ cars.submit.reference }}" } }
