@@ -1,0 +1,16 @@
+# Demo stand-in for okta.user: the checkout creates or finds the customer's account.
+car: okta.customer_verified
+system: okta
+adapter: module
+description: Looks the customer up in Okta by email and checks the account is active.
+requestable: true
+timeout_s: 10
+inputs:
+  email: { type: string }
+outputs:
+  user_id: { type: string }
+  status: { type: string }
+steps:
+  - { id: lookup, name: Look the user up by login, kind: check }
+config:
+  module: cars/okta/customer_verified.mjs

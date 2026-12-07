@@ -3,7 +3,9 @@
 # (sim/backend.mjs), so every outcome — pass, slow handoff, lost handoff,
 # callback, failed car — can be produced on demand with the `scenario` param.
 # The support-request train uses three real connectors (Mailsac, Jira, Slack)
-# against local mock services (sim/mock-services.mjs).
+# against local mock services (sim/mock-services.mjs). The order-checkout train
+# reads a simulated shop (sim/shop.mjs): Stripe, the warehouse, Okta, SendGrid,
+# Jira and DocuSign, all in memory.
 yard: demo
 environments:
   local:

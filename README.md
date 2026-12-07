@@ -59,8 +59,15 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
   noted, not a failure), an escalation car runs only for high-priority requests (`when`), and two
   cleanup cars always run afterwards (`finally`), even when the run breaks: the Jira issue is
   closed (skipped when no issue was ever found), then the test request is withdrawn.
+- `order-checkout`: a shop order, with **two parallel groups in a row**. The order settles at
+  the first station (Stripe payment, warehouse stock and the Okta account side by side; the Okta
+  check is optional), the groups meet at a junction, then it dispatches at the second (the
+  SendGrid confirmation and the Jira pick task side by side; the pick task takes the shelf from
+  the stock car). An invoice order also needs signed DocuSign terms: that car runs only when the
+  payment car **says** the method was `invoice` (a condition on a car's output, not a param).
+  The test order is always voided afterwards.
 
-The 55 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
+The 56 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
 trend views have something to draw. The dashboard shows a banner saying so.
 
 ## Run it

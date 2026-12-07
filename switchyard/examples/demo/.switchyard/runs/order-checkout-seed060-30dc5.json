@@ -1,0 +1,392 @@
+{
+  "run_id": "order-checkout-seed060-30dc5",
+  "train": "order-checkout",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "method": "invoice",
+    "scenario": "happy"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-12-01T22:39:25.549Z",
+  "cars": [
+    {
+      "alias": "order",
+      "visit": 1,
+      "car": "web.place_order",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "quantity": 2,
+        "scenario": "happy",
+        "sku": "MUG-RIFT-01",
+        "method": "invoice",
+        "email": "shopper+20261207154523@example.test"
+      },
+      "outputs": {
+        "order_id": "ORD-4989",
+        "total": 49,
+        "method": "invoice",
+        "email": "shopper+20261207154523@example.test"
+      },
+      "steps": [
+        {
+          "id": "add_to_cart",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:25.554Z",
+          "note": "2 x MUG-RIFT-01",
+          "duration_ms": 0
+        },
+        {
+          "id": "checkout",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:25.554Z",
+          "note": "invoice",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_order",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:25.554Z",
+          "note": "ORD-4989",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-01T22:39:25.553Z",
+      "duration_ms": 2
+    },
+    {
+      "alias": "payment",
+      "visit": 1,
+      "car": "stripe.payment_captured",
+      "system": "stripe",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "order_id": "ORD-4989"
+      },
+      "outputs": {
+        "payment_id": "pi_4989",
+        "status": "open",
+        "method": "invoice",
+        "amount": 4900
+      },
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:26.816Z",
+          "note": "ORD-4989",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_status",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:26.816Z",
+          "note": "open",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "started_at": "2026-12-01T22:39:25.556Z",
+      "duration_ms": 1260
+    },
+    {
+      "alias": "stock",
+      "visit": 1,
+      "car": "aws.stock_reserved",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "order_id": "ORD-4989"
+      },
+      "outputs": {
+        "reservation_id": "res-4989",
+        "location": "A10-6",
+        "status": "reserved"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:26.816Z",
+          "note": "reservations/ORD-4989",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "started_at": "2026-12-01T22:39:25.556Z",
+      "duration_ms": 1260
+    },
+    {
+      "alias": "account",
+      "visit": 1,
+      "car": "okta.customer_verified",
+      "system": "okta",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "email": "shopper+20261207154523@example.test"
+      },
+      "outputs": {
+        "user_id": "00u73686f70706572",
+        "status": "ACTIVE"
+      },
+      "steps": [
+        {
+          "id": "lookup",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:25.560Z",
+          "note": "shopper+20261207154523@example.test",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "optional": true,
+      "started_at": "2026-12-01T22:39:25.557Z",
+      "duration_ms": 3
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "sendgrid.order_confirmation",
+      "system": "sendgrid",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "order_id": "ORD-4989",
+        "email": "shopper+20261207154523@example.test"
+      },
+      "outputs": {
+        "message_id": "msg-4989",
+        "subject": "Your order ORD-4989 is confirmed"
+      },
+      "steps": [
+        {
+          "id": "activity",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.322Z",
+          "note": "shopper+20261207154523@example.test",
+          "duration_ms": 0
+        },
+        {
+          "id": "subject",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.322Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "dispatch",
+      "started_at": "2026-12-01T22:39:26.818Z",
+      "duration_ms": 504
+    },
+    {
+      "alias": "pick",
+      "visit": 1,
+      "car": "jira.pick_task",
+      "system": "jira",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "order_id": "ORD-4989",
+        "location": "A10-6"
+      },
+      "outputs": {
+        "key": "PICK-4989",
+        "status": "To Do"
+      },
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.322Z",
+          "note": "ORD-4989",
+          "duration_ms": 0
+        },
+        {
+          "id": "shelf",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.322Z",
+          "note": "A10-6",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "dispatch",
+      "started_at": "2026-12-01T22:39:26.818Z",
+      "duration_ms": 504
+    },
+    {
+      "alias": "terms",
+      "visit": 1,
+      "car": "docusign.credit_terms",
+      "system": "docusign",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "order_id": "ORD-4989"
+      },
+      "outputs": {
+        "envelope_id": "env-4989",
+        "status": "completed"
+      },
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.325Z",
+          "note": "Net-30 terms for ORD-4989",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "when": "cars.payment.method is \"invoice\"",
+      "started_at": "2026-12-01T22:39:27.324Z",
+      "duration_ms": 1
+    },
+    {
+      "alias": "void",
+      "visit": 1,
+      "car": "stripe.void_test_order",
+      "system": "stripe",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "order_id": "ORD-4989"
+      },
+      "outputs": {
+        "released": "void, stock, task, envelope"
+      },
+      "steps": [
+        {
+          "id": "void",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.327Z",
+          "note": "ORD-4989",
+          "duration_ms": 0
+        },
+        {
+          "id": "release",
+          "status": "passed",
+          "started_at": "2026-12-01T22:39:27.327Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-01T22:39:27.326Z",
+      "duration_ms": 1
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "order"
+      ],
+      "to": "payment",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4989"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1260
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "stock",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4989"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1260
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "account",
+      "visit": 1,
+      "carried": {
+        "email": "shopper+20261207154523@example.test"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4989",
+        "email": "shopper+20261207154523@example.test"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 504
+    },
+    {
+      "from": [
+        "order",
+        "stock"
+      ],
+      "to": "pick",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4989",
+        "location": "A10-6"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 504
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "terms",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4989"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "void",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4989"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    }
+  ],
+  "callbacks": [],
+  "summary": "7/7 couplings held",
+  "finished_at": "2026-12-01T22:39:27.328Z"
+}

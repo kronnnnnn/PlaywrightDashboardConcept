@@ -218,10 +218,36 @@ finally:                                     # cleanup: always runs, in order, a
 | Key | Means | Rules |
 |---|---|---|
 | `group: <name>` | parallel branch | members stand together; they may not carry from each other, read each other in `when`, or take part in callbacks; a group at the head takes no coupling |
-
 | `optional: true` | a car that may go down | a failure or break is noted in the summary ("optional notice did not pass") and does not change the status; a car carrying from it is skipped harmlessly (the validator warns) |
 | `when: <expectation>` | a condition | same operators as `expect`; `path` reads `params.`, `env.` or `cars.<alias>.` (an earlier car); false = skipped with the reason, not a problem |
 | `finally: [cars]` | cleanup | runs in order after the main line, whatever happened (passed, failed, broken or an engine error), before browsers close; may carry from any main car; a car whose source produced nothing is skipped ("nothing to clean up"); its failure is noted ("cleanup withdraw failed") and never changes the status; no groups or callbacks |
+
+**Groups in a row, and a branch on data.** Two groups may stand next to each other: the
+second sets off only when every car of the first has finished (the engine joins, then forks
+again), and a car of the second may carry from a car of the first. A `when` may read an earlier
+car's output, so a train can branch on what a system *said*, not only on how it was started.
+The demo's `order-checkout` train does both:
+
+```yaml
+cars:
+  - { use: web.place_order, as: order, with: { method: "{{ params.method }}" } }
+  - { use: stripe.payment_captured, as: payment, group: settle, couple: { carry: { order_id: "{{ cars.order.order_id }}" } } }
+  - { use: aws.stock_reserved,      as: stock,   group: settle, couple: { carry: { order_id: "{{ cars.order.order_id }}" } } }
+  - { use: okta.customer_verified,  as: account, group: settle, optional: true, couple: { carry: { email: "{{ cars.order.email }}" } } }
+  - { use: sendgrid.order_confirmation, as: receipt, group: dispatch, couple: { carry: { order_id: "{{ cars.order.order_id }}" } } }
+  - { use: jira.pick_task, as: pick, group: dispatch,
+      couple: { carry: { order_id: "{{ cars.order.order_id }}", location: "{{ cars.stock.location }}" } } }  # from the first group
+  - use: docusign.credit_terms
+    as: terms
+    when: { path: cars.payment.method, equals: invoice }     # the branch: what Stripe reported
+    couple: { carry: { order_id: "{{ cars.order.order_id }}" } }
+finally:
+  - { use: stripe.void_test_order, as: void, couple: { carry: { order_id: "{{ cars.order.order_id }}" } } }
+```
+
+The rail diagram draws the meeting point as one **junction**: the first group's cars run into a
+single "then" knuckle, which forks into the second group, instead of a line from every car to
+every car. A real handoff between the groups (stock → pick: `location`) keeps its own knuckle.
 
 **Callbacks and groups together.** A callback may not start in a group or return into one, but
 it may go *round* one: from a car after the group back to a car before it. The train then runs

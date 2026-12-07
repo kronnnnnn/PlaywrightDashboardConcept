@@ -1,0 +1,18 @@
+# Demo stand-in for jira.issue: the warehouse's pick task for the order.
+car: jira.pick_task
+system: jira
+adapter: module
+description: Finds the warehouse pick task for the order and checks it sends the picker to the reserved shelf.
+requestable: true
+timeout_s: 10
+inputs:
+  order_id: { type: string }
+  location: { type: string }
+outputs:
+  key: { type: string }
+  status: { type: string }
+steps:
+  - { id: search, name: Search the pick queue, kind: check }
+  - { id: shelf, name: Check it names the reserved shelf, kind: check }
+config:
+  module: cars/jira/pick_task.mjs

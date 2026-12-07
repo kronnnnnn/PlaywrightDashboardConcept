@@ -1,0 +1,237 @@
+{
+  "run_id": "intake-demo-seed031-960be",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "slow_receipt"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-12-04T21:53:07.055Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "slow_receipt",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261207144138@example.test"
+      },
+      "outputs": {
+        "reference": "INT-RV6I7J",
+        "submitted_at": "2026-12-07T14:41:39.093Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:07.299Z",
+          "note": "site/intake.html",
+          "duration_ms": 60
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:07.359Z",
+          "duration_ms": 98
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:07.457Z",
+          "duration_ms": 17
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:07.474Z",
+          "duration_ms": 49
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:07.523Z",
+          "duration_ms": 301
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-04T21:53:07.059Z",
+      "duration_ms": 773
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 5,
+      "inputs": {
+        "reference": "INT-RV6I7J",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-RV6I7J/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T14:41:42.595Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:11.913Z",
+          "note": "intake/INT-RV6I7J/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:11.914Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-04T21:53:07.834Z",
+      "duration_ms": 4080
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-RV6I7J",
+        "object_key": "intake/INT-RV6I7J/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500RV6I7J",
+        "status": "Processed",
+        "document_id": "069RV6I7J"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:12.424Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-RV6I7J'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:12.425Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:12.425Z",
+          "note": "069RV6I7J",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-04T21:53:11.917Z",
+      "duration_ms": 508
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-RV6I7J"
+      },
+      "outputs": {
+        "removed": "bucket, scan, crm"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:12.429Z",
+          "note": "INT-RV6I7J",
+          "duration_ms": 3
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-04T21:53:12.432Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-04T21:53:12.427Z",
+      "duration_ms": 6
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-RV6I7J",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 5,
+      "waited_ms": 4080
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-RV6I7J",
+        "object_key": "intake/INT-RV6I7J/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 508
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-RV6I7J"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 6
+    }
+  ],
+  "callbacks": [],
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-12-04T21:53:12.477Z"
+}

@@ -222,3 +222,37 @@ test("support-escalation cleans up with two cars: the issue is closed, then the 
   assert.match(close.skip_reason, /nothing to clean up: issue produced nothing/);
   assert.equal(b.cars.find((v) => v.alias === "withdraw").status, "passed");
 });
+
+test("order-checkout: two parallel groups meet at a junction, and a branch reads a car's output", async () => {
+  const c = await demoCopy();
+  const card = await run(c, "order-checkout", { method: "card" });
+  assert.equal(card.status, "passed", card.summary);
+  assert.deepEqual(card.cars.map((v) => v.alias), ["order", "payment", "stock", "account", "receipt", "pick", "terms", "void"]);
+  for (const a of ["payment", "stock", "account"]) assert.equal(card.cars.find((v) => v.alias === a).group, "settle");
+  for (const a of ["receipt", "pick"]) assert.equal(card.cars.find((v) => v.alias === a).group, "dispatch");
+  // The dispatch group sets off only once all of settle has finished.
+  const settled = Math.max(...card.cars.filter((v) => v.group === "settle").map((v) => Date.parse(v.started_at) + v.duration_ms));
+  for (const v of card.cars.filter((x) => x.group === "dispatch")) assert.ok(Date.parse(v.started_at) >= settled, `${v.alias} left before settle joined`);
+  // The branch: a card payment needs no credit terms.
+  const terms = card.cars.find((v) => v.alias === "terms");
+  assert.equal(terms.status, "skipped");
+  assert.match(terms.skip_reason, /condition not met/);
+  assert.match(card.cars.at(-1).outputs.released, /refund/);
+
+  const inv = await run(c, "order-checkout", { method: "invoice" });
+  assert.equal(inv.status, "passed", inv.summary);
+  assert.equal(inv.cars.find((v) => v.alias === "terms").outputs.status, "completed");
+
+  // The optional account check may go down; out of stock breaks the run, and the order is still voided.
+  const okta = await run(c, "order-checkout", { scenario: "okta_down" });
+  assert.equal(okta.status, "passed");
+  assert.match(okta.summary, /optional account did not pass/);
+  const oos = await run(c, "order-checkout", { scenario: "out_of_stock" });
+  assert.equal(oos.status, "broken");
+  assert.equal(oos.cars.find((v) => v.alias === "void").status, "passed");
+
+  const t = c.trains.get("order-checkout").spec;
+  const svg = sy.svgTrain(t, c, inv);
+  assert.equal((svg.match(/class="coupling junction/g) ?? []).length, 1, "one junction between settle and dispatch");
+  assert.match(sy.mermaidTrain(t, c), /jn_2\(\("then"\)\)/);
+});

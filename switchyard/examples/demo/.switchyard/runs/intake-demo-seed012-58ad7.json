@@ -1,0 +1,427 @@
+{
+  "run_id": "intake-demo-seed012-58ad7",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "needs_info"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-12-07T06:50:52.534Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261207144122@example.test"
+      },
+      "outputs": {
+        "reference": "INT-R4ZK09",
+        "submitted_at": "2026-12-07T14:41:23.164Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:52.779Z",
+          "note": "site/intake.html",
+          "duration_ms": 33
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:52.812Z",
+          "duration_ms": 90
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:52.902Z",
+          "duration_ms": 20
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:52.922Z",
+          "duration_ms": 54
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:52.976Z",
+          "duration_ms": 304
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T06:50:52.537Z",
+      "duration_ms": 751
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-R4ZK09",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-R4ZK09/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T14:41:23.865Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:54.550Z",
+          "note": "intake/INT-R4ZK09/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:54.551Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T06:50:53.293Z",
+      "duration_ms": 1259
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-R4ZK09",
+        "object_key": "intake/INT-R4ZK09/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500R4ZK09",
+        "status": "Needs Info",
+        "document_id": ""
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.062Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-R4ZK09'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.063Z",
+          "note": "Needs Info",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "unreported"
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T06:50:54.556Z",
+      "duration_ms": 507,
+      "signal": {
+        "name": "needs_more_info",
+        "payload": {
+          "missing": "proof_of_address",
+          "reference": "INT-R4ZK09",
+          "case_id": "500R4ZK09"
+        }
+      }
+    },
+    {
+      "alias": "submit",
+      "visit": 2,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261207144122@example.test",
+        "existing_reference": "INT-R4ZK09",
+        "supplement": "proof_of_address"
+      },
+      "outputs": {
+        "reference": "INT-R4ZK09",
+        "submitted_at": "2026-12-07T14:41:25.487Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.110Z",
+          "note": "site/intake.html",
+          "duration_ms": 34
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.144Z",
+          "duration_ms": 76
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.220Z",
+          "duration_ms": 15
+        },
+        {
+          "id": "attach_supplement",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.235Z",
+          "note": "INT-R4ZK09 + proof_of_address",
+          "duration_ms": 28
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.263Z",
+          "duration_ms": 43
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.306Z",
+          "duration_ms": 297
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T06:50:55.065Z",
+      "duration_ms": 546
+    },
+    {
+      "alias": "receipt",
+      "visit": 2,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-R4ZK09",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-R4ZK09/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T14:41:23.865Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.613Z",
+          "note": "intake/INT-R4ZK09/",
+          "duration_ms": 0
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:55.613Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T06:50:55.612Z",
+      "duration_ms": 1
+    },
+    {
+      "alias": "document",
+      "visit": 2,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-R4ZK09",
+        "object_key": "intake/INT-R4ZK09/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500R4ZK09",
+        "status": "Processed",
+        "document_id": "069R4ZK09"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:56.869Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-R4ZK09'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:56.870Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:56.870Z",
+          "note": "069R4ZK09",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T06:50:55.614Z",
+      "duration_ms": 1256
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-R4ZK09"
+      },
+      "outputs": {
+        "removed": "bucket, scan, crm"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:56.874Z",
+          "note": "INT-R4ZK09",
+          "duration_ms": 2
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-07T06:50:56.876Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T06:50:56.872Z",
+      "duration_ms": 4
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-R4ZK09",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1259
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-R4ZK09",
+        "object_key": "intake/INT-R4ZK09/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 507
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-R4ZK09",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-R4ZK09",
+        "object_key": "intake/INT-R4ZK09/document.pdf"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1256
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-R4ZK09"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 4
+    }
+  ],
+  "callbacks": [
+    {
+      "from": "document",
+      "signal": "needs_more_info",
+      "return_to": "submit",
+      "n": 1,
+      "carried": {
+        "existing_reference": "INT-R4ZK09",
+        "supplement": "proof_of_address"
+      },
+      "at": "2026-12-07T06:50:55.064Z",
+      "honoured": true
+    }
+  ],
+  "summary": "5/5 couplings held, 1 callback",
+  "finished_at": "2026-12-07T06:50:56.911Z"
+}

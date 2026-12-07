@@ -1,0 +1,279 @@
+{
+  "run_id": "support-request-seed073-6943a",
+  "train": "support-request",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "no_ticket"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "broken",
+  "started_at": "2026-12-01T04:41:56.048Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_support_request",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "scenario": "no_ticket",
+        "name": "Sam Rivera",
+        "email": "sam-20261207151623@mailsac.com",
+        "message": "I can't download last month's invoice."
+      },
+      "outputs": {
+        "reference": "SUP-RR31L6",
+        "email": "sam-20261207151623@mailsac.com"
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:56.290Z",
+          "note": "site/support.html",
+          "duration_ms": 27
+        },
+        {
+          "id": "fill_request",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:56.317Z",
+          "duration_ms": 76
+        },
+        {
+          "id": "send",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:56.393Z",
+          "duration_ms": 47
+        },
+        {
+          "id": "read_reference",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:56.440Z",
+          "duration_ms": 16
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-01T04:41:56.050Z",
+      "duration_ms": 417
+    },
+    {
+      "alias": "email",
+      "visit": 1,
+      "car": "mailsac.acknowledgement",
+      "system": "mailsac",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "email": "sam-20261207151623@mailsac.com",
+        "reference": "SUP-RR31L6"
+      },
+      "outputs": {
+        "match": {
+          "_id": "msg-1",
+          "to": [
+            {
+              "address": "sam-20261207151623@mailsac.com"
+            }
+          ],
+          "from": [
+            {
+              "address": "support@acme.example",
+              "name": "Acme Support"
+            }
+          ],
+          "subject": "We received your request SUP-RR31L6",
+          "received": "2026-12-07T15:16:24.714Z",
+          "links": [
+            "https://support.acme.example/requests/SUP-RR31L6?code=831290"
+          ]
+        },
+        "count": 1,
+        "id": "msg-1",
+        "subject": "We received your request SUP-RR31L6",
+        "from": "support@acme.example",
+        "text": "Hi Sam Rivera,\n\nThanks for getting in touch. Your request SUP-RR31L6 is with our team.\nTrack it here: https://support.acme.example/requests/SUP-RR31L6?code=831290\nVerification code: 831290\n",
+        "links": [
+          "https://support.acme.example/requests/SUP-RR31L6?code=831290"
+        ],
+        "first_link": "https://support.acme.example/requests/SUP-RR31L6?code=831290",
+        "code": "831290"
+      },
+      "steps": [
+        {
+          "id": "request",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:57.744Z",
+          "note": "GET 127.0.0.1:4791/mailsac/addresses/sam-20261207151623%40mailsac.com/messages",
+          "duration_ms": 2
+        },
+        {
+          "id": "match",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:57.746Z",
+          "note": "email where subject",
+          "duration_ms": 2
+        },
+        {
+          "id": "read",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:57.748Z",
+          "note": "GET 127.0.0.1:4791/mailsac/text/sam-20261207151623%40mailsac.com/msg-1",
+          "duration_ms": 1
+        },
+        {
+          "id": "extract",
+          "status": "passed",
+          "started_at": "2026-12-01T04:41:57.750Z",
+          "note": "code",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-01T04:41:56.469Z",
+      "duration_ms": 1281
+    },
+    {
+      "alias": "issue",
+      "visit": 1,
+      "car": "jira.support_issue",
+      "system": "jira",
+      "status": "failed",
+      "attempts": 5,
+      "inputs": {
+        "reference": "SUP-RR31L6"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "request",
+          "status": "passed",
+          "started_at": "2026-12-01T04:42:01.834Z",
+          "note": "GET 127.0.0.1:4791/jira/rest/api/3/search/jql",
+          "duration_ms": 3
+        },
+        {
+          "id": "match",
+          "status": "failed",
+          "started_at": "2026-12-01T04:42:01.837Z",
+          "note": "issue — no issue matched yet (0 checked, 0 since 15:16:18)",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-01T04:41:57.751Z",
+      "duration_ms": 4086,
+      "error": "no issue matched yet (0 checked, 0 since 15:16:18) (waited 4 s)"
+    },
+    {
+      "alias": "notice",
+      "visit": 1,
+      "car": "slack.support_notice",
+      "system": "slack",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    },
+    {
+      "alias": "close",
+      "visit": 1,
+      "car": "jira.close_issue",
+      "system": "jira",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": [],
+      "cleanup": true,
+      "skip_reason": "nothing to clean up: issue produced nothing"
+    },
+    {
+      "alias": "withdraw",
+      "visit": 1,
+      "car": "web.withdraw_request",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "SUP-RR31L6"
+      },
+      "outputs": {
+        "withdrawn": 1
+      },
+      "steps": [
+        {
+          "id": "withdraw",
+          "status": "passed",
+          "started_at": "2026-12-01T04:42:01.841Z",
+          "note": "SUP-RR31L6",
+          "duration_ms": 0
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-01T04:42:01.841Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-01T04:42:01.840Z",
+      "duration_ms": 1
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "email",
+      "visit": 1,
+      "carried": {
+        "email": "sam-20261207151623@mailsac.com",
+        "reference": "SUP-RR31L6"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1281
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "issue",
+      "visit": 1,
+      "carried": {
+        "reference": "SUP-RR31L6"
+      },
+      "held": false,
+      "attempts": 5,
+      "waited_ms": 4086,
+      "reason": "no issue matched yet (0 checked, 0 since 15:16:18) (waited 4 s)"
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "withdraw",
+      "visit": 1,
+      "carried": {
+        "reference": "SUP-RR31L6"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    }
+  ],
+  "callbacks": [],
+  "summary": "coupling broke into issue (jira.support_issue): no issue matched yet (0 checked, 0 since 15:16:18) (waited 4 s)",
+  "finished_at": "2026-12-01T04:42:01.882Z"
+}

@@ -285,6 +285,10 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
 - **Order-only coupling:** a car that takes nothing from the column before it (escalate after
   notice, a cleanup car after the main line) is still coupled to it: a dashed bar with a
   knuckle labelled "then", ✓ once the car ran, – when it was skipped.
+- **Junction:** where a parallel group follows a parallel group, the first group's cars run
+  into one "then" knuckle just past their bracket, and it forks into the next group (✓ once that
+  group set off). A handoff from one group into the next (stock → pick) keeps its own knuckle,
+  next to the car it feeds; the gap there is 60 px wider so the two never meet.
 - **Optional car:** dashed outline and an "optional" chip at the bottom of the car.
 - **Condition:** a purple-edged chip, "if params.priority is "high"". When it did not hold, the
   chip is replaced by the reason, in italics ("– condition not met: …").
@@ -356,8 +360,10 @@ the same drawing. `node tools/export-graphics.mjs` writes the SVGs (light and da
 a Copy SVG button on each).
 
 A car's **shape and glyph** come from its system's category (`src/systems.ts`); its **panel
-colour** from the system's slot in the yard: web, AWS and Salesforce keep slots 1-3, other
-systems take 4-6 in the order they first appear in the trains, then neutral. The report sends
+colour** from the system's slot in the yard: web, AWS and Salesforce keep slots 1-3, slots 4-6
+go to the systems the most trains use (ties: first appearance in the trains), and the rest are
+neutral. So a new train that brings systems of its own does not take the colours of the systems
+the other trains share; its own systems draw neutral until more trains use them. The report sends
 `systems` (name, category, car, slot) in its data, so the dashboard's dots, headers and rail
 cars all agree.
 

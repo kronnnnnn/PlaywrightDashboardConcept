@@ -1,0 +1,18 @@
+# Demo stand-in for sendgrid.message: the order confirmation email was delivered.
+car: sendgrid.order_confirmation
+system: sendgrid
+adapter: module
+description: Finds the order confirmation in SendGrid's activity feed and checks it was delivered.
+requestable: true
+timeout_s: 10
+inputs:
+  order_id: { type: string }
+  email: { type: string }
+outputs:
+  message_id: { type: string }
+  subject: { type: string }
+steps:
+  - { id: activity, name: Search the activity feed, kind: check }
+  - { id: subject, name: Check the subject names the order, kind: check }
+config:
+  module: cars/sendgrid/order_confirmation.mjs

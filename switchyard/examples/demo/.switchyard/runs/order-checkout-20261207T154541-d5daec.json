@@ -1,0 +1,286 @@
+{
+  "run_id": "order-checkout-20261207T154541-d5daec",
+  "train": "order-checkout",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "method": "card",
+    "scenario": "card_declined"
+  },
+  "trigger": {
+    "kind": "cli",
+    "by": "shop-qa"
+  },
+  "status": "broken",
+  "started_at": "2026-12-07T15:45:41.055Z",
+  "cars": [
+    {
+      "alias": "order",
+      "visit": 1,
+      "car": "web.place_order",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "quantity": 2,
+        "scenario": "card_declined",
+        "sku": "MUG-RIFT-01",
+        "method": "card",
+        "email": "shopper+20261207154541@example.test"
+      },
+      "outputs": {
+        "order_id": "ORD-4619",
+        "total": 49,
+        "method": "card",
+        "email": "shopper+20261207154541@example.test"
+      },
+      "steps": [
+        {
+          "id": "add_to_cart",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:41.060Z",
+          "note": "2 x MUG-RIFT-01",
+          "duration_ms": 0
+        },
+        {
+          "id": "checkout",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:41.060Z",
+          "note": "card",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_order",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:41.060Z",
+          "note": "ORD-4619",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T15:45:41.058Z",
+      "duration_ms": 2
+    },
+    {
+      "alias": "payment",
+      "visit": 1,
+      "car": "stripe.payment_captured",
+      "system": "stripe",
+      "status": "failed",
+      "attempts": 5,
+      "inputs": {
+        "order_id": "ORD-4619"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:45.138Z",
+          "note": "ORD-4619",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_status",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:45.138Z",
+          "note": "failed: card_declined",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "started_at": "2026-12-07T15:45:41.062Z",
+      "duration_ms": 4076,
+      "error": "expectation not met: status is \"failed\", want one of [\"succeeded\",\"open\"] (waited 4 s)"
+    },
+    {
+      "alias": "stock",
+      "visit": 1,
+      "car": "aws.stock_reserved",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "order_id": "ORD-4619"
+      },
+      "outputs": {
+        "reservation_id": "res-4619",
+        "location": "A12-7",
+        "status": "reserved"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:42.321Z",
+          "note": "reservations/ORD-4619",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "started_at": "2026-12-07T15:45:41.062Z",
+      "duration_ms": 1259
+    },
+    {
+      "alias": "account",
+      "visit": 1,
+      "car": "okta.customer_verified",
+      "system": "okta",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "email": "shopper+20261207154541@example.test"
+      },
+      "outputs": {
+        "user_id": "00u73686f70706572",
+        "status": "ACTIVE"
+      },
+      "steps": [
+        {
+          "id": "lookup",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:41.066Z",
+          "note": "shopper+20261207154541@example.test",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "optional": true,
+      "started_at": "2026-12-07T15:45:41.062Z",
+      "duration_ms": 4
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "sendgrid.order_confirmation",
+      "system": "sendgrid",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": [],
+      "group": "dispatch"
+    },
+    {
+      "alias": "pick",
+      "visit": 1,
+      "car": "jira.pick_task",
+      "system": "jira",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": [],
+      "group": "dispatch"
+    },
+    {
+      "alias": "terms",
+      "visit": 1,
+      "car": "docusign.credit_terms",
+      "system": "docusign",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": [],
+      "when": "cars.payment.method is \"invoice\""
+    },
+    {
+      "alias": "void",
+      "visit": 1,
+      "car": "stripe.void_test_order",
+      "system": "stripe",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "order_id": "ORD-4619"
+      },
+      "outputs": {
+        "released": "void, stock"
+      },
+      "steps": [
+        {
+          "id": "void",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:45.145Z",
+          "note": "ORD-4619",
+          "duration_ms": 0
+        },
+        {
+          "id": "release",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:45.145Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T15:45:45.143Z",
+      "duration_ms": 2
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "order"
+      ],
+      "to": "payment",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4619"
+      },
+      "held": false,
+      "attempts": 5,
+      "waited_ms": 4076,
+      "reason": "expectation not met: status is \"failed\", want one of [\"succeeded\",\"open\"] (waited 4 s)"
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "stock",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4619"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1259
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "account",
+      "visit": 1,
+      "carried": {
+        "email": "shopper+20261207154541@example.test"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 4
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "void",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4619"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 2
+    }
+  ],
+  "callbacks": [],
+  "summary": "coupling broke into payment (stripe.payment_captured): expectation not met: status is \"failed\", want one of [\"succeeded\",\"open\"] (waited 4 s)",
+  "finished_at": "2026-12-07T15:45:45.146Z"
+}

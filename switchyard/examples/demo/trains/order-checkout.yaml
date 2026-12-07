@@ -1,0 +1,75 @@
+# A train with a different SHAPE: two stations of parallel cars, one after the
+# other, and a branch decided by the data.
+#   - checkout settles at the first station: payment, stock and the customer's
+#     account are checked side by side (three wide; the Okta check is optional);
+#   - then dispatch at the second: the confirmation email and the pick task,
+#     side by side again (the pick task needs the shelf from the stock car);
+#   - an invoice order needs signed credit terms: that car runs only when the
+#     payment car says the method was `invoice` (a condition on a car's output);
+#   - the test order is always voided in `finally`.
+train: order-checkout
+description: A shop order settles (payment, stock, account side by side), then dispatches (email and pick task side by side); invoice orders also need signed terms; the test order is always voided.
+owner: shop-qa
+environments: [local]
+params:
+  method: { type: string, default: card, enum: [card, invoice] }
+  scenario: { type: string, default: happy, enum: [happy, slow_warehouse, out_of_stock, card_declined, okta_down] }
+requests: { allowed: true, environments: [local] }
+cars:
+  - use: web.place_order
+    as: order
+    with:
+      sku: MUG-RIFT-01
+      quantity: 2
+      method: "{{ params.method }}"
+      email: "shopper+{{ run.stamp }}@example.test"
+      scenario: "{{ params.scenario }}"
+
+  - use: stripe.payment_captured
+    as: payment
+    group: settle
+    couple:
+      carry: { order_id: "{{ cars.order.order_id }}" }
+      wait: { timeout_s: 5, interval_s: 0.5 }
+      expect:
+        - { path: status, one_of: [succeeded, open] }
+  - use: aws.stock_reserved
+    as: stock
+    group: settle
+    couple:
+      carry: { order_id: "{{ cars.order.order_id }}" }
+      wait: { timeout_s: 6, interval_s: 0.5, backoff: 1.5, max_interval_s: 2 }
+  - use: okta.customer_verified
+    as: account
+    group: settle
+    optional: true
+    couple:
+      carry: { email: "{{ cars.order.email }}" }
+
+  - use: sendgrid.order_confirmation
+    as: receipt
+    group: dispatch
+    couple:
+      carry: { order_id: "{{ cars.order.order_id }}", email: "{{ cars.order.email }}" }
+      wait: { timeout_s: 5, interval_s: 0.5 }
+  - use: jira.pick_task
+    as: pick
+    group: dispatch
+    couple:
+      carry: { order_id: "{{ cars.order.order_id }}", location: "{{ cars.stock.location }}" }
+      wait: { timeout_s: 5, interval_s: 0.5 }
+
+  - use: docusign.credit_terms
+    as: terms
+    when: { path: cars.payment.method, equals: invoice }
+    couple:
+      carry: { order_id: "{{ cars.order.order_id }}" }
+      wait: { timeout_s: 5, interval_s: 0.5 }
+      expect:
+        - { path: status, equals: completed }
+
+finally:
+  - use: stripe.void_test_order
+    as: void
+    couple:
+      carry: { order_id: "{{ cars.order.order_id }}" }

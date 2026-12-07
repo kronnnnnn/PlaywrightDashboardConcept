@@ -1,0 +1,26 @@
+# Demo stand-in for a checkout: a real yard drives the shop's checkout page
+# (or its API). It returns the order the backend created.
+car: web.place_order
+system: web
+adapter: module
+description: Puts a product in the cart and checks out with the chosen payment method.
+side_effects: creates
+requestable: true
+timeout_s: 10
+inputs:
+  sku: { type: string }
+  quantity: { type: number, default: 1 }
+  method: { type: string, description: card or invoice }
+  email: { type: string }
+  scenario: { type: string, default: happy }
+outputs:
+  order_id: { type: string }
+  total: { type: number }
+  method: { type: string }
+  email: { type: string }
+steps:
+  - { id: add_to_cart, name: Add the product to the cart, kind: action }
+  - { id: checkout, name: Check out, kind: action }
+  - { id: read_order, name: Read the order number, kind: check }
+config:
+  module: cars/web/place_order.mjs

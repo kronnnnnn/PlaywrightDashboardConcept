@@ -1,0 +1,19 @@
+# Demo stand-in for stripe.payment-intent: reads the simulated shop.
+car: stripe.payment_captured
+system: stripe
+adapter: module
+description: Finds the order's payment in Stripe and reads its status and method.
+requestable: true
+timeout_s: 10
+inputs:
+  order_id: { type: string }
+outputs:
+  payment_id: { type: string }
+  status: { type: string, description: succeeded (card), open (invoice) or failed }
+  method: { type: string }
+  amount: { type: number, description: In cents }
+steps:
+  - { id: search, name: Search payments by order, kind: check }
+  - { id: read_status, name: Read the status, kind: check }
+config:
+  module: cars/stripe/payment_captured.mjs

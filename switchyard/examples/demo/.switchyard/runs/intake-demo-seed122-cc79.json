@@ -1,0 +1,427 @@
+{
+  "run_id": "intake-demo-seed122-cc79",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "needs_info"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-11-26T03:03:09.751Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261207144201@example.test"
+      },
+      "outputs": {
+        "reference": "INT-IU39WW",
+        "submitted_at": "2026-12-07T14:42:01.850Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:10.044Z",
+          "note": "site/intake.html",
+          "duration_ms": 43
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:10.087Z",
+          "duration_ms": 85
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:10.172Z",
+          "duration_ms": 15
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:10.187Z",
+          "duration_ms": 51
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:10.238Z",
+          "duration_ms": 307
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T03:03:09.754Z",
+      "duration_ms": 799
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-IU39WW",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-IU39WW/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T14:42:02.551Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:11.815Z",
+          "note": "intake/INT-IU39WW/",
+          "duration_ms": 0
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:11.815Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T03:03:10.555Z",
+      "duration_ms": 1261
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-IU39WW",
+        "object_key": "intake/INT-IU39WW/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500IU39WW",
+        "status": "Needs Info",
+        "document_id": ""
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.322Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-IU39WW'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.323Z",
+          "note": "Needs Info",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "unreported"
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T03:03:11.817Z",
+      "duration_ms": 506,
+      "signal": {
+        "name": "needs_more_info",
+        "payload": {
+          "missing": "proof_of_address",
+          "reference": "INT-IU39WW",
+          "case_id": "500IU39WW"
+        }
+      }
+    },
+    {
+      "alias": "submit",
+      "visit": 2,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261207144201@example.test",
+        "existing_reference": "INT-IU39WW",
+        "supplement": "proof_of_address"
+      },
+      "outputs": {
+        "reference": "INT-IU39WW",
+        "submitted_at": "2026-12-07T14:42:04.178Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.366Z",
+          "note": "site/intake.html",
+          "duration_ms": 27
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.393Z",
+          "duration_ms": 96
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.489Z",
+          "duration_ms": 14
+        },
+        {
+          "id": "attach_supplement",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.503Z",
+          "note": "INT-IU39WW + proof_of_address",
+          "duration_ms": 25
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.528Z",
+          "duration_ms": 41
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.569Z",
+          "duration_ms": 304
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T03:03:12.327Z",
+      "duration_ms": 553
+    },
+    {
+      "alias": "receipt",
+      "visit": 2,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-IU39WW",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-IU39WW/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T14:42:02.551Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.883Z",
+          "note": "intake/INT-IU39WW/",
+          "duration_ms": 0
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:12.883Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T03:03:12.882Z",
+      "duration_ms": 1
+    },
+    {
+      "alias": "document",
+      "visit": 2,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-IU39WW",
+        "object_key": "intake/INT-IU39WW/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500IU39WW",
+        "status": "Processed",
+        "document_id": "069IU39WW"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:14.140Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-IU39WW'",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:14.141Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:14.141Z",
+          "note": "069IU39WW",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T03:03:12.885Z",
+      "duration_ms": 1257
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-IU39WW"
+      },
+      "outputs": {
+        "removed": "bucket, scan, crm"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:14.147Z",
+          "note": "INT-IU39WW",
+          "duration_ms": 4
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-11-26T03:03:14.151Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-11-26T03:03:14.144Z",
+      "duration_ms": 8
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-IU39WW",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1261
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-IU39WW",
+        "object_key": "intake/INT-IU39WW/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 506
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-IU39WW",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-IU39WW",
+        "object_key": "intake/INT-IU39WW/document.pdf"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1257
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-IU39WW"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 8
+    }
+  ],
+  "callbacks": [
+    {
+      "from": "document",
+      "signal": "needs_more_info",
+      "return_to": "submit",
+      "n": 1,
+      "carried": {
+        "existing_reference": "INT-IU39WW",
+        "supplement": "proof_of_address"
+      },
+      "at": "2026-11-26T03:03:12.325Z",
+      "honoured": true
+    }
+  ],
+  "summary": "5/5 couplings held, 1 callback",
+  "finished_at": "2026-11-26T03:03:14.196Z"
+}

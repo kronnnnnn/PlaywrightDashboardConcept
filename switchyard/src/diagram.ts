@@ -15,7 +15,7 @@ import type { CarSpec, CarStep, Manifest, TrainCar, TrainSpec } from "./schema.j
 import { describeWhen } from "./engine.js";
 import { aliasOf, stepsOf } from "./validate.js";
 import { CSS_PALETTE, cabooseGroup, carGroup, locomotiveGroup } from "./graphics.js";
-import { FIXED_SLOTS, systemSlots } from "./systems.js";
+import { COLOUR_SLOTS, FIXED_SLOTS, systemSlots } from "./systems.js";
 
 interface Placed {
   alias: string;
@@ -138,8 +138,17 @@ export function mermaidTrain(train: TrainSpec, catalog: Catalog, manifest?: Mani
   }
   // Order: a main-line car with no handoff from the column before it still runs after it.
   const hs = handoffs(train, cars);
+  // A group straight after a group: one junction joins the first and forks into the second.
+  const inCol = (k: number) => cars.filter((o) => o.col === k && !o.cleanup);
+  const junction = (k: number) => k > 0 && inCol(k).length > 1 && inCol(k - 1).length > 1;
+  for (let k = 1; k < cols; k++) {
+    if (!junction(k)) continue;
+    L.push(`  jn_${k}(("then"))`);
+    for (const pc of inCol(k - 1)) L.push(`  ${last(pc.alias)} -.- jn_${k}`);
+    for (const c of inCol(k)) L.push(`  jn_${k} -.-> ${first(c.alias)}`);
+  }
   for (const c of cars) {
-    if (c.col === 0 || c.cleanup) continue;
+    if (c.col === 0 || c.cleanup || junction(c.col)) continue;
     const fed = hs.some((h) => h.to === c.alias && cars.find((o) => o.alias === h.from)!.col === c.col - 1);
     if (!fed) for (const pc of cars.filter((o) => o.col === c.col - 1)) L.push(`  ${last(pc.alias)} -. "then" .-> ${first(c.alias)}`);
   }
@@ -213,14 +222,28 @@ function brokenInto(m: Manifest, alias: string): boolean {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const slotCache = new WeakMap<Catalog, Record<string, number>>();
-/** Each system's colour slot in this yard: web, aws, salesforce fixed; the rest in order of first appearance in the trains. */
+/** Each system's colour slot in this yard: web, aws, salesforce fixed; the free slots go to the systems
+ *  the most trains use (ties: first appearance in the trains, by name), so adding a train that brings
+ *  new systems of its own never repaints the systems the other trains share. The rest are neutral. */
 export function yardSlots(catalog: Catalog): Record<string, number> {
   let slots = slotCache.get(catalog);
   if (!slots) {
     const order: string[] = [];
-    for (const { spec: t } of [...catalog.trains.values()].sort((a, b) => a.spec.train.localeCompare(b.spec.train))) for (const tc of t.cars) order.push(catalog.cars.get(tc.use)?.spec.system ?? "other");
+    const trainsUsing = new Map<string, Set<string>>();
+    for (const { spec: t } of [...catalog.trains.values()].sort((a, b) => a.spec.train.localeCompare(b.spec.train))) {
+      for (const tc of [...t.cars, ...t.finally]) {
+        const sys = catalog.cars.get(tc.use)?.spec.system ?? "other";
+        order.push(sys);
+        if (!trainsUsing.has(sys)) trainsUsing.set(sys, new Set());
+        trainsUsing.get(sys)!.add(t.train);
+      }
+    }
     for (const { spec: c } of [...catalog.cars.values()].sort((a, b) => a.spec.car.localeCompare(b.spec.car))) order.push(c.system);
-    slots = systemSlots(order);
+    const first = (sys: string) => order.indexOf(sys);
+    // Which systems get a colour: the most used. Which colour: still first appearance, so a system keeps its slot.
+    const free = COLOUR_SLOTS - Object.keys(FIXED_SLOTS).length;
+    const coloured = new Set([...new Set(order)].filter((x) => !(x in FIXED_SLOTS)).sort((a, b) => (trainsUsing.get(b)?.size ?? 0) - (trainsUsing.get(a)?.size ?? 0) || first(a) - first(b)).slice(0, free));
+    slots = systemSlots([...new Set(order)].sort((a, b) => Number(coloured.has(b)) - Number(coloured.has(a)) || first(a) - first(b)));
     slotCache.set(catalog, slots);
   }
   return slots;
@@ -267,7 +290,11 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
   const maxH = Math.max(...Array.from({ length: nCols }, (_, k) => stackH(rowsIn(k))));
   const firstCleanupCol = cars.find((c) => c.cleanup)?.col ?? nCols;
   const DIV = firstCleanupCol < nCols ? 40 : 0;
-  const colX = (k: number) => PAD_X + k * (CAR_W + GAP) + (k >= firstCleanupCol ? DIV : 0);
+  // A group straight after a group meets at a junction: give that gap more room.
+  const multi = (k: number) => rowsIn(k) > 1 && !cars.some((c) => c.col === k && c.cleanup);
+  const jCols = Array.from({ length: nCols }, (_, k) => k).filter((k) => k > 0 && multi(k - 1) && multi(k));
+  const J_EXTRA = 60;
+  const colX = (k: number) => PAD_X + k * (CAR_W + GAP) + jCols.filter((j) => j <= k).length * J_EXTRA + (k >= firstCleanupCol ? DIV : 0);
   const width = colX(nCols - 1) + CAR_W + PAD_X;
   const midY = top + maxH / 2;
   const bottom = top + maxH;
@@ -319,18 +346,33 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
 
   // Couplings. Between neighbouring columns every link is a coupling with a knuckle: a handoff,
   // or (seq) just the running order, when a car takes nothing from the column before it.
+  // Group after group: the first group's cars meet at one junction, which forks into the next
+  // group (a real handoff between them keeps its own knuckle), instead of every-to-every links.
   type Link = { from: string; to: string; keys: string[]; seq?: boolean };
   const adj: Link[] = hand.filter((h) => !longs.includes(h));
+  const junctions = new Map<number, { k: number; join: Link[]; fork: Link[] }>();
+  for (let k = 1; k < nCols; k++) {
+    const prev = cars.filter((o) => o.col === k - 1), next = cars.filter((o) => o.col === k);
+    if (!jCols.includes(k)) continue;
+    const J = `@junction${k}`;
+    junctions.set(k, { k, join: prev.map((pc) => ({ from: pc.alias, to: J, keys: [], seq: true })), fork: next.map((c) => ({ from: J, to: c.alias, keys: [], seq: true })) });
+  }
   for (const c of cars) {
-    if (c.col === 0) continue;
+    if (c.col === 0 || junctions.has(c.col)) continue;
     const fed = adj.some((h) => h.to === c.alias);
     if (!fed) for (const pc of cars.filter((o) => o.col === c.col - 1)) adj.push({ from: pc.alias, to: c.alias, keys: [], seq: true });
   }
+  const jLinks = [...junctions.values()].flatMap((j) => [...j.join, ...j.fork]);
   // Fork and join: several links leave or reach one car; spread their ends so knuckles never sit on each other.
+  // Lines leaving one car are ordered by where they go (and lines reaching one car by where they
+  // come from), so a line heading lower leaves lower and they never cross at the car.
+  const yOf = (alias: string) => (alias.startsWith("@") ? midY : posOf(cars.find((c) => c.alias === alias)!).Y + carH / 2);
   const ends = (k: "from" | "to") => {
+    const all = [...adj, ...jLinks];
+    const other = k === "from" ? "to" : "from";
     const m = new Map<Link, number>();
-    for (const l of adj) {
-      const same = adj.filter((o) => o[k] === l[k]);
+    for (const l of all) {
+      const same = all.filter((o) => o[k] === l[k]).sort((a, b) => yOf(a[other]) - yOf(b[other]));
       m.set(l, (same.indexOf(l) - (same.length - 1) / 2) * 46);
     }
     return m;
@@ -338,6 +380,34 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
   const outOff = ends("from"), inOff = ends("to");
   longs.forEach((h, k) => drawCoupling(h, k));
   for (const h of adj) drawCoupling(h, -1);
+  for (const j of junctions.values()) drawJunction(j);
+  function drawJunction(j: { k: number; join: Link[]; fork: Link[] }) {
+    const prev = cars.filter((o) => o.col === j.k - 1), next = cars.filter((o) => o.col === j.k);
+    // Close to the group it joins, so the knuckle of a handoff into the next group (which sits by its target) stays clear.
+    const jx = colX(j.k - 1) + CAR_W + 46, jy = midY;
+    // Passed once the next group set off; skipped if it never did.
+    const ran = manifest ? next.some((c) => { const v = latestVisit(manifest, c.alias); return v && v.status !== "skipped"; }) : false;
+    const st = !manifest ? "design" : ran ? "passed" : "skipped";
+    const tip = `Junction: ${next.map((c) => c.alias).join(", ")} set off together once ${prev.map((c) => c.alias).join(", ")} have all finished\norder only: nothing is carried${manifest ? `\n${STATUS_ICON[st]} ${st}` : ""}`;
+    P.push(`<g class="coupling junction seq st-${st}"><title>${esc(tip)}</title>`);
+    const top = Math.min(...prev.map((c) => posOf(c).Y), ...next.map((c) => posOf(c).Y));
+    const bot = Math.max(...prev.map((c) => posOf(c).Y), ...next.map((c) => posOf(c).Y)) + carH;
+    P.push(`<rect x="${colX(j.k - 1) + CAR_W}" y="${top}" width="${colX(j.k) - colX(j.k - 1) - CAR_W}" height="${bot - top}" class="hit"/>`);
+    for (const l of j.join) {
+      const a = posOf(cars.find((c) => c.alias === l.from)!);
+      P.push(`<path d="${curve(a.X + CAR_W, a.Y + carH / 2 + (outOff.get(l) ?? 0), jx - 9, jy)}" class="bar"/>`);
+    }
+    for (const l of j.fork) {
+      const b = posOf(cars.find((c) => c.alias === l.to)!);
+      const y2 = b.Y + carH / 2 + (inOff.get(l) ?? 0), x2 = b.X;
+      P.push(`<path d="${curve(jx + 9, jy, x2 - 6, y2)}" class="bar"/>`);
+      P.push(`<path d="M${x2 - 8},${y2 - 5} L${x2},${y2} L${x2 - 8},${y2 + 5}" class="bar head"/>`);
+    }
+    P.push(`<circle cx="${jx}" cy="${jy}" r="9" class="knuckle"/>`);
+    P.push(`<text x="${jx}" y="${jy + 4}" class="knuckle-icon">${st === "design" ? "→" : STATUS_ICON[st]}</text>`);
+    P.push(`<text x="${jx}" y="${jy - 16}" class="carry">then</text>`);
+    P.push(`</g>`);
+  }
   function drawCoupling(h: Link, longIdx: number) {
     const f = cars.find((c) => c.alias === h.from)!;
     const to = cars.find((c) => c.alias === h.to)!;
@@ -389,7 +459,9 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
       const y = bottom + 40 + longIdx * 18;
       const fx = a.X + CAR_W / 2 + (longIdx % 3) * 14 - 14;
       const tx = b.X + CAR_W / 2 - 20 + (longIdx % 3) * 14;
-      P.push(`<g class="coupling st-${st}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title><path d="M${fx},${a.Y + carH} V${y} H${tx} V${b.Y + carH + 6}" class="bar long"/>`);
+      // A car inside a stack reaches the track from the bottom of its group's bracket, never through the car below it.
+      const foot = (c: Placed) => (rowsIn(c.col) > 1 ? midY + stackH(rowsIn(c.col)) / 2 + 10 : posOf(c).Y + carH);
+      P.push(`<g class="coupling st-${st}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title><path d="M${fx},${foot(f)} V${y} H${tx} V${foot(to) + 6}" class="bar long"/>`);
       P.push(`<text x="${(fx + tx) / 2}" y="${y - 4}" class="carry">${esc(`${h.from} → ${h.to}: ${h.keys.join(", ") || "then"}`)}</text></g>`);
     }
   }

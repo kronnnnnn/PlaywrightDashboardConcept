@@ -1,0 +1,17 @@
+# Demo stand-in for aws.dynamodb-item: the warehouse writes a reservation row.
+car: aws.stock_reserved
+system: aws
+adapter: module
+description: Finds the order's stock reservation in the warehouse table.
+requestable: true
+timeout_s: 10
+inputs:
+  order_id: { type: string }
+outputs:
+  reservation_id: { type: string }
+  location: { type: string, description: Shelf the picker goes to }
+  status: { type: string }
+steps:
+  - { id: get_item, name: GetItem for the reservation, kind: check }
+config:
+  module: cars/aws/stock_reserved.mjs

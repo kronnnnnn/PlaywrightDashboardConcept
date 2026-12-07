@@ -1,0 +1,179 @@
+{
+  "run_id": "upload-receipt-seed042-6ecd",
+  "train": "upload-receipt",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "lost_in_transit"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "broken",
+  "started_at": "2026-12-03T21:53:51.667Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "lost_in_transit",
+        "applicant_name": "Smoke Test",
+        "email": "smoke+20261207144801@example.test"
+      },
+      "outputs": {
+        "reference": "INT-XMASM0",
+        "submitted_at": "2026-12-07T14:48:02.582Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:51.901Z",
+          "note": "site/intake.html",
+          "duration_ms": 64
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:51.965Z",
+          "duration_ms": 106
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:52.071Z",
+          "duration_ms": 20
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:52.091Z",
+          "duration_ms": 35
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:52.126Z",
+          "duration_ms": 305
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T21:53:51.670Z",
+      "duration_ms": 770
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "failed",
+      "attempts": 5,
+      "inputs": {
+        "reference": "INT-XMASM0"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "failed",
+          "started_at": "2026-12-03T21:53:56.521Z",
+          "note": "intake/INT-XMASM0/ — no object for INT-XMASM0 in the intake bucket",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T21:53:52.442Z",
+      "duration_ms": 4080,
+      "error": "no object for INT-XMASM0 in the intake bucket (waited 4 s)"
+    },
+    {
+      "alias": "status",
+      "visit": 1,
+      "car": "web.check_status",
+      "system": "web",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-XMASM0"
+      },
+      "outputs": {
+        "removed": "nothing"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:56.528Z",
+          "note": "INT-XMASM0",
+          "duration_ms": 1
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-03T21:53:56.529Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-03T21:53:56.524Z",
+      "duration_ms": 6
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-XMASM0"
+      },
+      "held": false,
+      "attempts": 5,
+      "waited_ms": 4080,
+      "reason": "no object for INT-XMASM0 in the intake bucket (waited 4 s)"
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-XMASM0"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 6
+    }
+  ],
+  "callbacks": [],
+  "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-XMASM0 in the intake bucket (waited 4 s)",
+  "finished_at": "2026-12-03T21:53:56.567Z"
+}

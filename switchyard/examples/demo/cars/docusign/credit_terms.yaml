@@ -1,0 +1,16 @@
+# Demo stand-in for docusign.envelope: an invoice order needs signed net-30 terms.
+car: docusign.credit_terms
+system: docusign
+adapter: module
+description: Finds the order's net-30 credit-terms envelope in DocuSign and checks it was signed.
+requestable: true
+timeout_s: 10
+inputs:
+  order_id: { type: string }
+outputs:
+  envelope_id: { type: string }
+  status: { type: string }
+steps:
+  - { id: search, name: Search envelopes by subject, kind: check }
+config:
+  module: cars/docusign/credit_terms.mjs

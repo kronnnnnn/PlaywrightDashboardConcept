@@ -1,0 +1,389 @@
+{
+  "run_id": "order-checkout-20261207T154538-a15ae4",
+  "train": "order-checkout",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "method": "invoice",
+    "scenario": "okta_down"
+  },
+  "trigger": {
+    "kind": "cli",
+    "by": "shop-qa"
+  },
+  "status": "passed",
+  "started_at": "2026-12-07T15:45:38.054Z",
+  "cars": [
+    {
+      "alias": "order",
+      "visit": 1,
+      "car": "web.place_order",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "quantity": 2,
+        "scenario": "okta_down",
+        "sku": "MUG-RIFT-01",
+        "method": "invoice",
+        "email": "shopper+20261207154538@example.test"
+      },
+      "outputs": {
+        "order_id": "ORD-4780",
+        "total": 49,
+        "method": "invoice",
+        "email": "shopper+20261207154538@example.test"
+      },
+      "steps": [
+        {
+          "id": "add_to_cart",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:38.059Z",
+          "note": "2 x MUG-RIFT-01",
+          "duration_ms": 0
+        },
+        {
+          "id": "checkout",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:38.059Z",
+          "note": "invoice",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_order",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:38.059Z",
+          "note": "ORD-4780",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T15:45:38.057Z",
+      "duration_ms": 2
+    },
+    {
+      "alias": "payment",
+      "visit": 1,
+      "car": "stripe.payment_captured",
+      "system": "stripe",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "order_id": "ORD-4780"
+      },
+      "outputs": {
+        "payment_id": "pi_4780",
+        "status": "open",
+        "method": "invoice",
+        "amount": 4900
+      },
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.320Z",
+          "note": "ORD-4780",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_status",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.320Z",
+          "note": "open",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "started_at": "2026-12-07T15:45:38.061Z",
+      "duration_ms": 1259
+    },
+    {
+      "alias": "stock",
+      "visit": 1,
+      "car": "aws.stock_reserved",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "order_id": "ORD-4780"
+      },
+      "outputs": {
+        "reservation_id": "res-4780",
+        "location": "A5-7",
+        "status": "reserved"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.321Z",
+          "note": "reservations/ORD-4780",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "started_at": "2026-12-07T15:45:38.061Z",
+      "duration_ms": 1260
+    },
+    {
+      "alias": "account",
+      "visit": 1,
+      "car": "okta.customer_verified",
+      "system": "okta",
+      "status": "failed",
+      "attempts": 1,
+      "inputs": {
+        "email": "shopper+20261207154538@example.test"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "lookup",
+          "status": "failed",
+          "started_at": "2026-12-07T15:45:38.065Z",
+          "note": "shopper+20261207154538@example.test — Okta returned 503 Service Unavailable for /api/v1/users",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "settle",
+      "optional": true,
+      "started_at": "2026-12-07T15:45:38.061Z",
+      "duration_ms": 4,
+      "error": "Okta returned 503 Service Unavailable for /api/v1/users"
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "sendgrid.order_confirmation",
+      "system": "sendgrid",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "order_id": "ORD-4780",
+        "email": "shopper+20261207154538@example.test"
+      },
+      "outputs": {
+        "message_id": "msg-4780",
+        "subject": "Your order ORD-4780 is confirmed"
+      },
+      "steps": [
+        {
+          "id": "activity",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.828Z",
+          "note": "shopper+20261207154538@example.test",
+          "duration_ms": 0
+        },
+        {
+          "id": "subject",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.828Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "dispatch",
+      "started_at": "2026-12-07T15:45:39.324Z",
+      "duration_ms": 504
+    },
+    {
+      "alias": "pick",
+      "visit": 1,
+      "car": "jira.pick_task",
+      "system": "jira",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "order_id": "ORD-4780",
+        "location": "A5-7"
+      },
+      "outputs": {
+        "key": "PICK-4780",
+        "status": "To Do"
+      },
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.829Z",
+          "note": "ORD-4780",
+          "duration_ms": 0
+        },
+        {
+          "id": "shelf",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.829Z",
+          "note": "A5-7",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "dispatch",
+      "started_at": "2026-12-07T15:45:39.324Z",
+      "duration_ms": 505
+    },
+    {
+      "alias": "terms",
+      "visit": 1,
+      "car": "docusign.credit_terms",
+      "system": "docusign",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "order_id": "ORD-4780"
+      },
+      "outputs": {
+        "envelope_id": "env-4780",
+        "status": "completed"
+      },
+      "steps": [
+        {
+          "id": "search",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.832Z",
+          "note": "Net-30 terms for ORD-4780",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "when": "cars.payment.method is \"invoice\"",
+      "started_at": "2026-12-07T15:45:39.831Z",
+      "duration_ms": 1
+    },
+    {
+      "alias": "void",
+      "visit": 1,
+      "car": "stripe.void_test_order",
+      "system": "stripe",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "order_id": "ORD-4780"
+      },
+      "outputs": {
+        "released": "void, stock, task, envelope"
+      },
+      "steps": [
+        {
+          "id": "void",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.834Z",
+          "note": "ORD-4780",
+          "duration_ms": 0
+        },
+        {
+          "id": "release",
+          "status": "passed",
+          "started_at": "2026-12-07T15:45:39.834Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T15:45:39.833Z",
+      "duration_ms": 1
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "order"
+      ],
+      "to": "payment",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4780"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1259
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "stock",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4780"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1260
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "account",
+      "visit": 1,
+      "carried": {
+        "email": "shopper+20261207154538@example.test"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 4
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4780",
+        "email": "shopper+20261207154538@example.test"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 504
+    },
+    {
+      "from": [
+        "order",
+        "stock"
+      ],
+      "to": "pick",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4780",
+        "location": "A5-7"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 505
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "terms",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4780"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    },
+    {
+      "from": [
+        "order"
+      ],
+      "to": "void",
+      "visit": 1,
+      "carried": {
+        "order_id": "ORD-4780"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    }
+  ],
+  "callbacks": [],
+  "summary": "7/7 couplings held; optional account did not pass",
+  "finished_at": "2026-12-07T15:45:39.835Z"
+}

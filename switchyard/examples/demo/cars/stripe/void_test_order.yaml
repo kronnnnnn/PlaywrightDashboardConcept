@@ -1,0 +1,18 @@
+# A cleanup car: in order-checkout's `finally`. Refunds or voids the test
+# payment, releases the stock and deletes the pick task and envelope.
+car: stripe.void_test_order
+system: stripe
+adapter: module
+description: Refunds or voids the test order's payment and releases everything the order created.
+side_effects: deletes
+requestable: true
+timeout_s: 10
+inputs:
+  order_id: { type: string }
+outputs:
+  released: { type: string, description: What was released, comma separated }
+steps:
+  - { id: void, name: Refund or void the payment, kind: action }
+  - { id: release, name: Release stock and close the task, kind: action }
+config:
+  module: cars/stripe/void_test_order.mjs
