@@ -140,14 +140,20 @@ test("support-request: web -> Mailsac -> Jira -> Slack against the mock services
   assert.match(email.outputs.first_link, /\/requests\/SUP-/);
   assert.ok(email.artifacts.some((a) => a.endsWith("mailsac-email.json")));
   assert.equal(ok.cars.find((c) => c.alias === "issue").outputs.status, "To Do");
+  // Cleanup: the issue is closed, then the request withdrawn.
+  assert.deepEqual(ok.cars.slice(-2).map((c) => [c.alias, c.cleanup, c.status]), [["close", true, "passed"], ["withdraw", true, "passed"]]);
+  assert.equal(ok.cars.find((c) => c.alias === "close").outputs.status, "Done");
 
   const lost = await run("no_ticket");
   assert.equal(lost.status, "broken");
   assert.equal(lost.couplings.find((c) => c.to === "issue").held, false);
+  assert.match(lost.cars.find((c) => c.alias === "close").skip_reason, /nothing to clean up/);
+  assert.equal(lost.cars.find((c) => c.alias === "withdraw").status, "passed");
 
   const revoked = await run("slack_token_revoked");
   assert.equal(revoked.status, "failed");
   assert.match(revoked.cars.find((c) => c.alias === "notice").error ?? "", /invalid_auth/);
+  assert.equal(revoked.cars.find((c) => c.alias === "close").status, "passed", "cleanup runs after a failure");
 });
 
 test("connector example yard validates clean", async () => {

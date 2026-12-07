@@ -1,0 +1,20 @@
+{
+  "id": "10101",
+  "key": "SUP-101",
+  "fields": {
+    "summary": "Support request SUP-6UJ9WB from Sam Rivera",
+    "status": {
+      "name": "To Do"
+    },
+    "created": "2026-12-07T15:16:32.369Z",
+    "labels": [
+      "web-form"
+    ]
+  },
+  "summary": "Support request SUP-6UJ9WB from Sam Rivera",
+  "status": "To Do",
+  "created": "2026-12-07T15:16:32.369Z",
+  "labels": [
+    "web-form"
+  ]
+}

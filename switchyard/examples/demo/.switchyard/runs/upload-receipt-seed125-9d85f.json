@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-11-25T18:48:03.310Z",
+  "started_at": "2026-11-25T19:16:08.717Z",
   "cars": [
     {
       "alias": "submit",
@@ -36,20 +36,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:03.591Z",
+          "started_at": "2026-11-25T19:16:08.998Z",
           "note": "site/intake.html",
           "duration_ms": 79
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:03.670Z",
+          "started_at": "2026-11-25T19:16:09.077Z",
           "duration_ms": 100
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:03.770Z",
+          "started_at": "2026-11-25T19:16:09.177Z",
           "duration_ms": 21
         },
         {
@@ -59,18 +59,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:03.791Z",
+          "started_at": "2026-11-25T19:16:09.198Z",
           "duration_ms": 50
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:03.841Z",
+          "started_at": "2026-11-25T19:16:09.248Z",
           "duration_ms": 309
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T18:48:03.315Z",
+      "started_at": "2026-11-25T19:16:08.722Z",
       "duration_ms": 845
     },
     {
@@ -93,19 +93,19 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.240Z",
+          "started_at": "2026-11-25T19:16:13.647Z",
           "note": "intake/INT-KUOYUY/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.241Z",
+          "started_at": "2026-11-25T19:16:13.648Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T18:48:04.162Z",
+      "started_at": "2026-11-25T19:16:09.569Z",
       "duration_ms": 4079
     },
     {
@@ -125,32 +125,32 @@
         {
           "id": "open_status",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.274Z",
+          "started_at": "2026-11-25T19:16:13.681Z",
           "note": "site/status.html",
           "duration_ms": 17
         },
         {
           "id": "enter_reference",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.291Z",
+          "started_at": "2026-11-25T19:16:13.698Z",
           "note": "INT-KUOYUY",
           "duration_ms": 30
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.321Z",
+          "started_at": "2026-11-25T19:16:13.728Z",
           "duration_ms": 44
         },
         {
           "id": "read_status",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.365Z",
+          "started_at": "2026-11-25T19:16:13.772Z",
           "duration_ms": 10
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-25T18:48:08.243Z",
+      "started_at": "2026-11-25T19:16:13.650Z",
       "duration_ms": 137
     },
     {
@@ -170,20 +170,20 @@
         {
           "id": "delete_records",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.382Z",
+          "started_at": "2026-11-25T19:16:13.789Z",
           "note": "INT-KUOYUY",
           "duration_ms": 1
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-11-25T18:48:08.383Z",
+          "started_at": "2026-11-25T19:16:13.790Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-11-25T18:48:08.381Z",
+      "started_at": "2026-11-25T19:16:13.788Z",
       "duration_ms": 2
     }
   ],
@@ -230,5 +230,5 @@
   ],
   "callbacks": [],
   "summary": "3/3 couplings held",
-  "finished_at": "2026-11-25T18:48:08.422Z"
+  "finished_at": "2026-11-25T19:16:13.829Z"
 }

@@ -12,7 +12,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "failed",
-  "started_at": "2026-11-30T09:54:40.227Z",
+  "started_at": "2026-11-30T10:22:45.634Z",
   "cars": [
     {
       "alias": "submit",
@@ -24,43 +24,43 @@
       "inputs": {
         "scenario": "slack_token_revoked",
         "name": "Sam Rivera",
-        "email": "sam-20261207130509@mailsac.com",
+        "email": "sam-20261207151634@mailsac.com",
         "message": "I can't download last month's invoice."
       },
       "outputs": {
-        "reference": "SUP-AE0CFX",
-        "email": "sam-20261207130509@mailsac.com"
+        "reference": "SUP-UHEFEM",
+        "email": "sam-20261207151634@mailsac.com"
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:40.456Z",
+          "started_at": "2026-11-30T10:22:45.835Z",
           "note": "site/support.html",
-          "duration_ms": 30
+          "duration_ms": 55
         },
         {
           "id": "fill_request",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:40.486Z",
-          "duration_ms": 64
+          "started_at": "2026-11-30T10:22:45.890Z",
+          "duration_ms": 59
         },
         {
           "id": "send",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:40.550Z",
-          "duration_ms": 54
+          "started_at": "2026-11-30T10:22:45.949Z",
+          "duration_ms": 43
         },
         {
           "id": "read_reference",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:40.604Z",
-          "duration_ms": 12
+          "started_at": "2026-11-30T10:22:45.992Z",
+          "duration_ms": 11
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-30T09:54:40.230Z",
-      "duration_ms": 398
+      "started_at": "2026-11-30T10:22:45.637Z",
+      "duration_ms": 375
     },
     {
       "alias": "email",
@@ -70,15 +70,15 @@
       "status": "passed",
       "attempts": 3,
       "inputs": {
-        "email": "sam-20261207130509@mailsac.com",
-        "reference": "SUP-AE0CFX"
+        "email": "sam-20261207151634@mailsac.com",
+        "reference": "SUP-UHEFEM"
       },
       "outputs": {
         "match": {
           "_id": "msg-1",
           "to": [
             {
-              "address": "sam-20261207130509@mailsac.com"
+              "address": "sam-20261207151634@mailsac.com"
             }
           ],
           "from": [
@@ -87,56 +87,56 @@
               "name": "Acme Support"
             }
           ],
-          "subject": "We received your request SUP-AE0CFX",
-          "received": "2026-12-07T13:05:10.809Z",
+          "subject": "We received your request SUP-UHEFEM",
+          "received": "2026-12-07T15:16:35.952Z",
           "links": [
-            "https://support.acme.example/requests/SUP-AE0CFX?code=435990"
+            "https://support.acme.example/requests/SUP-UHEFEM?code=805744"
           ]
         },
         "count": 1,
         "id": "msg-1",
-        "subject": "We received your request SUP-AE0CFX",
+        "subject": "We received your request SUP-UHEFEM",
         "from": "support@acme.example",
-        "text": "Hi Sam Rivera,\n\nThanks for getting in touch. Your request SUP-AE0CFX is with our team.\nTrack it here: https://support.acme.example/requests/SUP-AE0CFX?code=435990\nVerification code: 435990\n",
+        "text": "Hi Sam Rivera,\n\nThanks for getting in touch. Your request SUP-UHEFEM is with our team.\nTrack it here: https://support.acme.example/requests/SUP-UHEFEM?code=805744\nVerification code: 805744\n",
         "links": [
-          "https://support.acme.example/requests/SUP-AE0CFX?code=435990"
+          "https://support.acme.example/requests/SUP-UHEFEM?code=805744"
         ],
-        "first_link": "https://support.acme.example/requests/SUP-AE0CFX?code=435990",
-        "code": "435990"
+        "first_link": "https://support.acme.example/requests/SUP-UHEFEM?code=805744",
+        "code": "805744"
       },
       "steps": [
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.906Z",
-          "note": "GET 127.0.0.1:4791/mailsac/addresses/sam-20261207130509%40mailsac.com/messages",
-          "duration_ms": 3
+          "started_at": "2026-11-30T10:22:47.284Z",
+          "note": "GET 127.0.0.1:4791/mailsac/addresses/sam-20261207151634%40mailsac.com/messages",
+          "duration_ms": 2
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.909Z",
+          "started_at": "2026-11-30T10:22:47.286Z",
           "note": "email where subject",
           "duration_ms": 1
         },
         {
           "id": "read",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.910Z",
-          "note": "GET 127.0.0.1:4791/mailsac/text/sam-20261207130509%40mailsac.com/msg-1",
+          "started_at": "2026-11-30T10:22:47.287Z",
+          "note": "GET 127.0.0.1:4791/mailsac/text/sam-20261207151634%40mailsac.com/msg-1",
           "duration_ms": 2
         },
         {
           "id": "extract",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.913Z",
+          "started_at": "2026-11-30T10:22:47.289Z",
           "note": "code",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-30T09:54:40.630Z",
-      "duration_ms": 1283
+      "started_at": "2026-11-30T10:22:46.014Z",
+      "duration_ms": 1275
     },
     {
       "alias": "issue",
@@ -146,25 +146,25 @@
       "status": "passed",
       "attempts": 1,
       "inputs": {
-        "reference": "SUP-AE0CFX"
+        "reference": "SUP-UHEFEM"
       },
       "outputs": {
         "match": {
           "id": "10101",
           "key": "SUP-101",
           "fields": {
-            "summary": "Support request SUP-AE0CFX from Sam Rivera",
+            "summary": "Support request SUP-UHEFEM from Sam Rivera",
             "status": {
               "name": "To Do"
             },
-            "created": "2026-12-07T13:05:11.409Z",
+            "created": "2026-12-07T15:16:36.553Z",
             "labels": [
               "web-form"
             ]
           },
-          "summary": "Support request SUP-AE0CFX from Sam Rivera",
+          "summary": "Support request SUP-UHEFEM from Sam Rivera",
           "status": "To Do",
-          "created": "2026-12-07T13:05:11.409Z",
+          "created": "2026-12-07T15:16:36.553Z",
           "labels": [
             "web-form"
           ]
@@ -172,7 +172,7 @@
         "count": 1,
         "id": "10101",
         "key": "SUP-101",
-        "summary": "Support request SUP-AE0CFX from Sam Rivera",
+        "summary": "Support request SUP-UHEFEM from Sam Rivera",
         "status": "To Do",
         "url": "http://127.0.0.1:4791/jira/browse/SUP-101"
       },
@@ -180,21 +180,21 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.915Z",
+          "started_at": "2026-11-30T10:22:47.291Z",
           "note": "GET 127.0.0.1:4791/jira/rest/api/3/search/jql",
-          "duration_ms": 2
+          "duration_ms": 1
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.917Z",
+          "started_at": "2026-11-30T10:22:47.292Z",
           "note": "issue",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-30T09:54:41.914Z",
-      "duration_ms": 4
+      "started_at": "2026-11-30T10:22:47.290Z",
+      "duration_ms": 3
     },
     {
       "alias": "notice",
@@ -204,7 +204,7 @@
       "status": "failed",
       "attempts": 1,
       "inputs": {
-        "reference": "SUP-AE0CFX",
+        "reference": "SUP-UHEFEM",
         "key": "SUP-101"
       },
       "outputs": {},
@@ -212,7 +212,7 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-11-30T09:54:41.921Z",
+          "started_at": "2026-11-30T10:22:47.295Z",
           "note": "GET 127.0.0.1:4791/slack/conversations.history",
           "duration_ms": 1
         },
@@ -226,9 +226,77 @@
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-30T09:54:41.919Z",
-      "duration_ms": 3,
+      "started_at": "2026-11-30T10:22:47.294Z",
+      "duration_ms": 2,
       "error": "Slack conversations.history: invalid_auth (check the token)"
+    },
+    {
+      "alias": "close",
+      "visit": 1,
+      "car": "jira.close_issue",
+      "system": "jira",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "key": "SUP-101"
+      },
+      "outputs": {
+        "key": "SUP-101",
+        "was": "To Do",
+        "status": "Done"
+      },
+      "steps": [
+        {
+          "id": "close",
+          "status": "passed",
+          "started_at": "2026-11-30T10:22:47.298Z",
+          "note": "SUP-101",
+          "duration_ms": 0
+        },
+        {
+          "id": "confirm_closed",
+          "status": "passed",
+          "started_at": "2026-11-30T10:22:47.298Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-11-30T10:22:47.297Z",
+      "duration_ms": 1
+    },
+    {
+      "alias": "withdraw",
+      "visit": 1,
+      "car": "web.withdraw_request",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "SUP-UHEFEM"
+      },
+      "outputs": {
+        "withdrawn": 1
+      },
+      "steps": [
+        {
+          "id": "withdraw",
+          "status": "passed",
+          "started_at": "2026-11-30T10:22:47.301Z",
+          "note": "SUP-UHEFEM",
+          "duration_ms": 0
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-11-30T10:22:47.301Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-11-30T10:22:47.299Z",
+      "duration_ms": 3
     }
   ],
   "couplings": [
@@ -239,12 +307,12 @@
       "to": "email",
       "visit": 1,
       "carried": {
-        "email": "sam-20261207130509@mailsac.com",
-        "reference": "SUP-AE0CFX"
+        "email": "sam-20261207151634@mailsac.com",
+        "reference": "SUP-UHEFEM"
       },
       "held": true,
       "attempts": 3,
-      "waited_ms": 1283
+      "waited_ms": 1275
     },
     {
       "from": [
@@ -253,11 +321,11 @@
       "to": "issue",
       "visit": 1,
       "carried": {
-        "reference": "SUP-AE0CFX"
+        "reference": "SUP-UHEFEM"
       },
       "held": true,
       "attempts": 1,
-      "waited_ms": 4
+      "waited_ms": 3
     },
     {
       "from": [
@@ -267,8 +335,34 @@
       "to": "notice",
       "visit": 1,
       "carried": {
-        "reference": "SUP-AE0CFX",
+        "reference": "SUP-UHEFEM",
         "key": "SUP-101"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 2
+    },
+    {
+      "from": [
+        "issue"
+      ],
+      "to": "close",
+      "visit": 1,
+      "carried": {
+        "key": "SUP-101"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "withdraw",
+      "visit": 1,
+      "carried": {
+        "reference": "SUP-UHEFEM"
       },
       "held": true,
       "attempts": 1,
@@ -277,5 +371,5 @@
   ],
   "callbacks": [],
   "summary": "notice (slack.support_notice) failed: Slack conversations.history: invalid_auth (check the token)",
-  "finished_at": "2026-11-30T09:54:41.961Z"
+  "finished_at": "2026-11-30T10:22:47.336Z"
 }

@@ -1,5 +1,5 @@
 train: support-request
-description: A customer asks for help on the web; the acknowledgement email arrives (Mailsac), a Jira issue is opened and the support channel in Slack hears about it.
+description: A customer asks for help on the web; the acknowledgement email arrives (Mailsac), a Jira issue is opened and the support channel in Slack hears about it. Afterwards the issue is closed and the request withdrawn.
 owner: support-tools
 environments: [local]
 params:
@@ -28,3 +28,14 @@ cars:
     couple:
       carry: { reference: "{{ cars.submit.reference }}", key: "{{ cars.issue.key }}" }
       wait: { timeout_s: 6, interval_s: 0.5 }
+# Cleanup, whatever happened above: close the Jira issue (skipped when none was
+# opened), then withdraw the request so the inbox and the channel stay clean.
+finally:
+  - use: jira.close_issue
+    as: close
+    couple:
+      carry: { key: "{{ cars.issue.key }}" }
+  - use: web.withdraw_request
+    as: withdraw
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }

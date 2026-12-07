@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-11-26T16:02:01.396Z",
+  "started_at": "2026-11-26T16:30:06.803Z",
   "cars": [
     {
       "alias": "submit",
@@ -37,20 +37,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:01.640Z",
+          "started_at": "2026-11-26T16:30:07.047Z",
           "note": "site/intake.html",
           "duration_ms": 31
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:01.671Z",
+          "started_at": "2026-11-26T16:30:07.078Z",
           "duration_ms": 75
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:01.746Z",
+          "started_at": "2026-11-26T16:30:07.153Z",
           "duration_ms": 15
         },
         {
@@ -60,18 +60,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:01.761Z",
+          "started_at": "2026-11-26T16:30:07.168Z",
           "duration_ms": 54
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:01.815Z",
+          "started_at": "2026-11-26T16:30:07.222Z",
           "duration_ms": 301
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T16:02:01.400Z",
+      "started_at": "2026-11-26T16:30:06.807Z",
       "duration_ms": 726
     },
     {
@@ -96,20 +96,20 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.387Z",
+          "started_at": "2026-11-26T16:30:08.794Z",
           "note": "intake/INT-2IREHS/",
           "duration_ms": 0
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.387Z",
+          "started_at": "2026-11-26T16:30:08.794Z",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-11-26T16:02:02.128Z",
+      "started_at": "2026-11-26T16:30:07.535Z",
       "duration_ms": 1260
     },
     {
@@ -132,20 +132,20 @@
         {
           "id": "get_item",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.387Z",
+          "started_at": "2026-11-26T16:30:08.794Z",
           "note": "scan#INT-2IREHS",
           "duration_ms": 1
         },
         {
           "id": "check_verdict",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.388Z",
+          "started_at": "2026-11-26T16:30:08.795Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-11-26T16:02:02.128Z",
+      "started_at": "2026-11-26T16:30:07.535Z",
       "duration_ms": 1260
     },
     {
@@ -168,14 +168,14 @@
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.893Z",
+          "started_at": "2026-11-26T16:30:09.300Z",
           "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-2IREHS'",
           "duration_ms": 0
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.893Z",
+          "started_at": "2026-11-26T16:30:09.300Z",
           "note": "Needs Info",
           "duration_ms": 1
         },
@@ -185,7 +185,7 @@
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T16:02:03.390Z",
+      "started_at": "2026-11-26T16:30:08.797Z",
       "duration_ms": 504,
       "signal": {
         "name": "needs_more_info",
@@ -220,44 +220,44 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.934Z",
+          "started_at": "2026-11-26T16:30:09.341Z",
           "note": "site/intake.html",
           "duration_ms": 25
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:03.959Z",
+          "started_at": "2026-11-26T16:30:09.366Z",
           "duration_ms": 65
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:04.024Z",
+          "started_at": "2026-11-26T16:30:09.431Z",
           "duration_ms": 13
         },
         {
           "id": "attach_supplement",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:04.037Z",
+          "started_at": "2026-11-26T16:30:09.444Z",
           "note": "INT-2IREHS + proof_of_address",
           "duration_ms": 24
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:04.061Z",
+          "started_at": "2026-11-26T16:30:09.468Z",
           "duration_ms": 51
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:04.112Z",
+          "started_at": "2026-11-26T16:30:09.519Z",
           "duration_ms": 300
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T16:02:03.896Z",
+      "started_at": "2026-11-26T16:30:09.303Z",
       "duration_ms": 522
     },
     {
@@ -282,20 +282,20 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:04.929Z",
+          "started_at": "2026-11-26T16:30:10.336Z",
           "note": "intake/INT-2IREHS/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:04.930Z",
+          "started_at": "2026-11-26T16:30:10.337Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-11-26T16:02:04.421Z",
+      "started_at": "2026-11-26T16:30:09.828Z",
       "duration_ms": 509
     },
     {
@@ -318,20 +318,20 @@
         {
           "id": "get_item",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.683Z",
+          "started_at": "2026-11-26T16:30:11.090Z",
           "note": "scan#INT-2IREHS",
           "duration_ms": 2
         },
         {
           "id": "check_verdict",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.685Z",
+          "started_at": "2026-11-26T16:30:11.092Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-11-26T16:02:04.421Z",
+      "started_at": "2026-11-26T16:30:09.828Z",
       "duration_ms": 1264
     },
     {
@@ -354,27 +354,27 @@
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.688Z",
+          "started_at": "2026-11-26T16:30:11.095Z",
           "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-2IREHS'",
           "duration_ms": 1
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.689Z",
+          "started_at": "2026-11-26T16:30:11.096Z",
           "note": "Processed",
           "duration_ms": 0
         },
         {
           "id": "read_document",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.689Z",
+          "started_at": "2026-11-26T16:30:11.096Z",
           "note": "0692IREHS",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T16:02:05.687Z",
+      "started_at": "2026-11-26T16:30:11.094Z",
       "duration_ms": 2
     },
     {
@@ -394,20 +394,20 @@
         {
           "id": "delete_records",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.692Z",
+          "started_at": "2026-11-26T16:30:11.099Z",
           "note": "INT-2IREHS",
           "duration_ms": 4
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-11-26T16:02:05.696Z",
+          "started_at": "2026-11-26T16:30:11.103Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-11-26T16:02:05.690Z",
+      "started_at": "2026-11-26T16:30:11.097Z",
       "duration_ms": 6
     }
   ],
@@ -524,10 +524,10 @@
         "existing_reference": "INT-2IREHS",
         "supplement": "proof_of_address"
       },
-      "at": "2026-11-26T16:02:03.895Z",
+      "at": "2026-11-26T16:30:09.302Z",
       "honoured": true
     }
   ],
   "summary": "7/7 couplings held, 1 callback",
-  "finished_at": "2026-11-26T16:02:05.741Z"
+  "finished_at": "2026-11-26T16:30:11.148Z"
 }

@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-02T18:15:51.729Z",
+  "started_at": "2026-12-02T18:43:57.136Z",
   "cars": [
     {
       "alias": "submit",
@@ -37,20 +37,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:51.938Z",
+          "started_at": "2026-12-02T18:43:57.345Z",
           "note": "site/intake.html",
           "duration_ms": 54
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:51.992Z",
+          "started_at": "2026-12-02T18:43:57.399Z",
           "duration_ms": 108
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:52.100Z",
+          "started_at": "2026-12-02T18:43:57.507Z",
           "duration_ms": 24
         },
         {
@@ -60,18 +60,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:52.124Z",
+          "started_at": "2026-12-02T18:43:57.531Z",
           "duration_ms": 44
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:52.168Z",
+          "started_at": "2026-12-02T18:43:57.575Z",
           "duration_ms": 310
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-02T18:15:51.732Z",
+      "started_at": "2026-12-02T18:43:57.139Z",
       "duration_ms": 755
     },
     {
@@ -95,19 +95,19 @@
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:53.749Z",
+          "started_at": "2026-12-02T18:43:59.156Z",
           "note": "intake/INT-SWODWZ/",
           "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:53.750Z",
+          "started_at": "2026-12-02T18:43:59.157Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-02T18:15:52.489Z",
+      "started_at": "2026-12-02T18:43:57.896Z",
       "duration_ms": 1261
     },
     {
@@ -130,27 +130,27 @@
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:54.258Z",
+          "started_at": "2026-12-02T18:43:59.665Z",
           "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-SWODWZ'",
           "duration_ms": 1
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:54.259Z",
+          "started_at": "2026-12-02T18:43:59.666Z",
           "note": "Processed",
           "duration_ms": 0
         },
         {
           "id": "read_document",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:54.259Z",
+          "started_at": "2026-12-02T18:43:59.666Z",
           "note": "069SWODWZ",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-02T18:15:53.752Z",
+      "started_at": "2026-12-02T18:43:59.159Z",
       "duration_ms": 507
     },
     {
@@ -170,20 +170,20 @@
         {
           "id": "delete_records",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:54.264Z",
+          "started_at": "2026-12-02T18:43:59.671Z",
           "note": "INT-SWODWZ",
           "duration_ms": 3
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-12-02T18:15:54.267Z",
+          "started_at": "2026-12-02T18:43:59.674Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-12-02T18:15:54.261Z",
+      "started_at": "2026-12-02T18:43:59.668Z",
       "duration_ms": 6
     }
   ],
@@ -233,5 +233,5 @@
   ],
   "callbacks": [],
   "summary": "3/3 couplings held",
-  "finished_at": "2026-12-02T18:15:54.307Z"
+  "finished_at": "2026-12-02T18:43:59.714Z"
 }

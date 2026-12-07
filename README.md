@@ -46,7 +46,8 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
 - `support-request`: web support form → Mailsac (the acknowledgement email, with its
   verification code extracted) → Jira (the issue, in To Do) → Slack (the channel post). Three
   real connectors against local mock services, with a slow email, a lost ticket (broken) and a
-  revoked Slack token (failed) in its history.
+  revoked Slack token (failed) in its history. Two cleanup cars close the issue and withdraw the
+  request afterwards.
 - `intake-review`: callbacks and a parallel group together. The upload's receipt and its
   malware scan are checked side by side; Salesforce asks for another document, the train goes
   back to the web car, and the whole group runs again on the supplement (each check waits for a
