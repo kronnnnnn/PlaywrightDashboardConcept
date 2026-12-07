@@ -34,7 +34,8 @@ export default async function submitIntakeForm(page, inputs, ctx) {
   });
 
   // DEMO ONLY: stand in for the application's backend pipeline.
+  const submittedAt = new Date().toISOString(); // before the backend writes anything
   await submitted(ctx.yardRoot, { reference: outcome.reference, scenario: inputs.scenario, supplement: inputs.supplement, size: PDF.length });
 
-  return { reference: outcome.reference, submitted_at: new Date().toISOString(), document_size: PDF.length };
+  return { reference: outcome.reference, submitted_at: submittedAt, document_size: PDF.length };
 }

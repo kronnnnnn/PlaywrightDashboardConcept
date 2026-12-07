@@ -1,0 +1,136 @@
+{
+  "run_id": "intake-demo-seed063-e5abb",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "lost_in_transit"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "broken",
+  "started_at": "2026-12-01T18:58:47.559Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "lost_in_transit",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206180814@example.test"
+      },
+      "outputs": {
+        "reference": "INT-YGI94P",
+        "submitted_at": "2026-12-06T18:08:15.578Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-01T18:58:47.874Z",
+          "note": "site/intake.html",
+          "duration_ms": 53
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-01T18:58:47.928Z",
+          "duration_ms": 128
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-01T18:58:48.056Z",
+          "duration_ms": 22
+        },
+        {
+          "id": "attach_supplement",
+          "status": "unreported"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-01T18:58:48.078Z",
+          "duration_ms": 73
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-01T18:58:48.151Z",
+          "duration_ms": 323
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-01T18:58:47.562Z",
+      "duration_ms": 922
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "failed",
+      "attempts": 6,
+      "inputs": {
+        "reference": "INT-YGI94P",
+        "expected_size": 2048
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "failed",
+          "started_at": "2026-12-01T18:58:54.579Z",
+          "note": "intake/INT-YGI94P/ — no object for INT-YGI94P in the intake bucket",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-01T18:58:48.487Z",
+      "duration_ms": 6093,
+      "error": "no object for INT-YGI94P in the intake bucket (waited 6 s)"
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-YGI94P",
+        "expected_size": 2048
+      },
+      "held": false,
+      "attempts": 6,
+      "waited_ms": 6093,
+      "reason": "no object for INT-YGI94P in the intake bucket (waited 6 s)"
+    }
+  ],
+  "callbacks": [],
+  "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-YGI94P in the intake bucket (waited 6 s)",
+  "finished_at": "2026-12-01T18:58:54.627Z"
+}

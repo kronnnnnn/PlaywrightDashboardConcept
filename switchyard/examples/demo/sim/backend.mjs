@@ -5,6 +5,7 @@
 // Layout under <yard>/.switchyard/sim:
 //   bucket/<reference>.json   what an S3 HeadObject would return
 //   crm/<reference>.json      what a Salesforce query would return
+//   scan/<reference>.json     the malware-scan record (a DynamoDB item) for the latest upload
 //
 // Timings scale with SWITCHYARD_SIM_SPEED (default 1; tests use 0.3).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -40,12 +41,14 @@ export async function submitted(yardRoot, { reference, scenario, supplement, siz
     // A supplement: Salesforce moves the case back to processing at once, then finishes it.
     await put(dir, "crm", reference, { case_id: `500${reference.slice(4)}`, status: "Processing", document_id: null });
     later(400, async () => put(dir, "bucket", reference, { ...object, received_at: new Date().toISOString() }));
+    later(600, async () => put(dir, "scan", reference, { key, verdict: "clean", engine: "clamav 1.3", scanned_at: new Date().toISOString() }));
     later(1200, async () => put(dir, "crm", reference, { case_id: `500${reference.slice(4)}`, status: "Processed", document_id: `069${reference.slice(4)}` }));
     return;
   }
   if (scenario === "lost_in_transit") return; // nothing ever lands
   const receiptAt = scenario === "slow_receipt" ? 3500 : 700;
   later(receiptAt, async () => put(dir, "bucket", reference, { ...object, received_at: new Date().toISOString() }));
+  later(receiptAt + 250, async () => put(dir, "scan", reference, { key, verdict: "clean", engine: "clamav 1.3", scanned_at: new Date().toISOString() }));
   later(receiptAt + 900, async () =>
     put(dir, "crm", reference,
       scenario === "needs_info"

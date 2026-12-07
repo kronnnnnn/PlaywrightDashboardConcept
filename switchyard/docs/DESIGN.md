@@ -211,9 +211,19 @@ finally:                                     # cleanup: always runs, after the m
 | Key | Means | Rules |
 |---|---|---|
 | `group: <name>` | parallel branch | members stand together; they may not carry from each other, read each other in `when`, or take part in callbacks; a group at the head takes no coupling |
+
 | `optional: true` | a car that may go down | a failure or break is noted in the summary ("optional notice did not pass") and does not change the status; a car carrying from it is skipped harmlessly (the validator warns) |
 | `when: <expectation>` | a condition | same operators as `expect`; `path` reads `params.`, `env.` or `cars.<alias>.` (an earlier car); false = skipped with the reason, not a problem |
 | `finally: [cars]` | cleanup | runs in order after the main line, whatever happened (passed, failed, broken or an engine error), before browsers close; may carry from any main car; a car whose source produced nothing is skipped ("nothing to clean up"); its failure is noted ("cleanup withdraw failed") and never changes the status; no groups or callbacks |
+
+**Callbacks and groups together.** A callback may not start in a group or return into one, but
+it may go *round* one: from a car after the group back to a car before it. The train then runs
+forward from there again, so the whole group runs again as a new visit. The demo's
+`intake-review` train does this: Salesforce asks for another document, the train returns to the
+web car, and the receipt and malware-scan checks run in parallel again on the supplement. Each
+takes the upload time (`after: "{{ cars.submit.submitted_at }}"`) and waits for a record newer
+than it, because on a second visit the first upload's records are still there and would pass at
+once.
 
 ### 3.3 Yard and timetable
 

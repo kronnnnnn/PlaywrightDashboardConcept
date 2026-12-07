@@ -1,0 +1,68 @@
+# Callbacks and a parallel group in one train.
+#
+#   submit ─┬─ receipt (AWS: the upload landed) ──┬─ document (Salesforce)
+#           └─ scan    (AWS: the scan is clean) ──┘      │
+#      ▲                                                 │ needs_more_info
+#      └──────────── callback: send a supplement ────────┘
+#
+# A callback may not start in a group or return into one, so it goes round
+# it: Salesforce asks for another document, the train returns to the web car,
+# the supplement is uploaded, and the whole group runs again (visit 2) before
+# Salesforce is asked a second time.
+train: intake-review
+description: An applicant's upload is checked for receipt and malware side by side; Salesforce reviews it and may send the train back for a supplement, which runs the checks again.
+owner: qa-automation
+environments: [local]
+params:
+  applicant_name: { type: string, default: Rae Lindqvist }
+  scenario:
+    type: string
+    default: needs_info
+    enum: [happy, needs_info, slow_receipt, lost_in_transit, portal_down]
+    description: What the simulated pipeline does (needs_info exercises the callback)
+requests: { allowed: true, environments: [local] }
+cars:
+  - use: web.submit_intake_form
+    as: submit
+    with:
+      applicant_name: "{{ params.applicant_name }}"
+      email: "qa+{{ run.stamp }}@example.test"
+      scenario: "{{ params.scenario }}"
+
+  - use: aws.confirm_receipt
+    as: receipt
+    group: checks
+    couple:
+      carry:
+        reference: "{{ cars.submit.reference }}"
+        expected_size: "{{ cars.submit.document_size }}"
+        after: "{{ cars.submit.submitted_at }}"           # on visit 2, the supplement, not the first upload
+      wait: { timeout_s: 8, interval_s: 0.5, backoff: 1.5, max_interval_s: 2 }
+      expect:
+        - { path: content_type, equals: application/pdf }
+
+  - use: aws.malware_scan
+    as: scan
+    group: checks
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}", after: "{{ cars.submit.submitted_at }}" }
+      wait: { timeout_s: 8, interval_s: 0.5, backoff: 1.5, max_interval_s: 2 }
+      expect:
+        - { path: verdict, equals: clean }
+
+  - use: salesforce.document_processed
+    as: document
+    couple:
+      carry:
+        reference: "{{ cars.submit.reference }}"
+        object_key: "{{ cars.scan.key }}"
+      wait: { timeout_s: 10, interval_s: 0.5, backoff: 1.5, max_interval_s: 2 }
+      expect:
+        - { path: status, equals: Processed }
+    callbacks:
+      - on: needs_more_info
+        return_to: submit
+        carry:
+          existing_reference: "{{ signal.reference }}"
+          supplement: "{{ signal.missing }}"
+        max_returns: 2

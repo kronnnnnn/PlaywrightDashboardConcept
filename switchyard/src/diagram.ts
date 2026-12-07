@@ -260,7 +260,7 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
   const carH = HEAD_H + maxSteps * STEP_H + 12 + TAG_H;
   const ROW_GAP = 30;
   const cbs = cars.flatMap((c) => c.tc.callbacks.map((cb) => ({ cb, from: c.index, to: cars.findIndex((o) => o.alias === cb.return_to) })));
-  const top = 24 + cbs.length * 30 + (cars.some((c) => c.tc.group) ? 18 : 0) + (cars.some((c) => c.cleanup) ? 18 : 0);
+  const top = 24 + cbs.length * 30 + (cars.some((c) => c.tc.group) ? 28 : 0) + (cars.some((c) => c.cleanup) ? 18 : 0);
   const nCols = Math.max(...cars.map((c) => c.col)) + 1;
   const rowsIn = (k: number) => cars.filter((c) => c.col === k).length;
   const stackH = (n: number) => n * carH + (n - 1) * ROW_GAP;
@@ -372,7 +372,7 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
   }
 
   // Callbacks: dashed arcs over the train, newest on top.
-  const cbTop = top - (cars.some((c) => c.tc.group) ? 18 : 0) - (DIV ? 18 : 0);
+  const cbTop = top - (cars.some((c) => c.tc.group) ? 28 : 0) - (DIV ? 18 : 0);
   cbs.forEach(({ cb, from, to }, k) => {
     const y = cbTop - 12 - k * 30;
     const fp = posOf(cars[from]), tp = posOf(cars[to]);

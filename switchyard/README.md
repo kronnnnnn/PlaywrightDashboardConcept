@@ -28,6 +28,8 @@ node dist/cli.js run support-request --yard examples/demo --env local --param sc
 # The same services as a shaped train: a parallel group, an optional car, a condition, a cleanup car:
 node dist/cli.js run support-escalation --yard examples/demo --env local --param priority=high
 #   slack_token_revoked passes (the Slack car is optional); no_ticket breaks, and the cleanup still runs
+# A callback round a parallel group: Salesforce asks for more, and the group runs again on the supplement:
+node dist/cli.js run intake-review --yard examples/demo --env local --param scenario=needs_info
 # upload-receipt fails on purpose: its status page was redesigned after pages/StatusPage.mjs was
 # generated, so the dashboard shows a stale page object (see docs/DESIGN.md, the demo section)
 

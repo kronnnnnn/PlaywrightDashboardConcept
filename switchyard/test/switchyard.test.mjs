@@ -156,3 +156,20 @@ test("JSON Schema export covers every published schema", async () => {
   const car = YAML.parse(await readFile(join(ROOT, "examples/intake/cars/web/submit_intake_form.yaml"), "utf8"));
   assert.ok(sy.CarSpec.safeParse(car).success);
 });
+
+test("a callback round a parallel group re-runs the whole group on the supplement", async () => {
+  const c = await demoCopy();
+  const m = await run(c, "intake-review", { scenario: "needs_info" });
+  assert.equal(m.status, "passed", m.summary);
+  assert.equal(m.callbacks.length, 1);
+  assert.deepEqual(m.cars.map((v) => `${v.alias}${v.visit}`), ["submit1", "receipt1", "scan1", "document1", "submit2", "receipt2", "scan2", "document2"]);
+  for (const v of m.cars.filter((x) => x.alias === "receipt" || x.alias === "scan")) assert.equal(v.group, "checks");
+  // Visit 2 waited for the supplement's own records: the first upload's do not count.
+  const submit2 = Date.parse(m.cars[4].started_at);
+  for (const v of m.cars.slice(5, 7)) assert.ok(Date.parse(v.started_at) >= submit2 && v.attempts > 1, `${v.alias} visit 2 passed on stale records`);
+
+  // A callback may go round a group, never into or out of one.
+  const into = sy.TrainSpec.parse({ ...YAML.parse(await readFile(join(c.root, "trains/intake-review.yaml"), "utf8")) });
+  into.cars[3].callbacks[0].return_to = "receipt";
+  assert.match(sy.validateTrain(into, "x.yaml", c).filter((p) => p.level === "error").map((p) => p.message).join("\n"), /in a parallel group/);
+});

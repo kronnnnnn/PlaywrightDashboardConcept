@@ -1,0 +1,486 @@
+{
+  "run_id": "intake-review-20261207T134311-fa8eee",
+  "train": "intake-review",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Rae Lindqvist",
+    "scenario": "needs_info"
+  },
+  "trigger": {
+    "kind": "cli",
+    "by": "cli"
+  },
+  "status": "passed",
+  "started_at": "2026-12-07T13:43:11.078Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Rae Lindqvist",
+        "email": "qa+20261207134311@example.test"
+      },
+      "outputs": {
+        "reference": "INT-3XXJZL",
+        "submitted_at": "2026-12-07T13:43:11.835Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:11.343Z",
+          "note": "site/intake.html",
+          "duration_ms": 35
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:11.378Z",
+          "duration_ms": 84
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:11.462Z",
+          "duration_ms": 16
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:11.478Z",
+          "duration_ms": 48
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:11.526Z",
+          "duration_ms": 309
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T13:43:11.081Z",
+      "duration_ms": 764
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-3XXJZL",
+        "expected_size": 2048,
+        "after": "2026-12-07T13:43:11.835Z"
+      },
+      "outputs": {
+        "key": "intake/INT-3XXJZL/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T13:43:12.536Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.106Z",
+          "note": "intake/INT-3XXJZL/",
+          "duration_ms": 0
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.106Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-12-07T13:43:11.847Z",
+      "duration_ms": 1260
+    },
+    {
+      "alias": "scan",
+      "visit": 1,
+      "car": "aws.malware_scan",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-3XXJZL",
+        "after": "2026-12-07T13:43:11.835Z"
+      },
+      "outputs": {
+        "key": "intake/INT-3XXJZL/document.pdf",
+        "verdict": "clean",
+        "engine": "clamav 1.3"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.106Z",
+          "note": "scan#INT-3XXJZL",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_verdict",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.107Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-12-07T13:43:11.847Z",
+      "duration_ms": 1260
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-3XXJZL",
+        "object_key": "intake/INT-3XXJZL/document.pdf"
+      },
+      "outputs": {
+        "case_id": "5003XXJZL",
+        "status": "Needs Info",
+        "document_id": ""
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.616Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-3XXJZL'",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.616Z",
+          "note": "Needs Info",
+          "duration_ms": 1
+        },
+        {
+          "id": "read_document",
+          "status": "unreported"
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T13:43:13.110Z",
+      "duration_ms": 507,
+      "signal": {
+        "name": "needs_more_info",
+        "payload": {
+          "missing": "proof_of_address",
+          "reference": "INT-3XXJZL",
+          "case_id": "5003XXJZL"
+        }
+      }
+    },
+    {
+      "alias": "submit",
+      "visit": 2,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Rae Lindqvist",
+        "email": "qa+20261207134311@example.test",
+        "existing_reference": "INT-3XXJZL",
+        "supplement": "proof_of_address"
+      },
+      "outputs": {
+        "reference": "INT-3XXJZL",
+        "submitted_at": "2026-12-07T13:43:14.217Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.661Z",
+          "note": "site/intake.html",
+          "duration_ms": 25
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.686Z",
+          "duration_ms": 113
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.799Z",
+          "duration_ms": 16
+        },
+        {
+          "id": "attach_supplement",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.815Z",
+          "note": "INT-3XXJZL + proof_of_address",
+          "duration_ms": 63
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.878Z",
+          "duration_ms": 43
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:13.921Z",
+          "duration_ms": 296
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T13:43:13.620Z",
+      "duration_ms": 604
+    },
+    {
+      "alias": "receipt",
+      "visit": 2,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-3XXJZL",
+        "expected_size": 2048,
+        "after": "2026-12-07T13:43:14.217Z"
+      },
+      "outputs": {
+        "key": "intake/INT-3XXJZL/supplement-proof_of_address.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T13:43:14.618Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:14.729Z",
+          "note": "intake/INT-3XXJZL/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:14.730Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-12-07T13:43:14.225Z",
+      "duration_ms": 505
+    },
+    {
+      "alias": "scan",
+      "visit": 2,
+      "car": "aws.malware_scan",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-3XXJZL",
+        "after": "2026-12-07T13:43:14.217Z"
+      },
+      "outputs": {
+        "key": "intake/INT-3XXJZL/supplement-proof_of_address.pdf",
+        "verdict": "clean",
+        "engine": "clamav 1.3"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:15.482Z",
+          "note": "scan#INT-3XXJZL",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_verdict",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:15.482Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-12-07T13:43:14.225Z",
+      "duration_ms": 1257
+    },
+    {
+      "alias": "document",
+      "visit": 2,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-3XXJZL",
+        "object_key": "intake/INT-3XXJZL/supplement-proof_of_address.pdf"
+      },
+      "outputs": {
+        "case_id": "5003XXJZL",
+        "status": "Processed",
+        "document_id": "0693XXJZL"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:15.484Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-3XXJZL'",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:15.484Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-12-07T13:43:15.484Z",
+          "note": "0693XXJZL",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T13:43:15.483Z",
+      "duration_ms": 1
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-3XXJZL",
+        "expected_size": 2048,
+        "after": "2026-12-07T13:43:11.835Z"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1260
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "scan",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-3XXJZL",
+        "after": "2026-12-07T13:43:11.835Z"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1260
+    },
+    {
+      "from": [
+        "submit",
+        "scan"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-3XXJZL",
+        "object_key": "intake/INT-3XXJZL/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 507
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-3XXJZL",
+        "expected_size": 2048,
+        "after": "2026-12-07T13:43:14.217Z"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 505
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "scan",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-3XXJZL",
+        "after": "2026-12-07T13:43:14.217Z"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1257
+    },
+    {
+      "from": [
+        "submit",
+        "scan"
+      ],
+      "to": "document",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-3XXJZL",
+        "object_key": "intake/INT-3XXJZL/supplement-proof_of_address.pdf"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 1
+    }
+  ],
+  "callbacks": [
+    {
+      "from": "document",
+      "signal": "needs_more_info",
+      "return_to": "submit",
+      "n": 1,
+      "carried": {
+        "existing_reference": "INT-3XXJZL",
+        "supplement": "proof_of_address"
+      },
+      "at": "2026-12-07T13:43:13.618Z",
+      "honoured": true
+    }
+  ],
+  "summary": "6/6 couplings held, 1 callback",
+  "finished_at": "2026-12-07T13:43:15.524Z"
+}

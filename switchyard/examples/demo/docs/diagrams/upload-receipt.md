@@ -122,7 +122,7 @@ Confirms the uploaded document landed in the intake bucket and matches what was 
 
 ```mermaid
 flowchart TD
-  in(("in: reference, expected_size"))
+  in(("in: reference, expected_size, after"))
   s__head_object{{"HeadObject on the intake key"}}
   s__verify_object{{"Verify size and content type"}}
   out(("handoff: key, size, content_type, received_at"))
@@ -144,6 +144,7 @@ flowchart TD
 |---|---|---|---|
 | `reference` | string | yes |  |
 | `expected_size` | number | no |  |
+| `after` | string | no | Only an object received after this (the upload time) counts |
 
 **Outputs**
 

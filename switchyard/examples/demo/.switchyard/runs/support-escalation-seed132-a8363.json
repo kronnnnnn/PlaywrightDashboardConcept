@@ -1,0 +1,345 @@
+{
+  "run_id": "support-escalation-seed132-a8363",
+  "train": "support-escalation",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "slack_token_revoked",
+    "priority": "normal"
+  },
+  "trigger": {
+    "kind": "ci",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-11-24T23:50:22.048Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_support_request",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "scenario": "slack_token_revoked",
+        "name": "Ada Okafor",
+        "email": "ada-20261207133044@mailsac.com",
+        "message": "Our SSO login loops back to the sign-in page."
+      },
+      "outputs": {
+        "reference": "SUP-EZYCEQ",
+        "email": "ada-20261207133044@mailsac.com"
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:22.310Z",
+          "note": "site/support.html",
+          "duration_ms": 34
+        },
+        {
+          "id": "fill_request",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:22.344Z",
+          "duration_ms": 51
+        },
+        {
+          "id": "send",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:22.395Z",
+          "duration_ms": 49
+        },
+        {
+          "id": "read_reference",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:22.444Z",
+          "duration_ms": 12
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-24T23:50:22.051Z",
+      "duration_ms": 417
+    },
+    {
+      "alias": "email",
+      "visit": 1,
+      "car": "mailsac.acknowledgement",
+      "system": "mailsac",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "email": "ada-20261207133044@mailsac.com",
+        "reference": "SUP-EZYCEQ"
+      },
+      "outputs": {
+        "match": {
+          "_id": "msg-1",
+          "to": [
+            {
+              "address": "ada-20261207133044@mailsac.com"
+            }
+          ],
+          "from": [
+            {
+              "address": "support@acme.example",
+              "name": "Acme Support"
+            }
+          ],
+          "subject": "We received your request SUP-EZYCEQ",
+          "received": "2026-12-07T13:30:45.470Z",
+          "links": [
+            "https://support.acme.example/requests/SUP-EZYCEQ?code=106115"
+          ]
+        },
+        "count": 1,
+        "id": "msg-1",
+        "subject": "We received your request SUP-EZYCEQ",
+        "from": "support@acme.example",
+        "text": "Hi Ada Okafor,\n\nThanks for getting in touch. Your request SUP-EZYCEQ is with our team.\nTrack it here: https://support.acme.example/requests/SUP-EZYCEQ?code=106115\nVerification code: 106115\n",
+        "links": [
+          "https://support.acme.example/requests/SUP-EZYCEQ?code=106115"
+        ],
+        "first_link": "https://support.acme.example/requests/SUP-EZYCEQ?code=106115",
+        "code": "106115"
+      },
+      "steps": [
+        {
+          "id": "request",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.750Z",
+          "note": "GET 127.0.0.1:4791/mailsac/addresses/ada-20261207133044%40mailsac.com/messages",
+          "duration_ms": 3
+        },
+        {
+          "id": "match",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.753Z",
+          "note": "email where subject",
+          "duration_ms": 2
+        },
+        {
+          "id": "read",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.755Z",
+          "note": "GET 127.0.0.1:4791/mailsac/text/ada-20261207133044%40mailsac.com/msg-1",
+          "duration_ms": 2
+        },
+        {
+          "id": "extract",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.757Z",
+          "note": "code",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "confirm",
+      "started_at": "2026-11-24T23:50:22.470Z",
+      "duration_ms": 1288
+    },
+    {
+      "alias": "issue",
+      "visit": 1,
+      "car": "jira.support_issue",
+      "system": "jira",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "SUP-EZYCEQ"
+      },
+      "outputs": {
+        "match": {
+          "id": "10101",
+          "key": "SUP-101",
+          "fields": {
+            "summary": "Support request SUP-EZYCEQ from Ada Okafor",
+            "status": {
+              "name": "To Do"
+            },
+            "created": "2026-12-07T13:30:46.070Z",
+            "labels": [
+              "web-form"
+            ]
+          },
+          "summary": "Support request SUP-EZYCEQ from Ada Okafor",
+          "status": "To Do",
+          "created": "2026-12-07T13:30:46.070Z",
+          "labels": [
+            "web-form"
+          ]
+        },
+        "count": 1,
+        "id": "10101",
+        "key": "SUP-101",
+        "summary": "Support request SUP-EZYCEQ from Ada Okafor",
+        "status": "To Do",
+        "url": "http://127.0.0.1:4791/jira/browse/SUP-101"
+      },
+      "steps": [
+        {
+          "id": "request",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.751Z",
+          "note": "GET 127.0.0.1:4791/jira/rest/api/3/search/jql",
+          "duration_ms": 3
+        },
+        {
+          "id": "match",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.754Z",
+          "note": "issue",
+          "duration_ms": 2
+        }
+      ],
+      "artifacts": [],
+      "group": "confirm",
+      "started_at": "2026-11-24T23:50:22.470Z",
+      "duration_ms": 1286
+    },
+    {
+      "alias": "notice",
+      "visit": 1,
+      "car": "slack.support_notice",
+      "system": "slack",
+      "status": "failed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "SUP-EZYCEQ",
+        "key": "SUP-101"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "request",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.761Z",
+          "note": "GET 127.0.0.1:4791/slack/conversations.history",
+          "duration_ms": 1
+        },
+        {
+          "id": "match",
+          "status": "unreported"
+        },
+        {
+          "id": "extract",
+          "status": "skipped"
+        }
+      ],
+      "artifacts": [],
+      "optional": true,
+      "started_at": "2026-11-24T23:50:23.760Z",
+      "duration_ms": 3,
+      "error": "Slack conversations.history: invalid_auth (check the token)"
+    },
+    {
+      "alias": "escalate",
+      "visit": 1,
+      "car": "jira.escalation",
+      "system": "jira",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": [],
+      "when": "params.priority is \"high\"",
+      "skip_reason": "condition not met: params.priority is \"normal\", want \"high\""
+    },
+    {
+      "alias": "withdraw",
+      "visit": 1,
+      "car": "web.withdraw_request",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "SUP-EZYCEQ"
+      },
+      "outputs": {
+        "withdrawn": 2
+      },
+      "steps": [
+        {
+          "id": "withdraw",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.766Z",
+          "note": "SUP-EZYCEQ",
+          "duration_ms": 0
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-11-24T23:50:23.766Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-11-24T23:50:23.764Z",
+      "duration_ms": 2
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "email",
+      "visit": 1,
+      "carried": {
+        "email": "ada-20261207133044@mailsac.com",
+        "reference": "SUP-EZYCEQ"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1288
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "issue",
+      "visit": 1,
+      "carried": {
+        "reference": "SUP-EZYCEQ"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1286
+    },
+    {
+      "from": [
+        "submit",
+        "issue"
+      ],
+      "to": "notice",
+      "visit": 1,
+      "carried": {
+        "reference": "SUP-EZYCEQ",
+        "key": "SUP-101"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "withdraw",
+      "visit": 1,
+      "carried": {
+        "reference": "SUP-EZYCEQ"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 2
+    }
+  ],
+  "callbacks": [],
+  "summary": "4/4 couplings held, 1 skipped by condition; optional notice did not pass",
+  "finished_at": "2026-11-24T23:50:23.805Z"
+}

@@ -1,0 +1,244 @@
+{
+  "run_id": "intake-review-seed113-382f2",
+  "train": "intake-review",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Rae Lindqvist",
+    "scenario": "slow_receipt"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-11-26T14:57:50.538Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "slow_receipt",
+        "applicant_name": "Rae Lindqvist",
+        "email": "qa+20261207134420@example.test"
+      },
+      "outputs": {
+        "reference": "INT-SJP0IE",
+        "submitted_at": "2026-12-07T13:44:20.819Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:50.794Z",
+          "note": "site/intake.html",
+          "duration_ms": 36
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:50.831Z",
+          "duration_ms": 73
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:50.904Z",
+          "duration_ms": 14
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:50.918Z",
+          "duration_ms": 43
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:50.961Z",
+          "duration_ms": 301
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T14:57:50.541Z",
+      "duration_ms": 729
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 5,
+      "inputs": {
+        "reference": "INT-SJP0IE",
+        "expected_size": 2048,
+        "after": "2026-12-07T13:44:20.819Z"
+      },
+      "outputs": {
+        "key": "intake/INT-SJP0IE/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T13:44:24.321Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.353Z",
+          "note": "intake/INT-SJP0IE/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.354Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-11-26T14:57:51.272Z",
+      "duration_ms": 4082
+    },
+    {
+      "alias": "scan",
+      "visit": 1,
+      "car": "aws.malware_scan",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 5,
+      "inputs": {
+        "reference": "INT-SJP0IE",
+        "after": "2026-12-07T13:44:20.819Z"
+      },
+      "outputs": {
+        "key": "intake/INT-SJP0IE/document.pdf",
+        "verdict": "clean",
+        "engine": "clamav 1.3"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.353Z",
+          "note": "scan#INT-SJP0IE",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_verdict",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.353Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-11-26T14:57:51.273Z",
+      "duration_ms": 4081
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-SJP0IE",
+        "object_key": "intake/INT-SJP0IE/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500SJP0IE",
+        "status": "Processed",
+        "document_id": "069SJP0IE"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.860Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-SJP0IE'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.861Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-11-26T14:57:55.861Z",
+          "note": "069SJP0IE",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T14:57:55.357Z",
+      "duration_ms": 504
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-SJP0IE",
+        "expected_size": 2048,
+        "after": "2026-12-07T13:44:20.819Z"
+      },
+      "held": true,
+      "attempts": 5,
+      "waited_ms": 4082
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "scan",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-SJP0IE",
+        "after": "2026-12-07T13:44:20.819Z"
+      },
+      "held": true,
+      "attempts": 5,
+      "waited_ms": 4081
+    },
+    {
+      "from": [
+        "submit",
+        "scan"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-SJP0IE",
+        "object_key": "intake/INT-SJP0IE/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 504
+    }
+  ],
+  "callbacks": [],
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-11-26T14:57:55.912Z"
+}

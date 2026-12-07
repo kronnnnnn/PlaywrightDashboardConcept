@@ -9,6 +9,7 @@ timeout_s: 10
 inputs:
   reference: { type: string }
   expected_size: { type: number, required: false }
+  after: { type: string, required: false, description: Only an object received after this (the upload time) counts }
 outputs:
   key: { type: string }
   size: { type: number }
