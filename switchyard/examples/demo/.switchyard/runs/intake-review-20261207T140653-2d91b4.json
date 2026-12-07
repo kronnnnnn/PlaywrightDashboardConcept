@@ -1,0 +1,226 @@
+{
+  "run_id": "intake-review-20261207T140653-2d91b4",
+  "train": "intake-review",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Rae Lindqvist",
+    "scenario": "lost_in_transit"
+  },
+  "trigger": {
+    "kind": "cli",
+    "by": "cli"
+  },
+  "status": "broken",
+  "started_at": "2026-12-07T14:06:53.340Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "lost_in_transit",
+        "applicant_name": "Rae Lindqvist",
+        "email": "qa+20261207140653@example.test"
+      },
+      "outputs": {
+        "reference": "INT-L8T2ZZ",
+        "submitted_at": "2026-12-07T14:06:54.031Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T14:06:53.568Z",
+          "note": "site/intake.html",
+          "duration_ms": 30
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T14:06:53.598Z",
+          "duration_ms": 73
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T14:06:53.671Z",
+          "duration_ms": 16
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T14:06:53.687Z",
+          "duration_ms": 48
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T14:06:53.735Z",
+          "duration_ms": 296
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T14:06:53.344Z",
+      "duration_ms": 694
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "failed",
+      "attempts": 6,
+      "inputs": {
+        "reference": "INT-L8T2ZZ",
+        "expected_size": 2048,
+        "after": "2026-12-07T14:06:54.031Z"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "failed",
+          "started_at": "2026-12-07T14:07:00.125Z",
+          "note": "intake/INT-L8T2ZZ/ — no object for INT-L8T2ZZ in the intake bucket",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-12-07T14:06:54.040Z",
+      "duration_ms": 6086,
+      "error": "no object for INT-L8T2ZZ in the intake bucket (waited 6 s)"
+    },
+    {
+      "alias": "scan",
+      "visit": 1,
+      "car": "aws.malware_scan",
+      "system": "aws",
+      "status": "failed",
+      "attempts": 6,
+      "inputs": {
+        "reference": "INT-L8T2ZZ",
+        "after": "2026-12-07T14:06:54.031Z"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "failed",
+          "started_at": "2026-12-07T14:07:00.126Z",
+          "note": "scan#INT-L8T2ZZ — no scan record for INT-L8T2ZZ yet",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-12-07T14:06:54.040Z",
+      "duration_ms": 6086,
+      "error": "no scan record for INT-L8T2ZZ yet (waited 6 s)"
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-L8T2ZZ"
+      },
+      "outputs": {
+        "removed": "nothing"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-07T14:07:00.130Z",
+          "note": "INT-L8T2ZZ",
+          "duration_ms": 0
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-07T14:07:00.130Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T14:07:00.128Z",
+      "duration_ms": 3
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-L8T2ZZ",
+        "expected_size": 2048,
+        "after": "2026-12-07T14:06:54.031Z"
+      },
+      "held": false,
+      "attempts": 6,
+      "waited_ms": 6086,
+      "reason": "no object for INT-L8T2ZZ in the intake bucket (waited 6 s)"
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "scan",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-L8T2ZZ",
+        "after": "2026-12-07T14:06:54.031Z"
+      },
+      "held": false,
+      "attempts": 6,
+      "waited_ms": 6086,
+      "reason": "no scan record for INT-L8T2ZZ yet (waited 6 s)"
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-L8T2ZZ"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
+    }
+  ],
+  "callbacks": [],
+  "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-L8T2ZZ in the intake bucket (waited 6 s)",
+  "finished_at": "2026-12-07T14:07:00.165Z"
+}

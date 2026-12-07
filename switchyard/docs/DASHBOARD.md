@@ -277,13 +277,17 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
   bracket labelled "submit → document: reference".
 - **Parallel group:** its cars stack in one column inside a dashed bracket labelled
   "⇉ parallel · confirm"; couplings curve out of the car before (fork) and into the car after
-  (join).
+  (join). The ends of a fork or join are spread apart so no two knuckles meet; on a curve the
+  knuckle sits on the curve just short of the car it feeds, the carried keys above it, the wait
+  below.
+- **Order-only coupling:** a car that takes nothing from the column before it (escalate after
+  notice, a cleanup car after the main line) is still coupled to it: a dashed bar with a
+  knuckle labelled "then", ✓ once the car ran, – when it was skipped.
 - **Optional car:** dashed outline and an "optional" chip at the bottom of the car.
 - **Condition:** a purple-edged chip, "if params.priority is "high"". When it did not hold, the
   chip is replaced by the reason, in italics ("– condition not met: …").
 - **Cleanup cars** stand after a dotted "finally · always runs" divider, before the caboose,
-  on a tinted body with a "cleanup" chip; the line into them is dotted. A car with no handoff
-  from the column before it is joined to it by a thin sequence line, so the order always reads.
+  on a tinted body with a "cleanup" chip; the line into them is dotted.
 - **Callback:** a purple dashed arc above the train back to the target car, labelled
   "↩ needs_more_info"; faded when it did not fire.
 - **Locomotive / caboose:** at both ends of the dotted track, 96px wide (section 9). The

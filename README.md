@@ -49,7 +49,8 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
   malware scan are checked side by side; Salesforce asks for another document, the train goes
   back to the web car, and the whole group runs again on the supplement (each check waits for a
   record newer than the upload, so the first upload's records don't count) before Salesforce is
-  asked again.
+  asked again. A cleanup car in `finally` then deletes the test application's uploads, scan
+  record and case, whatever happened.
 - `support-escalation`: the same services as a **shaped** train. The email and the Jira issue
   are checked side by side (a parallel group), the Slack post is optional (a revoked token is
   noted, not a failure), an escalation car runs only for high-priority requests (`when`), and the

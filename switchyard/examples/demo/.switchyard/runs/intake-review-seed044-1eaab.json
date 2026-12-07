@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "broken",
-  "started_at": "2026-12-03T21:42:14.266Z",
+  "started_at": "2026-12-03T22:06:18.977Z",
   "cars": [
     {
       "alias": "submit",
@@ -26,32 +26,32 @@
         "document_type": "claim_form",
         "scenario": "lost_in_transit",
         "applicant_name": "Rae Lindqvist",
-        "email": "qa+20261207134315@example.test"
+        "email": "qa+20261207140653@example.test"
       },
       "outputs": {
-        "reference": "INT-GAS4GR",
-        "submitted_at": "2026-12-07T13:43:16.437Z",
+        "reference": "INT-L8T2ZZ",
+        "submitted_at": "2026-12-07T14:06:54.031Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-03T21:42:14.532Z",
+          "started_at": "2026-12-03T22:06:19.205Z",
           "note": "site/intake.html",
-          "duration_ms": 33
+          "duration_ms": 30
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-03T21:42:14.565Z",
-          "duration_ms": 62
+          "started_at": "2026-12-03T22:06:19.235Z",
+          "duration_ms": 73
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-03T21:42:14.627Z",
-          "duration_ms": 13
+          "started_at": "2026-12-03T22:06:19.308Z",
+          "duration_ms": 16
         },
         {
           "id": "attach_supplement",
@@ -60,19 +60,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-03T21:42:14.640Z",
-          "duration_ms": 39
+          "started_at": "2026-12-03T22:06:19.324Z",
+          "duration_ms": 48
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-03T21:42:14.679Z",
-          "duration_ms": 302
+          "started_at": "2026-12-03T22:06:19.372Z",
+          "duration_ms": 296
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-03T21:42:14.269Z",
-      "duration_ms": 720
+      "started_at": "2026-12-03T22:06:18.981Z",
+      "duration_ms": 694
     },
     {
       "alias": "receipt",
@@ -82,25 +82,25 @@
       "status": "failed",
       "attempts": 6,
       "inputs": {
-        "reference": "INT-GAS4GR",
+        "reference": "INT-L8T2ZZ",
         "expected_size": 2048,
-        "after": "2026-12-07T13:43:16.437Z"
+        "after": "2026-12-07T14:06:54.031Z"
       },
       "outputs": {},
       "steps": [
         {
           "id": "head_object",
           "status": "failed",
-          "started_at": "2026-12-03T21:42:21.074Z",
-          "note": "intake/INT-GAS4GR/ — no object for INT-GAS4GR in the intake bucket",
+          "started_at": "2026-12-03T22:06:25.762Z",
+          "note": "intake/INT-L8T2ZZ/ — no object for INT-L8T2ZZ in the intake bucket",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-03T21:42:14.990Z",
-      "duration_ms": 6085,
-      "error": "no object for INT-GAS4GR in the intake bucket (waited 6 s)"
+      "started_at": "2026-12-03T22:06:19.677Z",
+      "duration_ms": 6086,
+      "error": "no object for INT-L8T2ZZ in the intake bucket (waited 6 s)"
     },
     {
       "alias": "scan",
@@ -110,24 +110,24 @@
       "status": "failed",
       "attempts": 6,
       "inputs": {
-        "reference": "INT-GAS4GR",
-        "after": "2026-12-07T13:43:16.437Z"
+        "reference": "INT-L8T2ZZ",
+        "after": "2026-12-07T14:06:54.031Z"
       },
       "outputs": {},
       "steps": [
         {
           "id": "get_item",
           "status": "failed",
-          "started_at": "2026-12-03T21:42:21.074Z",
-          "note": "scan#INT-GAS4GR — no scan record for INT-GAS4GR yet",
-          "duration_ms": 1
+          "started_at": "2026-12-03T22:06:25.763Z",
+          "note": "scan#INT-L8T2ZZ — no scan record for INT-L8T2ZZ yet",
+          "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-03T21:42:14.991Z",
-      "duration_ms": 6084,
-      "error": "no scan record for INT-GAS4GR yet (waited 6 s)"
+      "started_at": "2026-12-03T22:06:19.677Z",
+      "duration_ms": 6086,
+      "error": "no scan record for INT-L8T2ZZ yet (waited 6 s)"
     },
     {
       "alias": "document",
@@ -140,6 +140,39 @@
       "outputs": {},
       "steps": [],
       "artifacts": []
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-L8T2ZZ"
+      },
+      "outputs": {
+        "removed": "nothing"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-03T22:06:25.767Z",
+          "note": "INT-L8T2ZZ",
+          "duration_ms": 0
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-03T22:06:25.767Z",
+          "duration_ms": 1
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-03T22:06:25.765Z",
+      "duration_ms": 3
     }
   ],
   "couplings": [
@@ -150,14 +183,14 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-GAS4GR",
+        "reference": "INT-L8T2ZZ",
         "expected_size": 2048,
-        "after": "2026-12-07T13:43:16.437Z"
+        "after": "2026-12-07T14:06:54.031Z"
       },
       "held": false,
       "attempts": 6,
-      "waited_ms": 6085,
-      "reason": "no object for INT-GAS4GR in the intake bucket (waited 6 s)"
+      "waited_ms": 6086,
+      "reason": "no object for INT-L8T2ZZ in the intake bucket (waited 6 s)"
     },
     {
       "from": [
@@ -166,16 +199,29 @@
       "to": "scan",
       "visit": 1,
       "carried": {
-        "reference": "INT-GAS4GR",
-        "after": "2026-12-07T13:43:16.437Z"
+        "reference": "INT-L8T2ZZ",
+        "after": "2026-12-07T14:06:54.031Z"
       },
       "held": false,
       "attempts": 6,
-      "waited_ms": 6084,
-      "reason": "no scan record for INT-GAS4GR yet (waited 6 s)"
+      "waited_ms": 6086,
+      "reason": "no scan record for INT-L8T2ZZ yet (waited 6 s)"
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-L8T2ZZ"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
     }
   ],
   "callbacks": [],
-  "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-GAS4GR in the intake bucket (waited 6 s)",
-  "finished_at": "2026-12-03T21:42:21.117Z"
+  "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-L8T2ZZ in the intake bucket (waited 6 s)",
+  "finished_at": "2026-12-03T22:06:25.802Z"
 }

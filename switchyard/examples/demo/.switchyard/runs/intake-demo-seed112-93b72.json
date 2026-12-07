@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "failed",
-  "started_at": "2026-11-26T13:55:49.409Z",
+  "started_at": "2026-11-26T14:19:54.120Z",
   "cars": [
     {
       "alias": "submit",
@@ -33,38 +33,38 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-26T13:55:49.731Z",
+          "started_at": "2026-11-26T14:19:54.442Z",
           "note": "site/intake.html",
           "duration_ms": 56
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-26T13:55:49.787Z",
+          "started_at": "2026-11-26T14:19:54.498Z",
           "duration_ms": 124
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-26T13:55:49.911Z",
+          "started_at": "2026-11-26T14:19:54.622Z",
           "duration_ms": 23
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-26T13:55:49.934Z",
+          "started_at": "2026-11-26T14:19:54.645Z",
           "duration_ms": 39
         },
         {
           "id": "read_confirmation",
           "status": "failed",
-          "started_at": "2026-11-26T13:55:49.973Z",
+          "started_at": "2026-11-26T14:19:54.684Z",
           "note": "form rejected the submission: Service unavailable (503). Please try again later.",
           "duration_ms": 310
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T13:55:49.413Z",
+      "started_at": "2026-11-26T14:19:54.124Z",
       "duration_ms": 996,
       "error": "form rejected the submission: Service unavailable (503). Please try again later."
     },
@@ -96,5 +96,5 @@
   "couplings": [],
   "callbacks": [],
   "summary": "submit (web.submit_intake_form) failed: form rejected the submission: Service unavailable (503). Please try again later.",
-  "finished_at": "2026-11-26T13:55:50.446Z"
+  "finished_at": "2026-11-26T14:19:55.157Z"
 }

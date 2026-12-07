@@ -297,18 +297,6 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
     P.push(`<path d="${curve(X + CAR_W, Y + carH / 2, width - PAD_X + 6, midY)}" class="link"/>`);
   }
 
-  // Order: a car with no handoff from the column before it still runs after it. A thin link says so.
-  for (const c of cars) {
-    if (c.col === 0) continue;
-    const fed = hand.some((h) => h.to === c.alias && cars.find((o) => o.alias === h.from)!.col === c.col - 1);
-    if (fed) continue;
-    const { X, Y } = posOf(c);
-    for (const pc of cars.filter((o) => o.col === c.col - 1)) {
-      const pp = posOf(pc);
-      P.push(`<path d="${curve(pp.X + CAR_W, pp.Y + carH / 2, X, Y + carH / 2)}" class="link seq${c.cleanup && !pc.cleanup ? " to-cleanup" : ""}"><title>${esc(`${c.alias} runs after ${pc.alias}${c.cleanup ? " (cleanup: whatever happened)" : ""}`)}</title></path>`);
-    }
-  }
-
   // Parallel groups: a bracket round the stack, "fork" and "join".
   for (let k = 0; k < nCols; k++) {
     const members = cars.filter((c) => c.col === k);
@@ -329,37 +317,72 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
     P.push(`<text x="${dx + 8}" y="${top - 12}" class="finally-label">finally · always runs</text></g>`);
   }
 
-  // Couplings.
+  // Couplings. Between neighbouring columns every link is a coupling with a knuckle: a handoff,
+  // or (seq) just the running order, when a car takes nothing from the column before it.
+  type Link = { from: string; to: string; keys: string[]; seq?: boolean };
+  const adj: Link[] = hand.filter((h) => !longs.includes(h));
+  for (const c of cars) {
+    if (c.col === 0) continue;
+    const fed = adj.some((h) => h.to === c.alias);
+    if (!fed) for (const pc of cars.filter((o) => o.col === c.col - 1)) adj.push({ from: pc.alias, to: c.alias, keys: [], seq: true });
+  }
+  // Fork and join: several links leave or reach one car; spread their ends so knuckles never sit on each other.
+  const ends = (k: "from" | "to") => {
+    const m = new Map<Link, number>();
+    for (const l of adj) {
+      const same = adj.filter((o) => o[k] === l[k]);
+      m.set(l, (same.indexOf(l) - (same.length - 1) / 2) * 46);
+    }
+    return m;
+  };
+  const outOff = ends("from"), inOff = ends("to");
   longs.forEach((h, k) => drawCoupling(h, k));
-  for (const h of hand) if (!longs.includes(h)) drawCoupling(h, -1);
-  function drawCoupling(h: { from: string; to: string; keys: string[] }, longIdx: number) {
+  for (const h of adj) drawCoupling(h, -1);
+  function drawCoupling(h: Link, longIdx: number) {
     const f = cars.find((c) => c.alias === h.from)!;
     const to = cars.find((c) => c.alias === h.to)!;
     const rec = manifest ? [...manifest.couplings].reverse().find((c) => c.to === h.to) : undefined;
     const tv = manifest ? latestVisit(manifest, h.to) : undefined;
-    const st = !manifest ? "design" : tv?.skip_reason ? "skipped" : !rec ? (h.keys.length ? "skipped" : tv && tv.status !== "skipped" ? "passed" : "skipped") : rec.held === null ? "running" : rec.held ? "passed" : "broken";
+    const st = !manifest ? "design" : h.seq ? (tv && tv.status !== "skipped" ? "passed" : "skipped") : tv?.skip_reason ? "skipped" : !rec ? (h.keys.length ? "skipped" : tv && tv.status !== "skipped" ? "passed" : "skipped") : rec.held === null ? "running" : rec.held ? "passed" : "broken";
     const wait = to.tc.couple?.wait;
     const tip = [
-      `${to.cleanup && !f.cleanup ? "Cleanup reads" : "Handoff"} ${h.from} → ${h.to}`,
-      h.keys.length ? `carries: ${h.keys.join(", ")}` : "carries nothing",
+      h.seq ? `${h.to} runs after ${h.from}${to.cleanup ? " (cleanup: whatever happened)" : ""}` : `${to.cleanup && !f.cleanup ? "Cleanup reads" : "Handoff"} ${h.from} → ${h.to}`,
+      h.seq ? "order only: nothing is carried" : h.keys.length ? `carries: ${h.keys.join(", ")}` : "carries nothing",
       wait ? `waits up to ${wait.timeout_s} s` : "no wait",
       rec ? `${STATUS_ICON[st]} ${st}${rec.attempts ? ` after ${rec.attempts} attempt(s), ${(rec.waited_ms / 1000).toFixed(1)} s` : ""}` : "",
       rec?.reason ?? tv?.skip_reason ?? "",
     ].filter(Boolean).join("\n");
     const a = posOf(f), b = posOf(to);
     if (longIdx < 0) {
-      const x1 = a.X + CAR_W, y1 = a.Y + carH / 2;
-      const x2 = b.X, y2 = b.Y + carH / 2;
-      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      P.push(`<g class="coupling st-${st}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title>`);
+      const x1 = a.X + CAR_W, y1 = a.Y + carH / 2 + (outOff.get(h) ?? 0);
+      const x2 = b.X, y2 = b.Y + carH / 2 + (inOff.get(h) ?? 0);
+      const straight = Math.abs(y1 - y2) < 1;
+      // Straight: the knuckle mid-gap, labels above and below. Curved: the knuckle on the flat tail by the car it feeds.
+      // Into a group, stay clear of its bracket (12 px outside the cars).
+      const inset = cars.filter((o) => o.col === to.col).length > 1 ? 16 : 0;
+      let kx = (x1 + x2) / 2, ky = y1;
+      if (!straight) {
+        // The point on the curve (the same cubic as curve()) whose x is just short of the car it feeds.
+        const ex = x2 - 6, mx = (x1 + ex) / 2, want = x2 - 22 - inset;
+        const at = (s: number) => [(1 - s) ** 3 * x1 + 3 * (1 - s) ** 2 * s * mx + 3 * (1 - s) * s * s * mx + s ** 3 * ex, (1 - s) ** 3 * y1 + 3 * (1 - s) ** 2 * s * y1 + 3 * (1 - s) * s * s * y2 + s ** 3 * y2];
+        let lo = 0, hi = 1;
+        for (let n = 0; n < 30; n++) { const m = (lo + hi) / 2; if (at(m)[0] < want) lo = m; else hi = m; }
+        [kx, ky] = at(lo);
+      }
+      P.push(`<g class="coupling st-${st}${h.seq ? " seq" : ""}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title>`);
       P.push(`<rect x="${x1}" y="${Math.min(y1, y2) - 22}" width="${x2 - x1}" height="${Math.abs(y2 - y1) + 44}" class="hit"/>`);
       P.push(`<path d="${curve(x1, y1, x2 - 6, y2)}" class="bar"/>`);
       P.push(`<path d="M${x2 - 8},${y2 - 5} L${x2},${y2} L${x2 - 8},${y2 + 5}" class="bar head"/>`);
-      P.push(`<circle cx="${mx}" cy="${my}" r="9" class="knuckle"/>`);
-      P.push(`<text x="${mx}" y="${my + 4}" class="knuckle-icon">${st === "design" ? "⇢" : STATUS_ICON[st]}</text>`);
-      const label = h.keys.length ? `${truncate(h.keys[0], 13)}${h.keys.length > 1 ? ` +${h.keys.length - 1}` : ""}` : "";
-      if (label && y1 === y2) P.push(`<text x="${mx}" y="${my - 16}" class="carry">${esc(label)}</text>`);
-      if (wait && y1 === y2) P.push(`<text x="${mx}" y="${my + 28}" class="carry">≤ ${wait.timeout_s}s</text>`);
+      P.push(`<circle cx="${kx}" cy="${ky}" r="9" class="knuckle"/>`);
+      P.push(`<text x="${kx}" y="${ky + 4}" class="knuckle-icon">${st === "design" ? (h.seq ? "→" : "⇢") : STATUS_ICON[st]}</text>`);
+      const label = h.keys.length ? `${truncate(h.keys[0], straight ? 13 : 10)}${h.keys.length > 1 ? ` +${h.keys.length - 1}` : ""}` : h.seq && straight ? "then" : "";
+      if (straight) {
+        if (label) P.push(`<text x="${kx}" y="${ky - 16}" class="carry">${esc(label)}</text>`);
+        if (wait) P.push(`<text x="${kx}" y="${ky + 28}" class="carry">≤ ${wait.timeout_s}s</text>`);
+      } else {
+        if (label) P.push(`<text x="${x2 - 4 - inset}" y="${ky - 13}" class="carry end">${esc(label)}</text>`);
+        if (wait) P.push(`<text x="${x2 - 4 - inset}" y="${ky + 21}" class="carry end">≤ ${wait.timeout_s}s</text>`);
+      }
       P.push(`</g>`);
     } else {
       // A long handoff (skips a column): drawn under the train.

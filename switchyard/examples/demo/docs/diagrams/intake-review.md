@@ -1,6 +1,6 @@
 # Train `intake-review`
 
-An applicant's upload is checked for receipt and malware side by side; Salesforce reviews it and may send the train back for a supplement, which runs the checks again.
+An applicant's upload is checked for receipt and malware side by side; Salesforce reviews it and may send the train back for a supplement, which runs the checks again. The test application is always deleted afterwards.
 
 - **Environments:** local
 - **MCP requests:** allowed in local
@@ -48,14 +48,25 @@ flowchart LR
     document__query_case --> document__check_status
     document__check_status --> document__read_document
   end
+  subgraph finally_["finally: always runs"]
+    direction LR
+    subgraph purge["purge · aws.purge_upload (aws)"]
+      direction TB
+      purge__delete_records["Delete the upload"]
+      purge__confirm_gone{{"Confirm nothing is left"}}
+      purge__delete_records --> purge__confirm_gone
+    end
+  end
   entry --> submit__open_form
   submit__read_confirmation ==>|"handoff: reference, expected_size, after · wait ≤ 8s"| receipt__head_object
   submit__read_confirmation ==>|"handoff: reference, after · wait ≤ 8s"| scan__get_item
   submit__read_confirmation ==>|"handoff: reference · wait ≤ 10s"| document__query_case
   scan__check_verdict ==>|"handoff: object_key · wait ≤ 10s"| document__query_case
+  submit__read_confirmation -.->|"cleanup reads: reference"| purge__delete_records
   document__check_status -.->|"callback: needs_more_info (max 2) · existing_reference, supplement"| submit__open_form
   exit(["Outbound: manifest + notify"])
-  document__read_document --> exit
+  document__read_document -. "always" .-> purge__delete_records
+  purge__confirm_gone --> exit
 ```
 
 ## Shape
@@ -64,6 +75,7 @@ flowchart LR
 |---|---|
 | receipt | in parallel with scan (group `checks`) |
 | scan | in parallel with receipt (group `checks`) |
+| purge | after the main line, always (cleanup) |
 
 ## Handoffs
 
@@ -72,6 +84,7 @@ flowchart LR
 | submit | receipt | `reference` ← `{{ cars.submit.reference }}`<br>`expected_size` ← `{{ cars.submit.document_size }}`<br>`after` ← `{{ cars.submit.submitted_at }}` | ≤ 8 s, every 0.5 s ×1.5 | `content_type` equals "application/pdf" | stop |
 | submit | scan | `reference` ← `{{ cars.submit.reference }}`<br>`after` ← `{{ cars.submit.submitted_at }}` | ≤ 8 s, every 0.5 s ×1.5 | `verdict` equals "clean" | stop |
 | submit, scan | document | `reference` ← `{{ cars.submit.reference }}`<br>`object_key` ← `{{ cars.scan.key }}` | ≤ 10 s, every 0.5 s ×1.5 | `status` equals "Processed" | stop |
+| submit | purge | `reference` ← `{{ cars.submit.reference }}` | — | — | stop |
 
 ## Callbacks
 
@@ -265,3 +278,39 @@ flowchart TD
 **Signals**
 
 - `needs_more_info`: Salesforce needs another document from the applicant (payload: missing, reference, case_id)
+
+### purge · `aws.purge_upload`
+
+Deletes the test application's uploads, scan record and case, and checks nothing is left.
+
+- **System / adapter:** aws / `module` · timeout 10 s · retries 0 · side effects: deletes · requestable
+
+```mermaid
+flowchart TD
+  in(("in: reference"))
+  s__delete_records["Delete the upload"]
+  s__confirm_gone{{"Confirm nothing is left"}}
+  out(("handoff: removed"))
+  in --> s__delete_records
+  s__delete_records --> s__confirm_gone
+  s__confirm_gone --> out
+```
+
+**Steps**
+
+| # | step | kind | description |
+|---|---|---|---|
+| 1 | Delete the upload | action |  |
+| 2 | Confirm nothing is left | check |  |
+
+**Inputs**
+
+| name | type | required | description |
+|---|---|---|---|
+| `reference` | string | yes |  |
+
+**Outputs**
+
+| name | type | required | description |
+|---|---|---|---|
+| `removed` | string | yes | What was removed (bucket |

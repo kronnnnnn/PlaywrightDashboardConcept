@@ -267,7 +267,9 @@ svg.rail .car.optional .body { stroke-dasharray: 7 4; }
 svg.rail .car.cleanup .body { fill: var(--plane); }
 svg.rail .car.st-skipped.benign .body { opacity: .9; }
 svg.rail .coupling.to-cleanup .bar { stroke-dasharray: 2 4; }
-svg.rail .link.seq { stroke-width: 1.5; }
+svg.rail .coupling.seq .bar { stroke-width: 1.8; stroke-dasharray: 5 4; }
+svg.rail .coupling.seq.st-passed .bar { stroke-dasharray: 5 4; }
+svg.rail .carry.end { text-anchor: end; }
 svg.rail .link.to-cleanup { stroke-dasharray: 2 5; }
 svg.rail .tag rect { fill: var(--surface-1); stroke: var(--axis); stroke-width: 1; }
 svg.rail .tag text { font-size: 10px; text-anchor: middle; fill: var(--text-secondary); }

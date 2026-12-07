@@ -157,12 +157,14 @@ test("JSON Schema export covers every published schema", async () => {
   assert.ok(sy.CarSpec.safeParse(car).success);
 });
 
-test("a callback round a parallel group re-runs the whole group on the supplement", async () => {
+test("a callback round a parallel group re-runs the whole group on the supplement, then cleans up", async () => {
   const c = await demoCopy();
   const m = await run(c, "intake-review", { scenario: "needs_info" });
   assert.equal(m.status, "passed", m.summary);
   assert.equal(m.callbacks.length, 1);
-  assert.deepEqual(m.cars.map((v) => `${v.alias}${v.visit}`), ["submit1", "receipt1", "scan1", "document1", "submit2", "receipt2", "scan2", "document2"]);
+  assert.deepEqual(m.cars.map((v) => `${v.alias}${v.visit}`), ["submit1", "receipt1", "scan1", "document1", "submit2", "receipt2", "scan2", "document2", "purge1"]);
+  assert.equal(m.cars[8].cleanup, true);
+  assert.match(m.cars[8].outputs.removed, /bucket/);
   for (const v of m.cars.filter((x) => x.alias === "receipt" || x.alias === "scan")) assert.equal(v.group, "checks");
   // Visit 2 waited for the supplement's own records: the first upload's do not count.
   const submit2 = Date.parse(m.cars[4].started_at);
@@ -172,4 +174,9 @@ test("a callback round a parallel group re-runs the whole group on the supplemen
   const into = sy.TrainSpec.parse({ ...YAML.parse(await readFile(join(c.root, "trains/intake-review.yaml"), "utf8")) });
   into.cars[3].callbacks[0].return_to = "receipt";
   assert.match(sy.validateTrain(into, "x.yaml", c).filter((p) => p.level === "error").map((p) => p.message).join("\n"), /in a parallel group/);
+
+  // Broken main line: the cleanup still runs.
+  const b = await run(c, "intake-review", { scenario: "lost_in_transit" });
+  assert.equal(b.status, "broken");
+  assert.equal(b.cars.find((v) => v.alias === "purge").status, "passed");
 });

@@ -1,0 +1,18 @@
+# A cleanup car: in intake-review's `finally`, so it runs whatever happened to
+# the main line and test applications never pile up in the bucket or the CRM.
+car: aws.purge_upload
+system: aws
+adapter: module
+description: Deletes the test application's uploads, scan record and case, and checks nothing is left.
+side_effects: deletes
+requestable: true
+timeout_s: 10
+inputs:
+  reference: { type: string }
+outputs:
+  removed: { type: string, description: What was removed (bucket, scan, crm), comma separated }
+steps:
+  - { id: delete_records, name: Delete the upload, scan and case, kind: action }
+  - { id: confirm_gone, name: Confirm nothing is left, kind: check }
+config:
+  module: cars/aws/purge_upload.mjs

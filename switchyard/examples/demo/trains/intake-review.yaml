@@ -1,16 +1,17 @@
-# Callbacks and a parallel group in one train.
+# Callbacks, a parallel group and a cleanup car in one train.
 #
 #   submit ─┬─ receipt (AWS: the upload landed) ──┬─ document (Salesforce)
 #           └─ scan    (AWS: the scan is clean) ──┘      │
 #      ▲                                                 │ needs_more_info
 #      └──────────── callback: send a supplement ────────┘
+#   finally: purge (delete the uploads, the scan record and the case)
 #
 # A callback may not start in a group or return into one, so it goes round
 # it: Salesforce asks for another document, the train returns to the web car,
 # the supplement is uploaded, and the whole group runs again (visit 2) before
 # Salesforce is asked a second time.
 train: intake-review
-description: An applicant's upload is checked for receipt and malware side by side; Salesforce reviews it and may send the train back for a supplement, which runs the checks again.
+description: An applicant's upload is checked for receipt and malware side by side; Salesforce reviews it and may send the train back for a supplement, which runs the checks again. The test application is always deleted afterwards.
 owner: qa-automation
 environments: [local]
 params:
@@ -66,3 +67,8 @@ cars:
           existing_reference: "{{ signal.reference }}"
           supplement: "{{ signal.missing }}"
         max_returns: 2
+finally:
+  - use: aws.purge_upload
+    as: purge
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }

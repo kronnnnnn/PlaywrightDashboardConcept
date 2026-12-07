@@ -223,7 +223,8 @@ forward from there again, so the whole group runs again as a new visit. The demo
 web car, and the receipt and malware-scan checks run in parallel again on the supplement. Each
 takes the upload time (`after: "{{ cars.submit.submitted_at }}"`) and waits for a record newer
 than it, because on a second visit the first upload's records are still there and would pass at
-once.
+once. Its `finally` car (`aws.purge_upload`) deletes the uploads, the scan record and the case
+afterwards, so a broken run leaves nothing behind either.
 
 ### 3.3 Yard and timetable
 

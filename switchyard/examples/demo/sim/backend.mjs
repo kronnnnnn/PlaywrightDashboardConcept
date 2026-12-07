@@ -56,3 +56,17 @@ export async function submitted(yardRoot, { reference, scenario, supplement, siz
         : { case_id: `500${reference.slice(4)}`, status: "Processed", document_id: `069${reference.slice(4)}` }),
   );
 }
+
+/** The cleanup car's stand-in for deleting a test application: every record under the reference. */
+export async function purge(yardRoot, reference) {
+  const { rm } = await import("node:fs/promises");
+  const dir = simDir(yardRoot);
+  const gone = [];
+  for (const kind of ["bucket", "scan", "crm"]) {
+    if (await read(dir, kind, reference)) {
+      await rm(join(dir, kind, `${reference}.json`), { force: true });
+      gone.push(kind);
+    }
+  }
+  return gone;
+}

@@ -5,7 +5,7 @@
   "env": "local",
   "params": {
     "applicant_name": "Rae Lindqvist",
-    "scenario": "slow_receipt"
+    "scenario": "needs_info"
   },
   "trigger": {
     "kind": "mcp",
@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-11-26T14:57:50.538Z",
+  "started_at": "2026-11-26T15:21:55.249Z",
   "cars": [
     {
       "alias": "submit",
@@ -24,34 +24,34 @@
       "attempts": 1,
       "inputs": {
         "document_type": "claim_form",
-        "scenario": "slow_receipt",
+        "scenario": "needs_info",
         "applicant_name": "Rae Lindqvist",
-        "email": "qa+20261207134420@example.test"
+        "email": "qa+20261207140700@example.test"
       },
       "outputs": {
-        "reference": "INT-SJP0IE",
-        "submitted_at": "2026-12-07T13:44:20.819Z",
+        "reference": "INT-2IREHS",
+        "submitted_at": "2026-12-07T14:07:01.138Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:50.794Z",
+          "started_at": "2026-11-26T15:21:55.493Z",
           "note": "site/intake.html",
-          "duration_ms": 36
+          "duration_ms": 31
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:50.831Z",
-          "duration_ms": 73
+          "started_at": "2026-11-26T15:21:55.524Z",
+          "duration_ms": 75
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:50.904Z",
-          "duration_ms": 14
+          "started_at": "2026-11-26T15:21:55.599Z",
+          "duration_ms": 15
         },
         {
           "id": "attach_supplement",
@@ -60,19 +60,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:50.918Z",
-          "duration_ms": 43
+          "started_at": "2026-11-26T15:21:55.614Z",
+          "duration_ms": 54
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:50.961Z",
+          "started_at": "2026-11-26T15:21:55.668Z",
           "duration_ms": 301
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T14:57:50.541Z",
-      "duration_ms": 729
+      "started_at": "2026-11-26T15:21:55.253Z",
+      "duration_ms": 726
     },
     {
       "alias": "receipt",
@@ -80,37 +80,37 @@
       "car": "aws.confirm_receipt",
       "system": "aws",
       "status": "passed",
-      "attempts": 5,
+      "attempts": 3,
       "inputs": {
-        "reference": "INT-SJP0IE",
+        "reference": "INT-2IREHS",
         "expected_size": 2048,
-        "after": "2026-12-07T13:44:20.819Z"
+        "after": "2026-12-07T14:07:01.138Z"
       },
       "outputs": {
-        "key": "intake/INT-SJP0IE/document.pdf",
+        "key": "intake/INT-2IREHS/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-07T13:44:24.321Z"
+        "received_at": "2026-12-07T14:07:01.839Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.353Z",
-          "note": "intake/INT-SJP0IE/",
-          "duration_ms": 1
+          "started_at": "2026-11-26T15:21:57.240Z",
+          "note": "intake/INT-2IREHS/",
+          "duration_ms": 0
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.354Z",
-          "duration_ms": 0
+          "started_at": "2026-11-26T15:21:57.240Z",
+          "duration_ms": 1
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-11-26T14:57:51.272Z",
-      "duration_ms": 4082
+      "started_at": "2026-11-26T15:21:55.981Z",
+      "duration_ms": 1260
     },
     {
       "alias": "scan",
@@ -118,13 +118,13 @@
       "car": "aws.malware_scan",
       "system": "aws",
       "status": "passed",
-      "attempts": 5,
+      "attempts": 3,
       "inputs": {
-        "reference": "INT-SJP0IE",
-        "after": "2026-12-07T13:44:20.819Z"
+        "reference": "INT-2IREHS",
+        "after": "2026-12-07T14:07:01.138Z"
       },
       "outputs": {
-        "key": "intake/INT-SJP0IE/document.pdf",
+        "key": "intake/INT-2IREHS/document.pdf",
         "verdict": "clean",
         "engine": "clamav 1.3"
       },
@@ -132,21 +132,21 @@
         {
           "id": "get_item",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.353Z",
-          "note": "scan#INT-SJP0IE",
-          "duration_ms": 0
+          "started_at": "2026-11-26T15:21:57.240Z",
+          "note": "scan#INT-2IREHS",
+          "duration_ms": 1
         },
         {
           "id": "check_verdict",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.353Z",
+          "started_at": "2026-11-26T15:21:57.241Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-11-26T14:57:51.273Z",
-      "duration_ms": 4081
+      "started_at": "2026-11-26T15:21:55.981Z",
+      "duration_ms": 1260
     },
     {
       "alias": "document",
@@ -156,40 +156,259 @@
       "status": "passed",
       "attempts": 2,
       "inputs": {
-        "reference": "INT-SJP0IE",
-        "object_key": "intake/INT-SJP0IE/document.pdf"
+        "reference": "INT-2IREHS",
+        "object_key": "intake/INT-2IREHS/document.pdf"
       },
       "outputs": {
-        "case_id": "500SJP0IE",
-        "status": "Processed",
-        "document_id": "069SJP0IE"
+        "case_id": "5002IREHS",
+        "status": "Needs Info",
+        "document_id": ""
       },
       "steps": [
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.860Z",
-          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-SJP0IE'",
+          "started_at": "2026-11-26T15:21:57.746Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-2IREHS'",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.746Z",
+          "note": "Needs Info",
+          "duration_ms": 1
+        },
+        {
+          "id": "read_document",
+          "status": "unreported"
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T15:21:57.243Z",
+      "duration_ms": 504,
+      "signal": {
+        "name": "needs_more_info",
+        "payload": {
+          "missing": "proof_of_address",
+          "reference": "INT-2IREHS",
+          "case_id": "5002IREHS"
+        }
+      }
+    },
+    {
+      "alias": "submit",
+      "visit": 2,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Rae Lindqvist",
+        "email": "qa+20261207140700@example.test",
+        "existing_reference": "INT-2IREHS",
+        "supplement": "proof_of_address"
+      },
+      "outputs": {
+        "reference": "INT-2IREHS",
+        "submitted_at": "2026-12-07T14:07:03.434Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.787Z",
+          "note": "site/intake.html",
+          "duration_ms": 25
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.812Z",
+          "duration_ms": 65
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.877Z",
+          "duration_ms": 13
+        },
+        {
+          "id": "attach_supplement",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.890Z",
+          "note": "INT-2IREHS + proof_of_address",
+          "duration_ms": 24
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.914Z",
+          "duration_ms": 51
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:57.965Z",
+          "duration_ms": 300
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T15:21:57.749Z",
+      "duration_ms": 522
+    },
+    {
+      "alias": "receipt",
+      "visit": 2,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-2IREHS",
+        "expected_size": 2048,
+        "after": "2026-12-07T14:07:03.434Z"
+      },
+      "outputs": {
+        "key": "intake/INT-2IREHS/supplement-proof_of_address.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T14:07:03.835Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:58.782Z",
+          "note": "intake/INT-2IREHS/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:58.783Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-11-26T15:21:58.274Z",
+      "duration_ms": 509
+    },
+    {
+      "alias": "scan",
+      "visit": 2,
+      "car": "aws.malware_scan",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-2IREHS",
+        "after": "2026-12-07T14:07:03.434Z"
+      },
+      "outputs": {
+        "key": "intake/INT-2IREHS/supplement-proof_of_address.pdf",
+        "verdict": "clean",
+        "engine": "clamav 1.3"
+      },
+      "steps": [
+        {
+          "id": "get_item",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:59.536Z",
+          "note": "scan#INT-2IREHS",
+          "duration_ms": 2
+        },
+        {
+          "id": "check_verdict",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:59.538Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "group": "checks",
+      "started_at": "2026-11-26T15:21:58.274Z",
+      "duration_ms": 1264
+    },
+    {
+      "alias": "document",
+      "visit": 2,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-2IREHS",
+        "object_key": "intake/INT-2IREHS/supplement-proof_of_address.pdf"
+      },
+      "outputs": {
+        "case_id": "5002IREHS",
+        "status": "Processed",
+        "document_id": "0692IREHS"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:59.541Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-2IREHS'",
           "duration_ms": 1
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.861Z",
+          "started_at": "2026-11-26T15:21:59.542Z",
           "note": "Processed",
           "duration_ms": 0
         },
         {
           "id": "read_document",
           "status": "passed",
-          "started_at": "2026-11-26T14:57:55.861Z",
-          "note": "069SJP0IE",
+          "started_at": "2026-11-26T15:21:59.542Z",
+          "note": "0692IREHS",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-26T14:57:55.357Z",
-      "duration_ms": 504
+      "started_at": "2026-11-26T15:21:59.540Z",
+      "duration_ms": 2
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-2IREHS"
+      },
+      "outputs": {
+        "removed": "bucket, scan, crm"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:59.545Z",
+          "note": "INT-2IREHS",
+          "duration_ms": 4
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-11-26T15:21:59.549Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-11-26T15:21:59.543Z",
+      "duration_ms": 6
     }
   ],
   "couplings": [
@@ -200,13 +419,13 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-SJP0IE",
+        "reference": "INT-2IREHS",
         "expected_size": 2048,
-        "after": "2026-12-07T13:44:20.819Z"
+        "after": "2026-12-07T14:07:01.138Z"
       },
       "held": true,
-      "attempts": 5,
-      "waited_ms": 4082
+      "attempts": 3,
+      "waited_ms": 1260
     },
     {
       "from": [
@@ -215,12 +434,12 @@
       "to": "scan",
       "visit": 1,
       "carried": {
-        "reference": "INT-SJP0IE",
-        "after": "2026-12-07T13:44:20.819Z"
+        "reference": "INT-2IREHS",
+        "after": "2026-12-07T14:07:01.138Z"
       },
       "held": true,
-      "attempts": 5,
-      "waited_ms": 4081
+      "attempts": 3,
+      "waited_ms": 1260
     },
     {
       "from": [
@@ -230,15 +449,85 @@
       "to": "document",
       "visit": 1,
       "carried": {
-        "reference": "INT-SJP0IE",
-        "object_key": "intake/INT-SJP0IE/document.pdf"
+        "reference": "INT-2IREHS",
+        "object_key": "intake/INT-2IREHS/document.pdf"
       },
       "held": true,
       "attempts": 2,
       "waited_ms": 504
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-2IREHS",
+        "expected_size": 2048,
+        "after": "2026-12-07T14:07:03.434Z"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 509
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "scan",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-2IREHS",
+        "after": "2026-12-07T14:07:03.434Z"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1264
+    },
+    {
+      "from": [
+        "submit",
+        "scan"
+      ],
+      "to": "document",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-2IREHS",
+        "object_key": "intake/INT-2IREHS/supplement-proof_of_address.pdf"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 2
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-2IREHS"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 6
     }
   ],
-  "callbacks": [],
-  "summary": "3/3 couplings held",
-  "finished_at": "2026-11-26T14:57:55.912Z"
+  "callbacks": [
+    {
+      "from": "document",
+      "signal": "needs_more_info",
+      "return_to": "submit",
+      "n": 1,
+      "carried": {
+        "existing_reference": "INT-2IREHS",
+        "supplement": "proof_of_address"
+      },
+      "at": "2026-11-26T15:21:57.748Z",
+      "honoured": true
+    }
+  ],
+  "summary": "7/7 couplings held, 1 callback",
+  "finished_at": "2026-11-26T15:21:59.594Z"
 }
