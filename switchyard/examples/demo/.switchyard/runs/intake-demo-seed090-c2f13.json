@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-11-28T19:05:57.234Z",
+  "started_at": "2026-11-28T19:27:54.282Z",
   "cars": [
     {
       "alias": "submit",
@@ -26,32 +26,32 @@
         "document_type": "claim_form",
         "scenario": "slow_receipt",
         "applicant_name": "Pat Example",
-        "email": "qa+20261206181040@example.test"
+        "email": "qa+20261207144154@example.test"
       },
       "outputs": {
-        "reference": "INT-IHAMV5",
-        "submitted_at": "2026-12-06T18:10:41.603Z",
+        "reference": "INT-3L6K6U",
+        "submitted_at": "2026-12-07T14:41:55.159Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-28T19:05:57.531Z",
+          "started_at": "2026-11-28T19:27:54.516Z",
           "note": "site/intake.html",
-          "duration_ms": 72
+          "duration_ms": 56
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-28T19:05:57.603Z",
-          "duration_ms": 119
+          "started_at": "2026-11-28T19:27:54.572Z",
+          "duration_ms": 96
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-28T19:05:57.722Z",
-          "duration_ms": 19
+          "started_at": "2026-11-28T19:27:54.668Z",
+          "duration_ms": 12
         },
         {
           "id": "attach_supplement",
@@ -60,19 +60,19 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-28T19:05:57.741Z",
-          "duration_ms": 48
+          "started_at": "2026-11-28T19:27:54.680Z",
+          "duration_ms": 55
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-11-28T19:05:57.789Z",
-          "duration_ms": 309
+          "started_at": "2026-11-28T19:27:54.735Z",
+          "duration_ms": 301
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-28T19:05:57.236Z",
-      "duration_ms": 870
+      "started_at": "2026-11-28T19:27:54.285Z",
+      "duration_ms": 760
     },
     {
       "alias": "receipt",
@@ -80,35 +80,35 @@
       "car": "aws.confirm_receipt",
       "system": "aws",
       "status": "passed",
-      "attempts": 4,
+      "attempts": 5,
       "inputs": {
-        "reference": "INT-IHAMV5",
+        "reference": "INT-3L6K6U",
         "expected_size": 2048
       },
       "outputs": {
-        "key": "intake/INT-IHAMV5/document.pdf",
+        "key": "intake/INT-3L6K6U/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-06T18:10:43.354Z"
+        "received_at": "2026-12-07T14:41:58.662Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-11-28T19:06:00.497Z",
-          "note": "intake/INT-IHAMV5/",
-          "duration_ms": 2
+          "started_at": "2026-11-28T19:27:59.126Z",
+          "note": "intake/INT-3L6K6U/",
+          "duration_ms": 0
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-11-28T19:06:00.499Z",
+          "started_at": "2026-11-28T19:27:59.126Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-28T19:05:58.108Z",
-      "duration_ms": 2391
+      "started_at": "2026-11-28T19:27:55.047Z",
+      "duration_ms": 4080
     },
     {
       "alias": "document",
@@ -116,42 +116,75 @@
       "car": "salesforce.document_processed",
       "system": "salesforce",
       "status": "passed",
-      "attempts": 1,
+      "attempts": 2,
       "inputs": {
-        "reference": "INT-IHAMV5",
-        "object_key": "intake/INT-IHAMV5/document.pdf"
+        "reference": "INT-3L6K6U",
+        "object_key": "intake/INT-3L6K6U/document.pdf"
       },
       "outputs": {
-        "case_id": "500IHAMV5",
+        "case_id": "5003L6K6U",
         "status": "Processed",
-        "document_id": "069IHAMV5"
+        "document_id": "0693L6K6U"
       },
       "steps": [
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-11-28T19:06:00.504Z",
-          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-IHAMV5'",
+          "started_at": "2026-11-28T19:27:59.631Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-3L6K6U'",
           "duration_ms": 1
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-11-28T19:06:00.505Z",
+          "started_at": "2026-11-28T19:27:59.632Z",
           "note": "Processed",
           "duration_ms": 0
         },
         {
           "id": "read_document",
           "status": "passed",
-          "started_at": "2026-11-28T19:06:00.505Z",
-          "note": "069IHAMV5",
+          "started_at": "2026-11-28T19:27:59.632Z",
+          "note": "0693L6K6U",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-28T19:06:00.502Z",
-      "duration_ms": 3
+      "started_at": "2026-11-28T19:27:59.128Z",
+      "duration_ms": 504
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-3L6K6U"
+      },
+      "outputs": {
+        "removed": "bucket, scan, crm"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-11-28T19:27:59.635Z",
+          "note": "INT-3L6K6U",
+          "duration_ms": 4
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-11-28T19:27:59.639Z",
+          "duration_ms": 3
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-11-28T19:27:59.634Z",
+      "duration_ms": 8
     }
   ],
   "couplings": [
@@ -162,12 +195,12 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-IHAMV5",
+        "reference": "INT-3L6K6U",
         "expected_size": 2048
       },
       "held": true,
-      "attempts": 4,
-      "waited_ms": 2391
+      "attempts": 5,
+      "waited_ms": 4080
     },
     {
       "from": [
@@ -177,15 +210,28 @@
       "to": "document",
       "visit": 1,
       "carried": {
-        "reference": "INT-IHAMV5",
-        "object_key": "intake/INT-IHAMV5/document.pdf"
+        "reference": "INT-3L6K6U",
+        "object_key": "intake/INT-3L6K6U/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 504
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-3L6K6U"
       },
       "held": true,
       "attempts": 1,
-      "waited_ms": 3
+      "waited_ms": 8
     }
   ],
   "callbacks": [],
-  "summary": "2/2 couplings held",
-  "finished_at": "2026-11-28T19:06:00.535Z"
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-11-28T19:27:59.687Z"
 }

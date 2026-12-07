@@ -1,5 +1,5 @@
 train: intake-demo
-description: Applicant submits a document on the web; AWS receives it; Salesforce processes it — or asks for more and the train goes back to the web.
+description: Applicant submits a document on the web; AWS receives it; Salesforce processes it — or asks for more and the train goes back to the web. The test application is always purged afterwards.
 owner: qa-automation
 environments: [local]
 params:
@@ -46,6 +46,14 @@ cars:
           existing_reference: "{{ signal.reference }}"
           supplement: "{{ signal.missing }}"
         max_returns: 2
+
+# Cleanup: whatever happened above, the test application's upload and case are
+# removed. Skipped ("nothing to clean up") when the portal never gave a reference.
+finally:
+  - use: aws.purge_upload
+    as: purge
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
 
 outbound:
   on: failure

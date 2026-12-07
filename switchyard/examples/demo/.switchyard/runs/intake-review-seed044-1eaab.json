@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "broken",
-  "started_at": "2026-12-03T22:17:58.122Z",
+  "started_at": "2026-12-03T22:39:55.170Z",
   "cars": [
     {
       "alias": "submit",
@@ -37,20 +37,20 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-03T22:17:58.350Z",
+          "started_at": "2026-12-03T22:39:55.398Z",
           "note": "site/intake.html",
           "duration_ms": 30
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-03T22:17:58.380Z",
+          "started_at": "2026-12-03T22:39:55.428Z",
           "duration_ms": 73
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-03T22:17:58.453Z",
+          "started_at": "2026-12-03T22:39:55.501Z",
           "duration_ms": 16
         },
         {
@@ -60,18 +60,18 @@
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-03T22:17:58.469Z",
+          "started_at": "2026-12-03T22:39:55.517Z",
           "duration_ms": 48
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-03T22:17:58.517Z",
+          "started_at": "2026-12-03T22:39:55.565Z",
           "duration_ms": 296
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-03T22:17:58.126Z",
+      "started_at": "2026-12-03T22:39:55.174Z",
       "duration_ms": 694
     },
     {
@@ -91,14 +91,14 @@
         {
           "id": "head_object",
           "status": "failed",
-          "started_at": "2026-12-03T22:18:04.907Z",
+          "started_at": "2026-12-03T22:40:01.955Z",
           "note": "intake/INT-L8T2ZZ/ — no object for INT-L8T2ZZ in the intake bucket",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-03T22:17:58.822Z",
+      "started_at": "2026-12-03T22:39:55.870Z",
       "duration_ms": 6086,
       "error": "no object for INT-L8T2ZZ in the intake bucket (waited 6 s)"
     },
@@ -118,14 +118,14 @@
         {
           "id": "get_item",
           "status": "failed",
-          "started_at": "2026-12-03T22:18:04.908Z",
+          "started_at": "2026-12-03T22:40:01.956Z",
           "note": "scan#INT-L8T2ZZ — no scan record for INT-L8T2ZZ yet",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "checks",
-      "started_at": "2026-12-03T22:17:58.822Z",
+      "started_at": "2026-12-03T22:39:55.870Z",
       "duration_ms": 6086,
       "error": "no scan record for INT-L8T2ZZ yet (waited 6 s)"
     },
@@ -158,20 +158,20 @@
         {
           "id": "delete_records",
           "status": "passed",
-          "started_at": "2026-12-03T22:18:04.912Z",
+          "started_at": "2026-12-03T22:40:01.960Z",
           "note": "INT-L8T2ZZ",
           "duration_ms": 0
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-12-03T22:18:04.912Z",
+          "started_at": "2026-12-03T22:40:01.960Z",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-12-03T22:18:04.910Z",
+      "started_at": "2026-12-03T22:40:01.958Z",
       "duration_ms": 3
     }
   ],
@@ -223,5 +223,5 @@
   ],
   "callbacks": [],
   "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-L8T2ZZ in the intake bucket (waited 6 s)",
-  "finished_at": "2026-12-03T22:18:04.947Z"
+  "finished_at": "2026-12-03T22:40:01.995Z"
 }

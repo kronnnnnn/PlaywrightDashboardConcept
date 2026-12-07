@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "failed",
-  "started_at": "2026-11-29T15:14:36.510Z",
+  "started_at": "2026-11-29T15:36:33.558Z",
   "cars": [
     {
       "alias": "submit",
@@ -26,46 +26,46 @@
         "document_type": "claim_form",
         "scenario": "portal_down",
         "applicant_name": "Pat Example",
-        "email": "qa+20261206180822@example.test"
+        "email": "qa+20261207144136@example.test"
       },
       "outputs": {},
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-11-29T15:14:36.832Z",
+          "started_at": "2026-11-29T15:36:33.779Z",
           "note": "site/intake.html",
-          "duration_ms": 56
+          "duration_ms": 35
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-11-29T15:14:36.888Z",
-          "duration_ms": 124
+          "started_at": "2026-11-29T15:36:33.814Z",
+          "duration_ms": 77
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-11-29T15:14:37.012Z",
-          "duration_ms": 23
+          "started_at": "2026-11-29T15:36:33.891Z",
+          "duration_ms": 13
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-11-29T15:14:37.035Z",
-          "duration_ms": 39
+          "started_at": "2026-11-29T15:36:33.904Z",
+          "duration_ms": 44
         },
         {
           "id": "read_confirmation",
           "status": "failed",
-          "started_at": "2026-11-29T15:14:37.074Z",
+          "started_at": "2026-11-29T15:36:33.948Z",
           "note": "form rejected the submission: Service unavailable (503). Please try again later.",
-          "duration_ms": 310
+          "duration_ms": 298
         }
       ],
       "artifacts": [],
-      "started_at": "2026-11-29T15:14:36.514Z",
-      "duration_ms": 996,
+      "started_at": "2026-11-29T15:36:33.562Z",
+      "duration_ms": 756,
       "error": "form rejected the submission: Service unavailable (503). Please try again later."
     },
     {
@@ -91,10 +91,24 @@
       "outputs": {},
       "steps": [],
       "artifacts": []
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": [],
+      "cleanup": true,
+      "skip_reason": "nothing to clean up: submit produced nothing"
     }
   ],
   "couplings": [],
   "callbacks": [],
   "summary": "submit (web.submit_intake_form) failed: form rejected the submission: Service unavailable (503). Please try again later.",
-  "finished_at": "2026-11-29T15:14:37.547Z"
+  "finished_at": "2026-11-29T15:36:34.376Z"
 }

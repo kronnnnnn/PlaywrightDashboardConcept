@@ -13,7 +13,7 @@
     "reason": "simulated history for dashboard preview"
   },
   "status": "passed",
-  "started_at": "2026-12-07T07:02:38.928Z",
+  "started_at": "2026-12-07T07:24:35.976Z",
   "cars": [
     {
       "alias": "submit",
@@ -36,31 +36,31 @@
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:39.137Z",
+          "started_at": "2026-12-07T07:24:36.185Z",
           "note": "site/support.html",
           "duration_ms": 31
         },
         {
           "id": "fill_request",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:39.168Z",
+          "started_at": "2026-12-07T07:24:36.216Z",
           "duration_ms": 70
         },
         {
           "id": "send",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:39.238Z",
+          "started_at": "2026-12-07T07:24:36.286Z",
           "duration_ms": 59
         },
         {
           "id": "read_reference",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:39.297Z",
+          "started_at": "2026-12-07T07:24:36.345Z",
           "duration_ms": 15
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-07T07:02:38.930Z",
+      "started_at": "2026-12-07T07:24:35.978Z",
       "duration_ms": 392
     },
     {
@@ -109,35 +109,35 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:40.599Z",
+          "started_at": "2026-12-07T07:24:37.647Z",
           "note": "GET 127.0.0.1:4791/mailsac/addresses/ada-20261207142005%40mailsac.com/messages",
           "duration_ms": 3
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:40.602Z",
+          "started_at": "2026-12-07T07:24:37.650Z",
           "note": "email where subject",
           "duration_ms": 2
         },
         {
           "id": "read",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:40.604Z",
+          "started_at": "2026-12-07T07:24:37.652Z",
           "note": "GET 127.0.0.1:4791/mailsac/text/ada-20261207142005%40mailsac.com/msg-1",
           "duration_ms": 2
         },
         {
           "id": "extract",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:40.606Z",
+          "started_at": "2026-12-07T07:24:37.654Z",
           "note": "code",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "group": "confirm",
-      "started_at": "2026-12-07T07:02:39.324Z",
+      "started_at": "2026-12-07T07:24:36.372Z",
       "duration_ms": 1282
     },
     {
@@ -182,21 +182,21 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:40.600Z",
+          "started_at": "2026-12-07T07:24:37.648Z",
           "note": "GET 127.0.0.1:4791/jira/rest/api/3/search/jql",
           "duration_ms": 3
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:40.603Z",
+          "started_at": "2026-12-07T07:24:37.651Z",
           "note": "issue",
           "duration_ms": 1
         }
       ],
       "artifacts": [],
       "group": "confirm",
-      "started_at": "2026-12-07T07:02:39.324Z",
+      "started_at": "2026-12-07T07:24:36.372Z",
       "duration_ms": 1280
     },
     {
@@ -226,14 +226,14 @@
         {
           "id": "request",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:41.865Z",
+          "started_at": "2026-12-07T07:24:38.913Z",
           "note": "GET 127.0.0.1:4791/slack/conversations.history",
           "duration_ms": 2
         },
         {
           "id": "match",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:41.867Z",
+          "started_at": "2026-12-07T07:24:38.915Z",
           "note": "Slack message where text",
           "duration_ms": 1
         },
@@ -244,7 +244,7 @@
       ],
       "artifacts": [],
       "optional": true,
-      "started_at": "2026-12-07T07:02:40.607Z",
+      "started_at": "2026-12-07T07:24:37.655Z",
       "duration_ms": 1262
     },
     {
@@ -280,20 +280,20 @@
         {
           "id": "close",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:41.872Z",
+          "started_at": "2026-12-07T07:24:38.920Z",
           "note": "SUP-101",
           "duration_ms": 0
         },
         {
           "id": "confirm_closed",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:41.872Z",
+          "started_at": "2026-12-07T07:24:38.920Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-12-07T07:02:41.871Z",
+      "started_at": "2026-12-07T07:24:38.919Z",
       "duration_ms": 1
     },
     {
@@ -313,20 +313,20 @@
         {
           "id": "withdraw",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:41.874Z",
+          "started_at": "2026-12-07T07:24:38.922Z",
           "note": "SUP-5RVA0L",
           "duration_ms": 0
         },
         {
           "id": "confirm_gone",
           "status": "passed",
-          "started_at": "2026-12-07T07:02:41.874Z",
+          "started_at": "2026-12-07T07:24:38.922Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
       "cleanup": true,
-      "started_at": "2026-12-07T07:02:41.873Z",
+      "started_at": "2026-12-07T07:24:38.921Z",
       "duration_ms": 1
     }
   ],
@@ -402,5 +402,5 @@
   ],
   "callbacks": [],
   "summary": "5/5 couplings held, 1 skipped by condition",
-  "finished_at": "2026-12-07T07:02:41.905Z"
+  "finished_at": "2026-12-07T07:24:38.953Z"
 }

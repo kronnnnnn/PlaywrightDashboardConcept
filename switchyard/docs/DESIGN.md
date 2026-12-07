@@ -166,6 +166,10 @@ cars:
           existing_reference: "{{ signal.reference }}"
           supplement: "{{ signal.missing }}"
         max_returns: 2                                 # loop guard
+finally:                                               # cleanup cars: always run, after the main line
+  - use: aws.purge_upload
+    as: purge
+    couple: { carry: { reference: "{{ cars.submit.reference }}" } }
 outbound:
   on: failure                                          # failure | always | success
   notify: [{ kind: slack, target: "env:SLACK_WEBHOOK_URL" }]

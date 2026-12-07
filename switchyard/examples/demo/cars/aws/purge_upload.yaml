@@ -1,4 +1,4 @@
-# A cleanup car: in intake-review's `finally`, so it runs whatever happened to
+# A cleanup car: in intake-demo's and intake-review's `finally`, so it runs whatever happened to
 # the main line and test applications never pile up in the bucket or the CRM.
 car: aws.purge_upload
 system: aws

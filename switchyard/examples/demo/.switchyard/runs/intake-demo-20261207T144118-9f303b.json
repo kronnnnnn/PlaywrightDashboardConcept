@@ -1,5 +1,5 @@
 {
-  "run_id": "intake-demo-20261206T180755-1a2c77",
+  "run_id": "intake-demo-20261207T144118-9f303b",
   "train": "intake-demo",
   "train_version": 1,
   "env": "local",
@@ -12,7 +12,7 @@
     "by": "cli"
   },
   "status": "passed",
-  "started_at": "2026-12-06T18:07:55.803Z",
+  "started_at": "2026-12-07T14:41:18.555Z",
   "cars": [
     {
       "alias": "submit",
@@ -25,53 +25,53 @@
         "document_type": "claim_form",
         "scenario": "happy",
         "applicant_name": "Pat Example",
-        "email": "qa+20261206180755@example.test"
+        "email": "qa+20261207144118@example.test"
       },
       "outputs": {
-        "reference": "INT-LWZ2QR",
-        "submitted_at": "2026-12-06T18:07:57.705Z",
+        "reference": "INT-SWODWZ",
+        "submitted_at": "2026-12-07T14:41:19.304Z",
         "document_size": 2048
       },
       "steps": [
         {
           "id": "open_form",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:56.987Z",
+          "started_at": "2026-12-07T14:41:18.764Z",
           "note": "site/intake.html",
-          "duration_ms": 161
+          "duration_ms": 54
         },
         {
           "id": "fill_applicant",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:57.148Z",
-          "duration_ms": 163
+          "started_at": "2026-12-07T14:41:18.818Z",
+          "duration_ms": 108
         },
         {
           "id": "attach_document",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:57.311Z",
-          "duration_ms": 22
+          "started_at": "2026-12-07T14:41:18.926Z",
+          "duration_ms": 24
         },
         {
           "id": "attach_supplement",
-          "status": "unreported"
+          "status": "skipped"
         },
         {
           "id": "submit",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:57.333Z",
-          "duration_ms": 60
+          "started_at": "2026-12-07T14:41:18.950Z",
+          "duration_ms": 44
         },
         {
           "id": "read_confirmation",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:57.393Z",
-          "duration_ms": 312
+          "started_at": "2026-12-07T14:41:18.994Z",
+          "duration_ms": 310
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T18:07:55.806Z",
-      "duration_ms": 1912
+      "started_at": "2026-12-07T14:41:18.558Z",
+      "duration_ms": 755
     },
     {
       "alias": "receipt",
@@ -81,33 +81,33 @@
       "status": "passed",
       "attempts": 3,
       "inputs": {
-        "reference": "INT-LWZ2QR",
+        "reference": "INT-SWODWZ",
         "expected_size": 2048
       },
       "outputs": {
-        "key": "intake/INT-LWZ2QR/document.pdf",
+        "key": "intake/INT-SWODWZ/document.pdf",
         "size": 2048,
         "content_type": "application/pdf",
-        "received_at": "2026-12-06T18:07:58.406Z"
+        "received_at": "2026-12-07T14:41:20.005Z"
       },
       "steps": [
         {
           "id": "head_object",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:58.990Z",
-          "note": "intake/INT-LWZ2QR/",
-          "duration_ms": 2
+          "started_at": "2026-12-07T14:41:20.575Z",
+          "note": "intake/INT-SWODWZ/",
+          "duration_ms": 1
         },
         {
           "id": "verify_object",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:58.992Z",
+          "started_at": "2026-12-07T14:41:20.576Z",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T18:07:57.723Z",
-      "duration_ms": 1269
+      "started_at": "2026-12-07T14:41:19.315Z",
+      "duration_ms": 1261
     },
     {
       "alias": "document",
@@ -117,40 +117,73 @@
       "status": "passed",
       "attempts": 2,
       "inputs": {
-        "reference": "INT-LWZ2QR",
-        "object_key": "intake/INT-LWZ2QR/document.pdf"
+        "reference": "INT-SWODWZ",
+        "object_key": "intake/INT-SWODWZ/document.pdf"
       },
       "outputs": {
-        "case_id": "500LWZ2QR",
+        "case_id": "500SWODWZ",
         "status": "Processed",
-        "document_id": "069LWZ2QR"
+        "document_id": "069SWODWZ"
       },
       "steps": [
         {
           "id": "query_case",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:59.500Z",
-          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-LWZ2QR'",
+          "started_at": "2026-12-07T14:41:21.084Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-SWODWZ'",
           "duration_ms": 1
         },
         {
           "id": "check_status",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:59.501Z",
+          "started_at": "2026-12-07T14:41:21.085Z",
           "note": "Processed",
           "duration_ms": 0
         },
         {
           "id": "read_document",
           "status": "passed",
-          "started_at": "2026-12-06T18:07:59.501Z",
-          "note": "069LWZ2QR",
+          "started_at": "2026-12-07T14:41:21.085Z",
+          "note": "069SWODWZ",
           "duration_ms": 0
         }
       ],
       "artifacts": [],
-      "started_at": "2026-12-06T18:07:58.995Z",
+      "started_at": "2026-12-07T14:41:20.578Z",
       "duration_ms": 507
+    },
+    {
+      "alias": "purge",
+      "visit": 1,
+      "car": "aws.purge_upload",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-SWODWZ"
+      },
+      "outputs": {
+        "removed": "bucket, scan, crm"
+      },
+      "steps": [
+        {
+          "id": "delete_records",
+          "status": "passed",
+          "started_at": "2026-12-07T14:41:21.090Z",
+          "note": "INT-SWODWZ",
+          "duration_ms": 3
+        },
+        {
+          "id": "confirm_gone",
+          "status": "passed",
+          "started_at": "2026-12-07T14:41:21.093Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "cleanup": true,
+      "started_at": "2026-12-07T14:41:21.087Z",
+      "duration_ms": 6
     }
   ],
   "couplings": [
@@ -161,12 +194,12 @@
       "to": "receipt",
       "visit": 1,
       "carried": {
-        "reference": "INT-LWZ2QR",
+        "reference": "INT-SWODWZ",
         "expected_size": 2048
       },
       "held": true,
       "attempts": 3,
-      "waited_ms": 1269
+      "waited_ms": 1261
     },
     {
       "from": [
@@ -176,15 +209,28 @@
       "to": "document",
       "visit": 1,
       "carried": {
-        "reference": "INT-LWZ2QR",
-        "object_key": "intake/INT-LWZ2QR/document.pdf"
+        "reference": "INT-SWODWZ",
+        "object_key": "intake/INT-SWODWZ/document.pdf"
       },
       "held": true,
       "attempts": 2,
       "waited_ms": 507
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "purge",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-SWODWZ"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 6
     }
   ],
   "callbacks": [],
-  "summary": "2/2 couplings held",
-  "finished_at": "2026-12-06T18:07:59.557Z"
+  "summary": "3/3 couplings held",
+  "finished_at": "2026-12-07T14:41:21.133Z"
 }

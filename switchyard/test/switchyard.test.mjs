@@ -73,10 +73,23 @@ test("SOQL binds are quoted and escaped, never spliced", () => {
 test("happy path: every coupling holds", async () => {
   const m = await run(await demoCopy(), "intake-demo");
   assert.equal(m.status, "passed", m.summary);
-  assert.equal(m.couplings.length, 2);
+  assert.equal(m.couplings.length, 3, "submit → receipt → document, then the cleanup car");
   assert.ok(m.couplings.every((c) => c.held));
   const submit = m.cars.find((c) => c.alias === "submit");
   assert.deepEqual(submit.steps.map((s) => s.status), ["passed", "passed", "passed", "skipped", "passed", "passed"]);
+  const purge = m.cars.at(-1);
+  assert.equal(purge.alias, "purge");
+  assert.equal(purge.cleanup, true);
+  assert.equal(purge.status, "passed");
+  assert.match(purge.outputs.removed, /bucket/);
+});
+
+test("intake-demo with the portal down: the cleanup car has nothing to clean up", async () => {
+  const m = await run(await demoCopy(), "intake-demo", { scenario: "portal_down" });
+  assert.equal(m.status, "failed");
+  const purge = m.cars.find((c) => c.alias === "purge");
+  assert.equal(purge.status, "skipped");
+  assert.match(purge.skip_reason, /nothing to clean up: submit produced nothing/);
 });
 
 test("needs_info: the callback returns to the web car and the train completes", async () => {
@@ -85,7 +98,7 @@ test("needs_info: the callback returns to the web car and the train completes", 
   assert.equal(m.callbacks.length, 1);
   assert.equal(m.callbacks[0].return_to, "submit");
   assert.equal(m.callbacks[0].carried.supplement, "proof_of_address");
-  assert.deepEqual(m.cars.map((c) => `${c.alias}:${c.visit}`), ["submit:1", "receipt:1", "document:1", "submit:2", "receipt:2", "document:2"]);
+  assert.deepEqual(m.cars.map((c) => `${c.alias}:${c.visit}`), ["submit:1", "receipt:1", "document:1", "submit:2", "receipt:2", "document:2", "purge:1"]);
   assert.equal(m.cars[3].steps.find((s) => s.id === "attach_supplement").status, "passed");
 });
 
