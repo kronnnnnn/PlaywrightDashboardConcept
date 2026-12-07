@@ -1,0 +1,50 @@
+# The support request again, as a train with a SHAPE:
+#   - the email and the Jira issue are checked side by side (a parallel group),
+#     and the train joins before it goes on;
+#   - the Slack notice is optional: a revoked Slack token is reported, not a failure;
+#   - the escalation car runs only for high-priority requests (`when`);
+#   - the test request is withdrawn in `finally`, whatever happened before.
+train: support-escalation
+description: A support request fans out to the inbox and Jira at once, optionally reaches Slack, escalates when high priority, and is always withdrawn afterwards.
+owner: support-tools
+environments: [local]
+params:
+  scenario: { type: string, default: happy, enum: [happy, slow_email, no_ticket, slack_token_revoked] }
+  priority: { type: string, default: normal, enum: [normal, high] }
+requests: { allowed: true, environments: [local] }
+cars:
+  - use: web.submit_support_request
+    as: submit
+    with:
+      name: Ada Okafor
+      email: "ada-{{ run.stamp }}@mailsac.com"
+      message: "Our SSO login loops back to the sign-in page."
+      scenario: "{{ params.scenario }}"
+  - use: mailsac.acknowledgement
+    as: email
+    group: confirm
+    couple:
+      carry: { email: "{{ cars.submit.email }}", reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 6, interval_s: 0.5 }
+  - use: jira.support_issue
+    as: issue
+    group: confirm
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 6, interval_s: 0.5 }
+  - use: slack.support_notice
+    as: notice
+    optional: true
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}", key: "{{ cars.issue.key }}" }
+      wait: { timeout_s: 4, interval_s: 0.5 }
+  - use: jira.escalation
+    as: escalate
+    when: { path: params.priority, equals: high }
+    couple:
+      carry: { key: "{{ cars.issue.key }}" }
+finally:
+  - use: web.withdraw_request
+    as: withdraw
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }

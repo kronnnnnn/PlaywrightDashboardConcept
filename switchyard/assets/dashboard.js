@@ -532,7 +532,8 @@
   function visitDetail(run, v, t) {
     var s = eff(run, v);
     var meta = t ? t.cars.filter(function (c) { return c.alias === v.alias; })[0] : null;
-    var h = '<div class="card detail"><h2><span class="sys">' + sysDot(v.system) + esc(v.alias) + "</span>" + badge(s) + (v.visit > 1 ? '<span class="sub">visit ' + v.visit + "</span>" : "") + "</h2>";
+    var h = '<div class="card detail"><h2><span class="sys">' + sysDot(v.system) + esc(v.alias) + "</span>" + badge(s) + (v.visit > 1 ? '<span class="sub">visit ' + v.visit + "</span>" : "") + shapeChips(v) + "</h2>";
+    if (v.skip_reason) h += '<div class="section"><div class="note">– Skipped, and the run is unaffected: ' + esc(v.skip_reason) + "</div></div>";
     h += '<div class="sub">' + esc(v.car) + " · " + esc(v.system) + (meta ? " · " + esc(meta.adapter) : "") + "</div>";
     if (meta && meta.description) h += '<p class="sub">' + esc(meta.description) + "</p>";
     if (v.error) h += '<div class="section"><div class="error mono' + (s === "broken" ? " broken" : "") + '">' + esc(v.error) + "</div></div>";
@@ -575,7 +576,7 @@
       var s = eff(r, v);
       h += '<div class="visit' + (i === picked[id] ? " on" : "") + '" role="option" tabindex="0" aria-selected="' + (i === picked[id]) + '" data-visit="' + i + '">' +
         '<span class="sys">' + sysDot(v.system) + "<b>" + esc(v.alias) + "</b>" + (v.visit > 1 ? ' <span class="sub">×' + v.visit + "</span>" : "") + "</span>" + badge(s) +
-        '<span class="meta">' + esc(v.car) + " · " + (v.duration_ms != null ? fmtMs(v.duration_ms) : "—") + (v.attempts > 1 ? " · " + v.attempts + " attempts" : "") + (v.signal ? " · ↩ " + esc(v.signal.name) : "") + "</span></div>";
+        '<span class="meta">' + esc(v.car) + " · " + (v.duration_ms != null ? fmtMs(v.duration_ms) : "—") + (v.attempts > 1 ? " · " + v.attempts + " attempts" : "") + (v.signal ? " · ↩ " + esc(v.signal.name) : "") + (v.optional ? " · optional" : "") + (v.cleanup ? " · cleanup" : "") + (v.skip_reason ? " · " + esc(v.skip_reason) : "") + "</span></div>";
     });
     h += "</div>" + (r.cars[picked[id]] ? visitDetail(r, r.cars[picked[id]], t) : '<div class="card empty">No cars ran.</div>') + "</div>";
     return h;
@@ -790,6 +791,16 @@
         '<p class="sub">' + (runs[0] ? "Last run (" + esc(ago(runs[0].started_at)) + ") drawn on the design." : "Design. Not run yet.") + ' <a href="#/train/' + encodeURIComponent(t.train) + '">Open train →</a></p></div>';
     });
     return h + "</div>";
+  }
+  // Train shape: parallel group, optional, condition, cleanup; and why a car was skipped harmlessly.
+  function shapeChips(x) {
+    if (!x) return "";
+    var h = "";
+    if (x.group) h += '<span class="tag tag-shape" title="Runs at the same time as the other cars in this group">⇉ ' + esc(x.group) + "</span>";
+    if (x.optional) h += '<span class="tag tag-shape tag-optional" title="Its failure does not fail the run">optional</span>';
+    if (x.when) h += '<span class="tag tag-shape tag-when" title="Runs only when this holds">if ' + esc(x.when) + "</span>";
+    if (x.cleanup) h += '<span class="tag tag-shape" title="Runs after the main line, whatever happened; never changes the status">cleanup</span>';
+    return h;
   }
   function subprocess(t, c) {
     var h = '<div class="subproc"><div class="hd" style="border-top-color:' + sysVar(c.system) + '"><b>' + esc(c.alias) + '</b><span class="sub">' + esc(c.car) + " · " + esc(c.system) + " · " + esc(c.adapter) + "</span></div><ol>";

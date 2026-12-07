@@ -177,6 +177,44 @@ so it must be declared as one. The validator rejects `{{ cars.* }}` inside `with
 Expectation operators: `equals`, `not_equals`, `one_of`, `matches` (regex), `exists`. `path`
 is dotted into the car's outputs (`record.Status`, `item.status`).
 
+#### Train shapes: parallel, optional, when, finally
+
+A train need not be one straight line. Four keys change its shape (the demo's
+`support-escalation` train uses all four):
+
+```yaml
+cars:
+  - use: web.submit_support_request
+    as: submit
+  - use: mailsac.acknowledgement             # ┐ a parallel group: consecutive cars with the
+    as: email                                # │ same `group` leave together; the next car
+    group: confirm                           # │ waits for all of them (fan-out, then join)
+    couple: { carry: { email: "{{ cars.submit.email }}", reference: "{{ cars.submit.reference }}" } }
+  - use: jira.support_issue                  # │
+    as: issue                                # │
+    group: confirm                           # ┘
+    couple: { carry: { reference: "{{ cars.submit.reference }}" } }
+  - use: slack.support_notice
+    as: notice
+    optional: true                           # may fail or break; the run still passes and says so
+    couple: { carry: { key: "{{ cars.issue.key }}", reference: "{{ cars.submit.reference }}" } }
+  - use: jira.escalation
+    as: escalate
+    when: { path: params.priority, equals: high }   # runs only when this holds
+    couple: { carry: { key: "{{ cars.issue.key }}" } }
+finally:                                     # cleanup: always runs, after the main line
+  - use: web.withdraw_request
+    as: withdraw
+    couple: { carry: { reference: "{{ cars.submit.reference }}" } }
+```
+
+| Key | Means | Rules |
+|---|---|---|
+| `group: <name>` | parallel branch | members stand together; they may not carry from each other, read each other in `when`, or take part in callbacks; a group at the head takes no coupling |
+| `optional: true` | a car that may go down | a failure or break is noted in the summary ("optional notice did not pass") and does not change the status; a car carrying from it is skipped harmlessly (the validator warns) |
+| `when: <expectation>` | a condition | same operators as `expect`; `path` reads `params.`, `env.` or `cars.<alias>.` (an earlier car); false = skipped with the reason, not a problem |
+| `finally: [cars]` | cleanup | runs in order after the main line, whatever happened (passed, failed, broken or an engine error), before browsers close; may carry from any main car; a car whose source produced nothing is skipped ("nothing to clean up"); its failure is noted ("cleanup withdraw failed") and never changes the status; no groups or callbacks |
+
 ### 3.3 Yard and timetable
 
 ```yaml
@@ -234,7 +272,13 @@ Manifest  run_id, train, train_version, env, params (redacted), trigger {kind, b
    car runs again as a new visit). Past `max_returns` the run is **broken** ("callback limit").
    A routed signal skips the coupling's expectations on that visit: the car is handing the train
    back, not claiming the forward path is done.
-6. **Verdict** is the first problem met: `failed` (a car's own action) or `broken` (a handoff),
+6. **Shapes.** A parallel group's cars run at once and the train joins when all are done; each
+   is judged as if it ran alone. A `when` that does not hold skips the car (`skip_reason`), as
+   does a carry from a car skipped that way or from an optional car that went down; neither is
+   a problem. An optional car's failure is noted in the summary only. Cleanup cars (`finally`)
+   run after the main line in every case, including after an engine error, before the
+   disposers close browsers and connections; their failures are appended to the summary.
+7. **Verdict** is the first problem met: `failed` (a car's own action) or `broken` (a handoff),
    else `passed`. Cars never reached are recorded as `skipped` so the dashboard shows the whole
    train.
 
@@ -246,7 +290,12 @@ the insights all keep them apart.
 
 `switchyard validate` (and the engine's preflight, and `propose_train`) check:
 
-- every `use` names a car; aliases are unique; the first car has no coupling
+- every `use` names a car; aliases are unique (across `cars` and `finally`); the first car (or a
+  group at the head) has no coupling
+- shapes: a group's members are contiguous and do not carry from (or read in `when`) each
+  other; no callback from, or into, a group or a cleanup car; no groups in `finally`; a `when`
+  reads `params.` (declared), `env.` or an earlier car; a car carrying from an optional car
+  without being optional itself is warned
 - every `with` / `carry` key is an input of the car; no key is set both ways
 - every required input is provided (or has a default)
 - `with` reads only `params`, `env`, `run`; every `params.x` is declared
@@ -375,11 +424,13 @@ The rules every connector keeps, so a run reads the same whatever it touched:
 | Category | Car | Connectors |
 |---|---|---|
 | Email | mail car, envelope | Mailsac, Mailosaur, MailSlurp, Mailtrap, Outlook (Microsoft 365), Gmail, SendGrid, Mailgun |
-| Messaging | mail car, speech bubble | Slack, Microsoft Teams, Twilio |
-| Work tracking | hopper, ticket | Jira, ServiceNow, Zendesk, GitHub, Azure DevOps |
-| Docs and e-signature | hopper, page | Confluence, DocuSign |
+| Messaging | coach, speech bubble | Slack, Microsoft Teams, Twilio |
+| Work tracking | gondola, ticket | Jira, ServiceNow, Zendesk, GitHub, Azure DevOps |
+| Docs and e-signature | reefer, page | Confluence, DocuSign |
 | Storage | tank car, bucket | Azure Blob, Google Cloud Storage, SharePoint / OneDrive (plus the built-in S3) |
-| CRM, payments, identity | hopper; cloud, card, key | HubSpot, Stripe, Okta (plus the built-in Salesforce) |
+| CRM | hopper, cloud | HubSpot (plus the built-in Salesforce) |
+| Payments | armoured car, card | Stripe |
+| Identity | well car, key | Okta |
 | Logs | flatcar, pulse | Datadog |
 
 Colour follows the system, not the category: web, AWS and Salesforce keep slots 1-3; other
@@ -388,7 +439,8 @@ neutral grey and its glyph and name say what it is. Every operation, its config,
 sample car are in [CONNECTORS.md](CONNECTORS.md), generated from the code
 (`switchyard connectors --docs docs/CONNECTORS.md`). `examples/connectors` has a car for every
 operation in seven realistic trains; the demo's `support-request` train runs Mailsac, Jira and
-Slack end to end against local mock services.
+Slack end to end against local mock services, and `support-escalation` runs the same services
+as a shaped train (a parallel group, an optional car, a condition and a cleanup car).
 
 ## 9. Example: the demo train
 
@@ -475,6 +527,7 @@ it pass again, change the button back to "Check status" in `examples/demo/site/s
 |---|---|
 | Schema, loader, validator, templates | built, tested |
 | Engine: couplings, waits, expectations, callbacks, steps, timeouts, retries, redaction, read-only guard | built, tested |
+| Train shapes: parallel groups, optional cars, `when` conditions, `finally` cleanup | built, tested (`test/shapes.test.mjs`); drawn in the rail diagram, Mermaid and design docs |
 | Adapters: playwright, module, http | built; playwright tested in the demo |
 | Adapters: aws.s3-object, aws.dynamodb-item, salesforce.soql (bound params), salesforce.rest | built, **not run against real services** (no credentials here); SOQL binding is tested |
 | Diagrams: Mermaid train + per-car, SVG rail view, design docs | built; all Mermaid verified to render |

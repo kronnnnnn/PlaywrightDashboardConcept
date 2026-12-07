@@ -1,0 +1,100 @@
+{
+  "run_id": "intake-demo-seed113-8813d",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "portal_down"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "failed",
+  "started_at": "2026-11-26T23:30:12.059Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "failed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "portal_down",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206180822@example.test"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-26T23:30:12.381Z",
+          "note": "site/intake.html",
+          "duration_ms": 56
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-26T23:30:12.437Z",
+          "duration_ms": 124
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-26T23:30:12.561Z",
+          "duration_ms": 23
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-26T23:30:12.584Z",
+          "duration_ms": 39
+        },
+        {
+          "id": "read_confirmation",
+          "status": "failed",
+          "started_at": "2026-11-26T23:30:12.623Z",
+          "note": "form rejected the submission: Service unavailable (503). Please try again later.",
+          "duration_ms": 310
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-26T23:30:12.063Z",
+      "duration_ms": 996,
+      "error": "form rejected the submission: Service unavailable (503). Please try again later."
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    }
+  ],
+  "couplings": [],
+  "callbacks": [],
+  "summary": "submit (web.submit_intake_form) failed: form rejected the submission: Service unavailable (503). Please try again later.",
+  "finished_at": "2026-11-26T23:30:13.096Z"
+}

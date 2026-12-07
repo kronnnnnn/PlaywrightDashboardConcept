@@ -15,16 +15,18 @@
 export type Category = "web" | "email" | "messaging" | "storage" | "crm" | "work" | "docs" | "commerce" | "identity" | "logs" | "other";
 
 /** Shape: which car body is drawn. Glyph: the icon on its panel. */
-export const CATEGORIES: Record<Category, { name: string; car: "boxcar" | "mailcar" | "tankcar" | "hopper" | "flatcar"; carName: string; glyph: string; about: string }> = {
+export type CarShape = "boxcar" | "mailcar" | "tankcar" | "hopper" | "flatcar" | "coach" | "gondola" | "reefer" | "armoured" | "wellcar";
+
+export const CATEGORIES: Record<Category, { name: string; car: CarShape; carName: string; glyph: string; about: string }> = {
   web: { name: "Web UI", car: "boxcar", carName: "Boxcar", glyph: "browser window", about: "A browser drives a page: forms, buttons, what the user sees." },
   email: { name: "Email", car: "mailcar", carName: "Mail car", glyph: "envelope", about: "A message landed in an inbox, or a provider says it was delivered." },
-  messaging: { name: "Messaging", car: "mailcar", carName: "Mail car", glyph: "speech bubble", about: "A chat post or a text message arrived." },
+  messaging: { name: "Messaging", car: "coach", carName: "Coach", glyph: "speech bubble", about: "A chat post or a text message arrived." },
   storage: { name: "Storage", car: "tankcar", carName: "Tank car", glyph: "bucket", about: "An object or a row was written to a store." },
   crm: { name: "CRM", car: "hopper", carName: "Hopper", glyph: "cloud", about: "A customer record was created or moved on." },
-  work: { name: "Work tracking", car: "hopper", carName: "Hopper", glyph: "ticket", about: "A ticket, issue or work item exists, in the right state." },
-  docs: { name: "Docs and e-signature", car: "hopper", carName: "Hopper", glyph: "page", about: "A page or a document was published, or an envelope was signed." },
-  commerce: { name: "Payments", car: "hopper", carName: "Hopper", glyph: "card", about: "A payment or a charge exists, in the right state." },
-  identity: { name: "Identity", car: "hopper", carName: "Hopper", glyph: "key", about: "A user account exists, in the right state." },
+  work: { name: "Work tracking", car: "gondola", carName: "Gondola", glyph: "ticket", about: "A ticket, issue or work item exists, in the right state." },
+  docs: { name: "Docs and e-signature", car: "reefer", carName: "Reefer", glyph: "page", about: "A page or a document was published, or an envelope was signed." },
+  commerce: { name: "Payments", car: "armoured", carName: "Armoured car", glyph: "card", about: "A payment or a charge exists, in the right state." },
+  identity: { name: "Identity", car: "wellcar", carName: "Well car", glyph: "key", about: "A user account exists, in the right state." },
   logs: { name: "Logs and monitoring", car: "flatcar", carName: "Flatcar", glyph: "pulse", about: "The backend logged the event." },
   other: { name: "Other", car: "flatcar", carName: "Flatcar", glyph: "crate", about: "Anything else: a plain HTTP check or your own module." },
 };

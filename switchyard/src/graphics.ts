@@ -6,13 +6,18 @@
  *   car(system)        the car a step runs in. The system's CATEGORY (systems.ts)
  *                      picks the shape and the glyph; the system's colour slot
  *                      in the yard picks the panel colour:
- *                        web                      boxcar   (browser glyph)
- *                        email, messaging         mail car (envelope, speech bubble)
- *                        storage                  tank car (bucket)
- *                        crm, work, docs,
- *                        payments, identity       hopper   (cloud, ticket, page, card, key)
- *                        logs, anything else      flatcar  (pulse, crate)
- *   locomotive(kind)   the trigger, at the head: schedule, ci, cli, mcp
+ *                        web          boxcar       (browser glyph)
+ *                        email        mail car     (envelope)
+ *                        messaging    coach        (speech bubble)
+ *                        storage      tank car     (bucket)
+ *                        crm          hopper       (cloud)
+ *                        work         gondola      (ticket)
+ *                        docs         reefer       (page)
+ *                        payments     armoured car (card)
+ *                        identity     well car     (key)
+ *                        logs, other  flatcar      (pulse, crate)
+ *   locomotive(kind)   the trigger, at the head, each its own engine: schedule
+ *                      (road diesel), ci (electric), cli (switcher), mcp (streamliner)
  *   caboose(status)    the result, at the tail: a plaque and a marker lamp
  *   coupler(state)     a handoff: held, waiting, broken, skipped, design
  *   points()           the switch a callback throws back down the line
@@ -307,6 +312,85 @@ function mailcar(p: Palette, sys: string, slot?: number, g = "envelope"): string
   ].join("");
 }
 
+/** The coach (messaging): a passenger car, a row of windows either side of the panel, a clerestory roof. */
+function coach(p: Palette, sys: string, slot?: number, g = "speech bubble"): string {
+  const c = sysColour(p, sys, slot);
+  const win = (x: number) => `<rect x="${x}" y="21" width="7" height="10" rx="1.5" ${fs(p.glass, p.line, 1)}/>`;
+  return [
+    `<rect x="7" y="16" width="114" height="33" rx="4" ${fs(p.body, p.line)}/>`,
+    `<path d="M9 16 Q64 9 119 16" ${fs(p.shade, p.line, 1.2)}/>`,
+    `<rect x="40" y="9.5" width="48" height="4" rx="1.5" ${fs(p.shade, p.line, 1.1)}/>`,
+    [12, 21, 30, 91, 100, 109].map(win).join(""),
+    `<path d="M10 36 H38 M90 36 H118" ${so(p.shade, 2)}/>`,
+    `<rect x="44" y="19" width="40" height="27" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
+    glyph(g, 64, 32.5, "#fff"),
+  ].join("");
+}
+
+/** The gondola (work tracking): an open car, low ribbed walls, the load showing over the top. */
+function gondola(p: Palette, sys: string, slot?: number, g = "ticket"): string {
+  const c = sysColour(p, sys, slot);
+  const ribs = [14, 22, 30, 38, 90, 98, 106, 114].map((x) => `<path d="M${x} 27 V48" ${so(p.shade, 1.2)}/>`).join("");
+  return [
+    `<path d="M16 26 L22 18 H34 L38 26 M90 26 L96 20 H106 L112 26" ${fs(p.shade, p.line, 1.1)}/>`,
+    `<rect x="8" y="25" width="112" height="25" rx="1.5" ${fs(p.body, p.line)}/>`,
+    `<path d="M8 25.5 H120" ${so(p.line, 2.4)}/>`,
+    ribs,
+    `<rect x="44" y="21" width="40" height="26" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
+    glyph(g, 64, 34, "#fff"),
+  ].join("");
+}
+
+/** The reefer (docs and e-signature): an insulated car, roof ice hatches, a plug door on heavy hinges. */
+function reefer(p: Palette, sys: string, slot?: number, g = "page"): string {
+  const c = sysColour(p, sys, slot);
+  return [
+    `<rect x="8" y="14" width="112" height="36" rx="5" ${fs(p.body, p.line)}/>`,
+    `<rect x="14" y="9.5" width="12" height="5" rx="1.2" ${fs(p.shade, p.line, 1.1)}/><rect x="102" y="9.5" width="12" height="5" rx="1.2" ${fs(p.shade, p.line, 1.1)}/>`,
+    `<path d="M10 19 H120 M10 45 H120" ${so(p.shade, 1.4)}/>`,
+    `<rect x="14" y="24" width="18" height="14" rx="1.5" ${fs(p.shade, p.line, 1.1)}/>`,
+    `<path d="M17 28 H29 M17 31 H29 M17 34 H29" ${so(p.line, 1)}/>`,
+    `<rect x="44" y="18" width="40" height="30" rx="3" ${fs(c, p.line, 1.4)}/>`,
+    `<rect x="41" y="22" width="4" height="5" rx="1" ${fo(p.line)}/><rect x="41" y="39" width="4" height="5" rx="1" ${fo(p.line)}/>`,
+    `<rect x="83" y="22" width="4" height="5" rx="1" ${fo(p.line)}/><rect x="83" y="39" width="4" height="5" rx="1" ${fo(p.line)}/>`,
+    `<path d="M96 24 V42 M104 24 V42" ${so(p.line, 1.3)}/>`,
+    glyph(g, 64, 33, "#fff"),
+  ].join("");
+}
+
+/** The armoured car (payments): riveted plate, barred slot windows, a vault door with a wheel lock. */
+function armoured(p: Palette, sys: string, slot?: number, g = "card"): string {
+  const c = sysColour(p, sys, slot);
+  const rivets = [12, 20, 28, 36, 92, 100, 108, 116].flatMap((x) => [`<circle cx="${x}" cy="17.5" r=".9" ${fo(p.line)}/>`, `<circle cx="${x}" cy="46.5" r=".9" ${fo(p.line)}/>`]).join("");
+  const slotWin = (x: number) => `<rect x="${x}" y="24" width="12" height="5" rx="1" ${fs(p.dark, p.line, 1)}/><path d="M${x + 4} 24 V29 M${x + 8} 24 V29" ${so(p.shade, 0.9)}/>`;
+  return [
+    `<path d="M8 50 V18 L14 12 H114 L120 18 V50 Z" ${fs(p.body, p.line)}/>`,
+    `<path d="M14 12 H114" ${so(p.line, 2.2)}/>`,
+    rivets,
+    slotWin(16), slotWin(98),
+    `<path d="M12 36 H38 M90 36 H116" ${so(p.shade, 1.6)}/>`,
+    `<rect x="44" y="17" width="40" height="31" rx="1.5" ${fs(c, p.line, 1.6)}/>`,
+    `<rect x="47" y="20" width="34" height="25" rx="1" ${so("#ffffff", 0.9, "opacity:.4")}/>`,
+    `<circle cx="90" cy="41" r="3" ${so(p.line, 1.3)}/><path d="M87 41 H93 M90 38 V44" ${so(p.line, 1)}/>`,
+    glyph(g, 64, 32.5, "#fff"),
+  ].join("");
+}
+
+/** The well car (identity): a shipping container riding low between two raised end platforms. */
+function wellcar(p: Palette, sys: string, slot?: number, g = "key"): string {
+  const c = sysColour(p, sys, slot);
+  const corr = [30, 36, 92, 98].map((x) => `<path d="M${x} 17 V47" ${so(p.shade, 1.1)}/>`).join("");
+  return [
+    `<rect x="24" y="13" width="80" height="37" rx="1.5" ${fs(p.body, p.line)}/>`,
+    corr,
+    `<path d="M24 16 H104 M24 47 H104" ${so(p.line, 1)}/>`,
+    `<rect x="44" y="19" width="40" height="26" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
+    glyph(g, 64, 32, "#fff"),
+    `<path d="M6 36 H22 V50 H6 Z M106 36 H122 V50 H106 Z" ${fs(p.shade, p.line, 1.2)}/>`,
+    `<path d="M10 40 L18 46 M18 40 L10 46 M110 40 L118 46 M118 40 L110 46" ${so(p.line, 1)}/>`,
+  ].join("");
+}
+
 /** @deprecated use categoryOf (systems.ts). */
 export function carKind(system: string): "web" | "aws" | "salesforce" | "other" {
   return system === "web" || system === "aws" || system === "salesforce" ? system : "other";
@@ -322,8 +406,8 @@ function glyphOf(system: string): string {
 export function carGroup(system: string, status: Status | string = "design", p: Palette = LIGHT, slot?: number): string {
   const shape = CATEGORIES[categoryOf(system)].car;
   const g = glyphOf(system);
-  const body =
-    shape === "boxcar" ? boxcar(p, system, slot, g) : shape === "mailcar" ? mailcar(p, system, slot, g) : shape === "tankcar" ? tankcar(p, system, slot, g) : shape === "hopper" ? hopper(p, system, slot, g) : flatcar(p, system, slot, g);
+  const draw: Record<string, (p: Palette, sys: string, slot?: number, g?: string) => string> = { boxcar, mailcar, tankcar, hopper, flatcar, coach, gondola, reefer, armoured, wellcar };
+  const body = (draw[shape] ?? flatcar)(p, system, slot, g);
   const dashed = status === "skipped" ? `<rect x="3" y="5" width="122" height="57" rx="6" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
   return faded(status, chassis(p) + body, p) + dashed + badge(p, status);
 }
@@ -337,25 +421,86 @@ export const TRIGGERS: Record<TriggerKind, string> = {
   mcp: "MCP: an AI agent requested it",
 };
 
-/** The locomotive, nose to the left, with the trigger's glyph on its hood. */
+/**
+ * The locomotive, nose to the left, with the trigger's glyph on its side panel.
+ * Each trigger has its own engine, so the head of a train says how it started:
+ *   schedule  a road diesel: long hood, cab at the rear
+ *   ci        an electric box-cab with a pantograph on the wire
+ *   cli       a yard switcher: low hood, tall cab, by hand
+ *   mcp       a streamliner with a raked nose
+ */
+export const LOCOMOTIVES: Record<TriggerKind, string> = {
+  schedule: "Road diesel",
+  ci: "Electric (pantograph)",
+  cli: "Yard switcher",
+  mcp: "Streamliner",
+};
+
 export function locomotiveGroup(trigger: TriggerKind | string = "schedule", status: Status | string = "design", p: Palette = LIGHT): string {
-  return [
-    chassis(p, { wheels: [20, 34, 96, 110], couplers: "right" }),
-    `<path d="M2 50 L8 42 H14 V50 Z" ${fs(p.dark, p.dark, 1)}/>`,
-    `<path d="M5 46 H11 M4 48.5 H12" ${so(p.shade, 0.9)}/>`,
-    `<rect x="10" y="22" width="76" height="28" rx="3" ${fs(p.body, p.line)}/>`,
-    `<rect x="36" y="16" width="7" height="7" rx="1" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<rect x="84" y="8" width="36" height="42" rx="2" ${fs(p.body, p.line)}/>`,
-    `<rect x="82" y="5.5" width="40" height="4.5" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<rect x="90" y="14" width="24" height="13" rx="1.5" ${fs(p.glass, p.line, 1.2)}/>`,
-    `<path d="M93 25 L101 16" ${so("#ffffff", 1.2, "opacity:.6")}/>`,
-    `<path d="M120 30 V48 M116 30 V48" ${so(p.shade, 1.2)}/>`,
-    `<rect x="22" y="26" width="56" height="20" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
-    glyph(trigger, 50, 36, p.onAccent),
-    `<circle cx="10" cy="30" r="3.6" ${fs(p.lamp, p.line, 1.2)}/>`,
-    `<path d="M5 30 H-1" ${so(p.lamp, 2, "opacity:.6")}/>`,
-    badge(p, status),
-  ].join("");
+  const g = glyph(trigger, 50, 36, p.onAccent);
+  const lamp = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="3.6" ${fs(p.lamp, p.line, 1.2)}/><path d="M${x - 5} ${y} H${x - 11}" ${so(p.lamp, 2, "opacity:.6")}/>`;
+  let body: string[];
+  switch (trigger) {
+    case "ci":
+      body = [
+        chassis(p, { wheels: [18, 32, 96, 110], couplers: "right" }),
+        `<path d="M44 12 L56 2 L68 12 M50 7 H62" ${so(p.line, 1.4)}/><path d="M48 2 H64" ${so(p.dark, 2)}/>`,
+        `<rect x="42" y="12" width="28" height="3" rx="1" ${fs(p.shade, p.line, 1.1)}/>`,
+        `<path d="M8 50 V22 Q8 15 15 15 H113 Q120 15 120 22 V50 Z" ${fs(p.body, p.line)}/>`,
+        `<rect x="12" y="20" width="14" height="10" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="102" y="20" width="14" height="10" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
+        `<path d="M78 20 V46 M84 20 V46 M90 20 V46" ${so(p.shade, 1.2)}/>`,
+        `<rect x="26" y="26" width="48" height="20" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
+        glyph(trigger, 50, 36, p.onAccent),
+        lamp(10, 38),
+      ];
+      break;
+    case "cli":
+      body = [
+        chassis(p, { wheels: [24, 40, 88, 104], couplers: "right" }),
+        `<path d="M2 50 L8 44 H14 V50 Z" ${fs(p.dark, p.dark, 1)}/>`,
+        `<rect x="10" y="28" width="70" height="22" rx="3" ${fs(p.body, p.line)}/>`,
+        `<rect x="22" y="22" width="6" height="7" rx="1" ${fs(p.shade, p.line, 1.1)}/>`,
+        `<path d="M12 33 H78" ${so(p.shade, 1.2)}/>`,
+        `<rect x="80" y="10" width="40" height="40" rx="2" ${fs(p.body, p.line)}/>`,
+        `<rect x="78" y="7" width="44" height="4.5" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
+        `<rect x="85" y="15" width="12" height="13" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="101" y="15" width="12" height="13" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
+        `<path d="M3 48 L9 40 M3 44 L7 39" ${so(p.lamp, 1.4)}/>`,
+        `<rect x="28" y="34" width="44" height="14" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
+        glyph(trigger, 50, 41, p.onAccent),
+        lamp(12, 40),
+      ];
+      break;
+    case "mcp":
+      body = [
+        chassis(p, { wheels: [26, 40, 96, 110], couplers: "right" }),
+        `<path d="M4 50 Q4 30 22 20 Q34 13 52 13 H116 Q120 13 120 17 V50 Z" ${fs(p.body, p.line)}/>`,
+        `<path d="M14 32 Q24 20 40 18 H48 V26 H22 Z" ${fs(p.glass, p.line, 1.1)}/>`,
+        `<path d="M6 44 H120 M10 40 H120" ${so(p.accent, 1.6)}/>`,
+        `<path d="M58 17 H114" ${so("#ffffff", 1.3, "opacity:.5")}/>`,
+        `<path d="M90 20 V36 M95 20 V36" ${so(p.shade, 1.2)}/>`,
+        `<rect x="56" y="22" width="30" height="16" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
+        glyph(trigger, 71, 30, p.onAccent),
+        lamp(9, 36),
+      ];
+      break;
+    default:
+      body = [
+        chassis(p, { wheels: [20, 34, 96, 110], couplers: "right" }),
+        `<path d="M2 50 L8 42 H14 V50 Z" ${fs(p.dark, p.dark, 1)}/>`,
+        `<path d="M5 46 H11 M4 48.5 H12" ${so(p.shade, 0.9)}/>`,
+        `<rect x="10" y="22" width="76" height="28" rx="3" ${fs(p.body, p.line)}/>`,
+        `<rect x="36" y="16" width="7" height="7" rx="1" ${fs(p.shade, p.line, 1.2)}/>`,
+        `<rect x="84" y="8" width="36" height="42" rx="2" ${fs(p.body, p.line)}/>`,
+        `<rect x="82" y="5.5" width="40" height="4.5" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
+        `<rect x="90" y="14" width="24" height="13" rx="1.5" ${fs(p.glass, p.line, 1.2)}/>`,
+        `<path d="M93 25 L101 16" ${so("#ffffff", 1.2, "opacity:.6")}/>`,
+        `<path d="M120 30 V48 M116 30 V48" ${so(p.shade, 1.2)}/>`,
+        `<rect x="22" y="26" width="56" height="20" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
+        g,
+        lamp(10, 30),
+      ];
+  }
+  return body.join("") + badge(p, status);
 }
 
 // ── caboose (result) ───────────────────────────────────────────────────────

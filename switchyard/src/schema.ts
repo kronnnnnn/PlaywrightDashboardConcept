@@ -190,6 +190,19 @@ export const TrainCar = z.object({
   couple: Coupling.optional(),
   /** Where this car's signals send the train. */
   callbacks: z.array(Callback).default([]),
+  /**
+   * Parallel branch: consecutive cars with the same group leave together and the
+   * next car waits for all of them (fan-out, then join). Members may not carry
+   * from each other or take part in callbacks.
+   */
+  group: Ident.optional(),
+  /** An optional car may fail or break without failing the run; the run says so in its summary. */
+  optional: z.boolean().default(false),
+  /**
+   * Run this car only when the condition holds; otherwise it is skipped and the
+   * run is unaffected. `path` is rooted at params., env. or cars.<alias>.
+   */
+  when: Expectation.optional(),
 });
 export type TrainCar = z.output<typeof TrainCar>;
 
@@ -216,6 +229,13 @@ export const TrainSpec = z.object({
   params: FieldMap,
   environments: z.array(z.string()).min(1),
   cars: z.array(TrainCar).min(1),
+  /**
+   * Cleanup cars: they run after the main line whatever happened to it (passed,
+   * failed, broken or an engine error), in order. A cleanup car whose carry has
+   * nothing to read is skipped ("nothing to clean up"). Their failures are
+   * reported in the summary and never change the run's status.
+   */
+  finally: z.array(TrainCar).default([]),
   requests: RequestPolicy.default({ allowed: false, environments: [], approvers: [] }),
   outbound: z
     .object({
@@ -317,6 +337,14 @@ export const CarRecord = z.object({
   steps: z.array(StepRecord).default([]),
   signal: z.object({ name: z.string(), payload: z.record(z.string(), z.unknown()) }).optional(),
   artifacts: z.array(z.string()).default([]),
+  /** Train shape, copied from the train so the record reads on its own. */
+  group: z.string().optional(),
+  optional: z.boolean().optional(),
+  cleanup: z.boolean().optional(),
+  /** The condition, as text ("params.notify equals true"). */
+  when: z.string().optional(),
+  /** Why a car was skipped without hurting the run: a false condition, an optional car upstream, nothing to clean up. */
+  skip_reason: z.string().optional(),
 });
 export type CarRecord = z.output<typeof CarRecord>;
 

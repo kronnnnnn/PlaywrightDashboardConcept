@@ -82,15 +82,45 @@ export function validateTrain(train: TrainSpec, file: string, catalog: Catalog):
   }
 
   const seen = new Map<string, { index: number; car: CarSpec | undefined }>();
+  const MAIN = train.cars.length;
+  const all = [...train.cars, ...train.finally];
+  const groupOf = (alias: string) => all.find((o) => aliasOf(o) === alias)?.group;
+  const optionalAliases = new Set(all.filter((o) => o.optional).map(aliasOf));
+  // Group members must stand together: a group is one fan-out, then one join.
+  const closed = new Set<string>();
   train.cars.forEach((tc, i) => {
-    const at = `cars.${i}`;
+    const prev = train.cars[i - 1]?.group;
+    if (prev && prev !== tc.group) closed.add(prev);
+    if (tc.group && closed.has(tc.group)) err(`cars.${i}.group`, `group "${tc.group}" is split: its cars must be next to each other`);
+  });
+  const sizes = new Map<string, number>();
+  for (const c of train.cars) if (c.group) sizes.set(c.group, (sizes.get(c.group) ?? 0) + 1);
+  for (const [g, n] of sizes) if (n < 2) warn("cars", `group "${g}" has one car: a group runs cars side by side`);
+  all.forEach((tc, i) => {
+    const cleanup = i >= MAIN;
+    const at = cleanup ? `finally.${i - MAIN}` : `cars.${i}`;
     const alias = aliasOf(tc);
     const car = catalog.cars.get(tc.use)?.spec;
     if (!car) err(`${at}.use`, `no car "${tc.use}" in cars/`);
     if (seen.has(alias)) err(`${at}.as`, `alias "${alias}" is used twice: give one an "as"`);
 
-    if (i === 0 && tc.couple) err(`${at}.couple`, "the first car has nothing to couple to");
-    if (i > 0 && !tc.couple) warn(at, "no coupling: this car takes nothing from the cars before it");
+    const firstLeg = !cleanup && (i === 0 || (!!tc.group && train.cars.slice(0, i).every((o) => o.group === tc.group)));
+    if (firstLeg && tc.couple) err(`${at}.couple`, "the first car has nothing to couple to");
+    if (!cleanup && !firstLeg && !tc.couple && !tc.group) warn(at, "no coupling: this car takes nothing from the cars before it");
+    if (cleanup && tc.group) err(`${at}.group`, "cleanup cars run one after another: no groups in finally");
+    if (cleanup && tc.optional) warn(`${at}.optional`, "a cleanup car never fails the run anyway");
+    if (tc.group && tc.callbacks.length) err(`${at}.callbacks`, "a car in a parallel group cannot send the train back");
+    if (cleanup && tc.callbacks.length) err(`${at}.callbacks`, "a cleanup car cannot send the train back");
+    if (tc.when) {
+      const [root, second] = tc.when.path.split(".");
+      if (!["params", "env", "cars"].includes(root)) err(`${at}.when.path`, `"${tc.when.path}": a condition reads params., env. or cars.<alias>.`);
+      else if (root === "params" && !(second in train.params)) err(`${at}.when.path`, `no train param "${second}"`);
+      else if (root === "cars") {
+        const src = seen.get(second);
+        if (!src) err(`${at}.when.path`, `"${second}" is not an earlier car`);
+        else if (tc.group && groupOf(second) === tc.group) err(`${at}.when.path`, `"${second}" runs alongside this car in group "${tc.group}"`);
+      }
+    }
 
     if (car) {
       if (train.requests.allowed && !car.requestable) {
@@ -121,7 +151,12 @@ export function validateTrain(train: TrainSpec, file: string, catalog: Catalog):
       for (const [k, v] of Object.entries(tc.couple?.carry ?? {})) {
         const rs = refs(v);
         if (!rs.length) err(`${at}.couple.carry.${k}`, "carry must reference an earlier car: {{ cars.<alias>.<output> }}");
-        for (const r of rs) checkCarRef(r, `${at}.couple.carry.${k}`, seen, catalog, err);
+        for (const r of rs) {
+          checkCarRef(r, `${at}.couple.carry.${k}`, seen, catalog, err);
+          const src = r.split(".")[1];
+          if (tc.group && groupOf(src) === tc.group && seen.has(src)) err(`${at}.couple.carry.${k}`, `{{ ${r} }}: "${src}" runs alongside this car in group "${tc.group}": it cannot hand anything over yet`);
+          if (!cleanup && !tc.optional && optionalAliases.has(src)) warn(`${at}.couple.carry.${k}`, `{{ ${r} }}: "${src}" is optional: when it goes down this car is skipped`);
+        }
       }
       for (const [j, ex] of (tc.couple?.expect ?? []).entries()) {
         const head = ex.path.split(".")[0];
@@ -132,6 +167,7 @@ export function validateTrain(train: TrainSpec, file: string, catalog: Catalog):
         const sig = car.signals[cb.on];
         if (!sig) err(`${p}.on`, `${car.car} does not declare signal "${cb.on}"`);
         const target = seen.get(cb.return_to);
+        if (target && train.cars[target.index]?.group) err(`${p}.return_to`, `"${cb.return_to}" is in a parallel group: a callback cannot return into one`);
         if (!target) {
           err(`${p}.return_to`, cb.return_to === alias ? "a car cannot call back to itself" : `"${cb.return_to}" is not an earlier car in this train`);
           continue;

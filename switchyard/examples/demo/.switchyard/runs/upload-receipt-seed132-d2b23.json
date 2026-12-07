@@ -1,0 +1,133 @@
+{
+  "run_id": "upload-receipt-seed132-d2b23",
+  "train": "upload-receipt",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "lost_in_transit"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "broken",
+  "started_at": "2026-11-24T22:42:40.272Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "lost_in_transit",
+        "applicant_name": "Smoke Test",
+        "email": "smoke+20261207123054@example.test"
+      },
+      "outputs": {
+        "reference": "INT-0VUG9P",
+        "submitted_at": "2026-12-07T12:30:55.528Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-24T22:42:40.599Z",
+          "note": "site/intake.html",
+          "duration_ms": 110
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-24T22:42:40.709Z",
+          "duration_ms": 82
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-24T22:42:40.791Z",
+          "duration_ms": 16
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-24T22:42:40.807Z",
+          "duration_ms": 44
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-24T22:42:40.851Z",
+          "duration_ms": 303
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-24T22:42:40.276Z",
+      "duration_ms": 891
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "failed",
+      "attempts": 5,
+      "inputs": {
+        "reference": "INT-0VUG9P"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "failed",
+          "started_at": "2026-11-24T22:42:45.246Z",
+          "note": "intake/INT-0VUG9P/ — no object for INT-0VUG9P in the intake bucket",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-24T22:42:41.168Z",
+      "duration_ms": 4079,
+      "error": "no object for INT-0VUG9P in the intake bucket (waited 4 s)"
+    },
+    {
+      "alias": "status",
+      "visit": 1,
+      "car": "web.check_status",
+      "system": "web",
+      "status": "skipped",
+      "attempts": 0,
+      "inputs": {},
+      "outputs": {},
+      "steps": [],
+      "artifacts": []
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-0VUG9P"
+      },
+      "held": false,
+      "attempts": 5,
+      "waited_ms": 4079,
+      "reason": "no object for INT-0VUG9P in the intake bucket (waited 4 s)"
+    }
+  ],
+  "callbacks": [],
+  "summary": "coupling broke into receipt (aws.confirm_receipt): no object for INT-0VUG9P in the intake bucket (waited 4 s)",
+  "finished_at": "2026-11-24T22:42:45.287Z"
+}

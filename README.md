@@ -45,8 +45,12 @@ It works with a keyboard and a screen reader, in light and dark, and down to a 3
   verification code extracted) → Jira (the issue, in To Do) → Slack (the channel post). Three
   real connectors against local mock services, with a slow email, a lost ticket (broken) and a
   revoked Slack token (failed) in its history.
+- `support-escalation`: the same services as a **shaped** train. The email and the Jira issue
+  are checked side by side (a parallel group), the Slack post is optional (a revoked token is
+  noted, not a failure), an escalation car runs only for high-priority requests (`when`), and the
+  test request is always withdrawn afterwards (`finally`), even when the run breaks.
 
-The 54 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
+The 58 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
 trend views have something to draw. The dashboard shows a banner saying so.
 
 ## Run it
@@ -54,12 +58,13 @@ trend views have something to draw. The dashboard shows a banner saying so.
 ```bash
 cd switchyard
 npm install
-npm test                                            # builds, then 17 tests (real headless Chromium)
+npm test                                            # builds, then 20 tests (real headless Chromium)
 node dist/cli.js validate --yard examples/demo
 node dist/cli.js report   --yard examples/demo      # writes examples/demo/.switchyard/report/index.html
 node dist/cli.js serve    --yard examples/demo      # live dashboard on http://127.0.0.1:4477/
 node dist/cli.js run upload-receipt --yard examples/demo --env local
 node dist/cli.js run support-request --yard examples/demo --env local --param scenario=no_ticket
+node dist/cli.js run support-escalation --yard examples/demo --env local --param priority=high
 node dist/cli.js connectors                         # the third-party connectors
 ```
 

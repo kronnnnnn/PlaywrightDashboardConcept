@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Catalog } from "./catalog.js";
+import { describeWhen } from "./engine.js";
 import { mermaidCar, mermaidTrain, svgTrain, yardSlots } from "./diagram.js";
 import { CATEGORIES, categoryOf, systemName } from "./systems.js";
 import { CSS_PALETTE, trainSvg } from "./graphics.js";
@@ -57,9 +58,13 @@ export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live:
           return { system, status: "design", slot: slots[system] ?? 0 };
         }), result: "design" }, CSS_PALETTE).replace("<svg ", '<svg class="train-strip" '),
     mermaid: mermaidTrain(t, catalog),
-    cars: t.cars.map((tc) => {
+    cars: [...t.cars, ...t.finally].map((tc, i) => {
       const car = catalog.cars.get(tc.use)?.spec;
       return {
+        group: tc.group,
+        optional: tc.optional || undefined,
+        when: tc.when ? describeWhen(tc.when) : undefined,
+        cleanup: i >= t.cars.length || undefined,
         alias: aliasOf(tc),
         car: tc.use,
         system: car?.system ?? "?",

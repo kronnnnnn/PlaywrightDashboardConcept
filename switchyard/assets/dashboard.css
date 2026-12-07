@@ -257,6 +257,25 @@ svg.rail .coupling.st-broken .bar, svg.rail .coupling.st-broken .knuckle { strok
 svg.rail .coupling.st-broken .bar { stroke-dasharray: 4 3; }
 svg.rail .coupling.st-skipped .bar { stroke-dasharray: 2 4; }
 svg.rail .carry { font-size: 10.5px; text-anchor: middle; fill: var(--text-secondary); }
+/* Train shapes: parallel groups, optional, conditions, cleanup. */
+svg.rail .link { fill: none; }
+svg.rail .group-box { fill: var(--plane); fill-opacity: .55; stroke: var(--axis); stroke-width: 1.2; stroke-dasharray: 3 4; }
+svg.rail .group-label, svg.rail .finally-label { font-size: 10.5px; font-weight: 600; fill: var(--text-secondary); text-anchor: middle; letter-spacing: .02em; }
+svg.rail .finally-label { text-anchor: start; }
+svg.rail .finally-line { stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 2 5; }
+svg.rail .car.optional .body { stroke-dasharray: 7 4; }
+svg.rail .car.cleanup .body { fill: var(--plane); }
+svg.rail .car.st-skipped.benign .body { opacity: .9; }
+svg.rail .coupling.to-cleanup .bar { stroke-dasharray: 2 4; }
+svg.rail .link.seq { stroke-width: 1.5; }
+svg.rail .link.to-cleanup { stroke-dasharray: 2 5; }
+svg.rail .tag rect { fill: var(--surface-1); stroke: var(--axis); stroke-width: 1; }
+svg.rail .tag text { font-size: 10px; text-anchor: middle; fill: var(--text-secondary); }
+svg.rail .tag-when rect { stroke: var(--series-4); }
+svg.rail .tag-when text { fill: var(--text-primary); }
+svg.rail .tag-optional rect { stroke-dasharray: 3 2; }
+svg.rail .tag-cleanup rect { fill: var(--plane); }
+svg.rail .tag-skip text { font-style: italic; }
 svg.rail .callback .cb { stroke: var(--series-4); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
 svg.rail .callback .hit-line { stroke: transparent; stroke-width: 14; fill: none; }
 svg.rail .callback.st-skipped .cb { opacity: .45; }
@@ -320,6 +339,10 @@ table.health th { text-transform: uppercase; font-size: 11.5px; letter-spacing: 
 .tname { font-weight: 600; color: var(--accent); text-decoration: none; }
 .tname:hover { text-decoration: underline; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tag-shape { margin-left: 6px; font-size: 11px; }
+.tag-when { border-color: var(--series-4); color: var(--text-primary); }
+.tag-optional { border-style: dashed; }
+.note { padding: 8px 10px; border-radius: 6px; background: var(--plane); color: var(--text-secondary); font-size: 12.5px; }
 .tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; font-size: 11.5px; line-height: 19px; color: var(--text-secondary); background: var(--surface-1); white-space: nowrap; font-weight: 500; }
 .tag-mcp { color: var(--accent); border-color: var(--accent); background: var(--accent-wash); }
 .tag-open { color: var(--serious); border-color: var(--serious); background: var(--serious-wash); }

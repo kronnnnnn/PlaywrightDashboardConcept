@@ -12,6 +12,16 @@
  *     -> failed:  the car's own action broke (any error but NotArrived)
  *     -> broken:  the handoff never arrived, or arrived wrong
  *
+ * Train shapes:
+ *   group     consecutive cars with the same group run at once (fan-out); the
+ *             next car waits for all of them (join)
+ *   optional  a car that may fail or break without failing the run
+ *   when      a condition on params / env / earlier outputs; false = skipped,
+ *             and the run is unaffected. A car that carries from a car skipped
+ *             this way (or from an optional car that went down) is skipped too.
+ *   finally   cleanup cars, run after the main line whatever happened to it;
+ *             their failures are reported but never change the status
+ *
  * The manifest is saved after every change so `run_status` is live.
  */
 import { randomBytes } from "node:crypto";
@@ -142,10 +152,13 @@ export async function runTrain(opts: RunOptions): Promise<Manifest> {
     couplings: [],
     callbacks: [],
   };
-  const save = async () => {
-    await saveManifest(dir, m);
-    opts.onUpdate?.(m);
-  };
+  // Parallel cars save at the same time: one write at a time, in order.
+  let saving: Promise<void> = Promise.resolve();
+  const save = () =>
+    (saving = saving.catch(() => {}).then(async () => {
+      await saveManifest(dir, m);
+      opts.onUpdate?.(m);
+    }));
   const finish = async (status: RunStatus, summary: string) => {
     m.status = status;
     m.summary = summary;
@@ -165,7 +178,7 @@ export async function runTrain(opts: RunOptions): Promise<Manifest> {
   if (problems.length) return finish("error", `train is invalid: ${problems.map((p) => `${p.path}: ${p.message}`).join("; ")}`);
   const { params, errors } = checkParams(train, opts.params ?? {});
   if (errors.length) return finish("error", errors.join("; "));
-  const specs = train.cars.map((tc) => catalog.cars.get(tc.use)!.spec);
+  const specs = [...train.cars, ...train.finally].map((tc) => catalog.cars.get(tc.use)!.spec);
   if (environment.read_only) {
     const bad = specs.filter((c) => c.side_effects !== "none").map((c) => c.car);
     if (bad.length) return finish("error", `"${opts.env}" is read_only and ${bad.join(", ")} change data`);
@@ -197,237 +210,339 @@ export async function runTrain(opts: RunOptions): Promise<Manifest> {
   const visits: Record<string, number> = {};
   const returns: Record<string, number> = {};
   const callbackInputs: Record<string, Record<string, unknown>> = {};
-  const aliases = train.cars.map(aliasOf);
+  const all = [...train.cars, ...train.finally];
+  const MAIN = train.cars.length;
+  const aliases = all.map(aliasOf);
+  /** Cars that did not produce outputs but must not hurt the run: a false `when`, an optional car down, a skip that follows from those. */
+  const benignDown = new Map<string, string>();
+  const optionalDown: string[] = [];
+  const cleanupFailed: string[] = [];
   let verdict: { status: RunStatus; summary: string } | undefined;
   await save();
 
-  try {
-    let i = 0;
-    while (i < train.cars.length) {
-      const tc = train.cars[i];
-      const car = specs[i];
-      const alias = aliases[i];
-      const visit = (visits[alias] = (visits[alias] ?? 0) + 1);
-      const adapter = getAdapter(car.adapter)!;
-      const rec: CarRecord = { alias, visit, car: car.car, system: car.system, status: "running", attempts: 0, inputs: {}, outputs: {}, steps: [], artifacts: [] };
-      m.cars.push(rec);
+  type Outcome = { result: "passed" | "failed" | "broken" | "skipped"; benign: boolean; reason: string; rec: CarRecord; emitted?: { name: string; payload: Record<string, unknown> } };
 
-      // Inputs: defaults, with, carry, callback.
-      const inputs: Record<string, unknown> = {};
-      for (const [k, f] of Object.entries(car.inputs)) if (f.default !== undefined) inputs[k] = f.default;
-      const baseScope: Scope = { params, env: environment.vars, run };
-      let coupling: CouplingRecord | undefined;
-      try {
-        Object.assign(inputs, resolve(tc.with, baseScope) as Record<string, unknown>);
-        if (tc.couple) {
-          const carried = resolve(tc.couple.carry, { ...baseScope, cars: outputs }) as Record<string, unknown>;
-          Object.assign(inputs, carried);
-          const from = [...new Set(Object.values(tc.couple.carry).flatMap((v) => [...v.matchAll(/cars\.([a-z0-9_]+)\./g)].map((x) => x[1])))];
-          coupling = { from, to: alias, visit, carried: redact(carried, car.inputs), held: null, attempts: 0, waited_ms: 0 };
-          m.couplings.push(coupling);
-        }
-      } catch (e) {
-        // A missing upstream value: the handoff it depends on never happened.
-        rec.status = "skipped";
-        rec.error = plain((e as Error).message);
-        verdict ??= { status: "broken", summary: `${alias} could not couple: ${rec.error}` };
-        await save();
-        i++;
-        continue;
-      }
-      if (callbackInputs[alias]) {
-        Object.assign(inputs, callbackInputs[alias]);
-        delete callbackInputs[alias];
-      }
-      for (const [k, f] of Object.entries(car.inputs)) {
-        if (f.required && inputs[k] === undefined) throw new ConfigError(`${alias}: required input "${k}" has no value`);
-      }
-      rec.inputs = redact(inputs, car.inputs);
-      const config = resolve(car.config, { inputs, env: environment.vars, secret, run }) as Record<string, unknown>;
-
-      // Attempts.
-      const wait = tc.couple?.wait;
-      const started = Date.now();
-      const deadline = wait ? started + wait.timeout_s * 1000 : 0;
-      let interval = (wait?.interval_s ?? 0) * 1000;
-      let transientLeft = car.retries;
-      rec.started_at = now();
-      let result: "passed" | "failed" | "broken" = "failed";
-      let reason = "";
-      let emitted: { name: string; payload: Record<string, unknown> } | undefined;
+  /** Runs car `i` of `all` once (attempts and waits included). Never decides the verdict. */
+  const runCar = async (i: number): Promise<Outcome> => {
+    const tc = all[i];
+    const car = specs[i];
+    const alias = aliases[i];
+    const cleanup = i >= MAIN;
+    const visit = (visits[alias] = (visits[alias] ?? 0) + 1);
+    const adapter = getAdapter(car.adapter)!;
+    const rec: CarRecord = { alias, visit, car: car.car, system: car.system, status: "running", attempts: 0, inputs: {}, outputs: {}, steps: [], artifacts: [] };
+    if (tc.group) rec.group = tc.group;
+    if (tc.optional) rec.optional = true;
+    if (cleanup) rec.cleanup = true;
+    if (tc.when) rec.when = describeWhen(tc.when);
+    m.cars.push(rec);
+    const skip = async (reason: string, benign: boolean): Promise<Outcome> => {
+      rec.status = "skipped";
+      if (benign) rec.skip_reason = reason;
+      else rec.error = reason;
       await save();
+      return { result: "skipped", benign, reason, rec };
+    };
 
-      for (;;) {
-        rec.attempts++;
-        if (coupling) coupling.attempts = rec.attempts;
-        const steps: StepRecord[] = [];
-        const artifacts: string[] = [];
-        emitted = undefined;
-        const ac = new AbortController();
-        const artifactsDir = resolvePath(catalog.root, catalog.yard.artifacts_dir, runId, `${alias}-${visit}-${rec.attempts}`);
-        const ctx: CarContext = {
-          runId,
-          env: opts.env,
-          runStartedAt: m.started_at,
-          vars: environment.vars,
-          car,
-          alias,
-          visit,
-          yardRoot: catalog.root,
-          artifactsDir,
-          signal: ac.signal,
-          log: (s) => log(`  ${alias}: ${s}`),
-          async step(id, fn, note) {
-            const s: StepRecord = { id, status: "passed", started_at: now(), note };
-            steps.push(s);
-            const t0 = Date.now();
-            try {
-              return await fn();
-            } catch (e) {
-              s.status = "failed";
-              s.note = [note, plain((e as Error).message)].filter(Boolean).join(" — ").slice(0, 500);
-              throw e;
-            } finally {
-              s.duration_ms = Date.now() - t0;
-            }
-          },
-          emit(name, payload = {}) {
-            if (!(name in car.signals)) throw new Error(`${car.car} emitted undeclared signal "${name}"`);
-            emitted = { name, payload };
-          },
-          artifact: (p) => void artifacts.push(p),
-          shared,
-          onDispose: (fn) => void disposers.push(fn),
-        };
-        let timer: NodeJS.Timeout | undefined;
-        try {
-          const out = await Promise.race([
-            adapter.run(ctx, config, inputs),
-            new Promise<never>((_, rej) => {
-              timer = setTimeout(() => {
-                ac.abort();
-                rej(new Error(`timed out after ${car.timeout_s} s`));
-              }, car.timeout_s * 1000);
-            }),
-          ]);
-          clearTimeout(timer);
-          const missing = Object.entries(car.outputs).filter(([k, f]) => f.required && out[k] === undefined).map(([k]) => k);
-          if (missing.length) throw new Error(`did not produce required output ${missing.join(", ")}`);
-          // A routed signal hands the train back: expectations are about the forward path, so they wait for the next visit.
-          const routed = (emitted as { name: string } | undefined) && tc.callbacks.some((c) => c.on === (emitted as unknown as { name: string }).name);
-          const unmet = routed ? [] : ((tc.couple?.expect ?? []).map((e) => checkExpectation(out, e)).filter(Boolean) as string[]);
-          if (unmet.length) throw new NotArrived(`expectation not met: ${unmet.join("; ")}`);
-          outputs[alias] = out;
-          rec.outputs = redact(out, car.outputs);
-          result = "passed";
-        } catch (e) {
-          clearTimeout(timer);
-          ac.abort();
-          reason = plain((e as Error).message);
-          // By class, or by name so a car module need not import the engine.
-          if (e instanceof NotArrived || (e as Error)?.name === "NotArrived") {
-            if (wait && Date.now() + interval < deadline) {
-              log(`  ${alias}: not yet (${reason}); retry in ${(interval / 1000).toFixed(1)} s`);
-              rec.steps = finishSteps(car, steps);
-              rec.artifacts.push(...artifacts);
-              await save();
-              await sleep(interval);
-              interval = Math.min(interval * wait.backoff, wait.max_interval_s * 1000);
-              continue;
-            }
-            result = "broken";
-            if (wait) reason = `${reason} (waited ${Math.round((Date.now() - started) / 1000)} s)`;
-          } else if (transientLeft > 0) {
-            transientLeft--;
-            log(`  ${alias}: error (${reason}); retrying`);
+    const baseScope: Scope = { params, env: environment.vars, run };
+    if (tc.when) {
+      const why = checkExpectation({ params, env: environment.vars, cars: outputs } as Record<string, unknown>, tc.when);
+      if (why) {
+        log(`skip ${alias}: condition (${why})`);
+        return skip(`condition not met: ${why}`, true);
+      }
+    }
+    const from = [...new Set(Object.values(tc.couple?.carry ?? {}).flatMap((v) => [...v.matchAll(/cars\.([a-z0-9_]+)\./g)].map((x) => x[1])))];
+    const downFrom = from.find((a) => benignDown.has(a) || (cleanup && !outputs[a]));
+    if (downFrom) {
+      const why = cleanup ? `nothing to clean up: ${downFrom} produced nothing` : `${downFrom} ${benignDown.get(downFrom)}`;
+      log(`skip ${alias}: ${why}`);
+      return skip(why, true);
+    }
+
+    // Inputs: defaults, with, carry, callback.
+    const inputs: Record<string, unknown> = {};
+    for (const [k, f] of Object.entries(car.inputs)) if (f.default !== undefined) inputs[k] = f.default;
+    let coupling: CouplingRecord | undefined;
+    try {
+      Object.assign(inputs, resolve(tc.with, baseScope) as Record<string, unknown>);
+      if (tc.couple) {
+        const carried = resolve(tc.couple.carry, { ...baseScope, cars: outputs }) as Record<string, unknown>;
+        Object.assign(inputs, carried);
+        coupling = { from, to: alias, visit, carried: redact(carried, car.inputs), held: null, attempts: 0, waited_ms: 0 };
+        m.couplings.push(coupling);
+      }
+    } catch (e) {
+      // A missing upstream value: the handoff it depends on never happened.
+      return skip(plain((e as Error).message), false);
+    }
+    if (callbackInputs[alias]) {
+      Object.assign(inputs, callbackInputs[alias]);
+      delete callbackInputs[alias];
+    }
+    for (const [k, f] of Object.entries(car.inputs)) {
+      if (f.required && inputs[k] === undefined) throw new ConfigError(`${alias}: required input "${k}" has no value`);
+    }
+    rec.inputs = redact(inputs, car.inputs);
+    const config = resolve(car.config, { inputs, env: environment.vars, secret, run }) as Record<string, unknown>;
+
+    // Attempts.
+    const wait = tc.couple?.wait;
+    const started = Date.now();
+    const deadline = wait ? started + wait.timeout_s * 1000 : 0;
+    let interval = (wait?.interval_s ?? 0) * 1000;
+    let transientLeft = car.retries;
+    rec.started_at = now();
+    let result: "passed" | "failed" | "broken" = "failed";
+    let reason = "";
+    let emitted: { name: string; payload: Record<string, unknown> } | undefined;
+    await save();
+
+    for (;;) {
+      rec.attempts++;
+      if (coupling) coupling.attempts = rec.attempts;
+      const steps: StepRecord[] = [];
+      const artifacts: string[] = [];
+      emitted = undefined;
+      const ac = new AbortController();
+      const artifactsDir = resolvePath(catalog.root, catalog.yard.artifacts_dir, runId, `${alias}-${visit}-${rec.attempts}`);
+      const ctx: CarContext = {
+        runId,
+        env: opts.env,
+        runStartedAt: m.started_at,
+        vars: environment.vars,
+        car,
+        alias,
+        visit,
+        yardRoot: catalog.root,
+        artifactsDir,
+        signal: ac.signal,
+        log: (s) => log(`  ${alias}: ${s}`),
+        async step(id, fn, note) {
+          const s: StepRecord = { id, status: "passed", started_at: now(), note };
+          steps.push(s);
+          const t0 = Date.now();
+          try {
+            return await fn();
+          } catch (e) {
+            s.status = "failed";
+            s.note = [note, plain((e as Error).message)].filter(Boolean).join(" — ").slice(0, 500);
+            throw e;
+          } finally {
+            s.duration_ms = Date.now() - t0;
+          }
+        },
+        emit(name, payload = {}) {
+          if (!(name in car.signals)) throw new Error(`${car.car} emitted undeclared signal "${name}"`);
+          emitted = { name, payload };
+        },
+        artifact: (p) => void artifacts.push(p),
+        shared,
+        onDispose: (fn) => void disposers.push(fn),
+      };
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        const out = await Promise.race([
+          adapter.run(ctx, config, inputs),
+          new Promise<never>((_, rej) => {
+            timer = setTimeout(() => {
+              ac.abort();
+              rej(new Error(`timed out after ${car.timeout_s} s`));
+            }, car.timeout_s * 1000);
+          }),
+        ]);
+        clearTimeout(timer);
+        const missing = Object.entries(car.outputs).filter(([k, f]) => f.required && out[k] === undefined).map(([k]) => k);
+        if (missing.length) throw new Error(`did not produce required output ${missing.join(", ")}`);
+        // A routed signal hands the train back: expectations are about the forward path, so they wait for the next visit.
+        const sigName = (emitted as { name: string } | undefined)?.name;
+        const routed = sigName !== undefined && tc.callbacks.some((c) => c.on === sigName);
+        const unmet = routed ? [] : ((tc.couple?.expect ?? []).map((e) => checkExpectation(out, e)).filter(Boolean) as string[]);
+        if (unmet.length) throw new NotArrived(`expectation not met: ${unmet.join("; ")}`);
+        outputs[alias] = out;
+        rec.outputs = redact(out, car.outputs);
+        result = "passed";
+      } catch (e) {
+        clearTimeout(timer);
+        ac.abort();
+        reason = plain((e as Error).message);
+        // By class, or by name so a car module need not import the engine.
+        if (e instanceof NotArrived || (e as Error)?.name === "NotArrived") {
+          if (wait && Date.now() + interval < deadline) {
+            log(`  ${alias}: not yet (${reason}); retry in ${(interval / 1000).toFixed(1)} s`);
             rec.steps = finishSteps(car, steps);
             rec.artifacts.push(...artifacts);
-            continue;
-          } else {
-            result = "failed";
-          }
-        }
-        rec.steps = finishSteps(car, steps);
-        rec.artifacts.push(...artifacts);
-        break;
-      }
-
-      rec.duration_ms = Date.now() - started;
-      if (coupling) {
-        coupling.waited_ms = rec.duration_ms;
-        // The handoff broke only when the value never arrived. A car that failed on its own
-        // (a locator, a 500) received what it was handed: that is the car's failure, not the coupling's.
-        coupling.held = result !== "broken";
-        if (result === "broken") coupling.reason = reason;
-      }
-
-      if (result === "passed") {
-        rec.status = "passed";
-        log(`ok ${alias}${visit > 1 ? ` (visit ${visit})` : ""} ${rec.duration_ms} ms`);
-        // emitted is set inside ctx.emit (a closure), which TypeScript cannot see.
-        const sig = emitted as { name: string; payload: Record<string, unknown> } | undefined;
-        if (sig) {
-          rec.signal = { name: sig.name, payload: redact(sig.payload, car.signals[sig.name].payload) };
-          const cb = tc.callbacks.find((c) => c.on === sig.name);
-          if (cb) {
-            const key = `${alias}:${cb.on}`;
-            const n = (returns[key] = (returns[key] ?? 0) + 1);
-            const cbRec: CallbackRecord = { from: alias, signal: cb.on, return_to: cb.return_to, n, carried: {}, at: now(), honoured: n <= cb.max_returns };
-            m.callbacks.push(cbRec);
-            if (!cbRec.honoured) {
-              verdict = { status: "broken", summary: `callback limit: ${alias} signalled ${cb.on} ${n} times (max ${cb.max_returns})` };
-              await save();
-              break;
-            }
-            const carried = resolve(cb.carry, { params, env: environment.vars, run, cars: outputs, signal: sig.payload }) as Record<string, unknown>;
-            const target = aliases.indexOf(cb.return_to);
-            cbRec.carried = redact(carried, specs[target].inputs);
-            callbackInputs[cb.return_to] = carried;
-            log(`callback ${alias} --${cb.on}--> ${cb.return_to} (${n}/${cb.max_returns})`);
             await save();
-            i = target;
+            await sleep(interval);
+            interval = Math.min(interval * wait.backoff, wait.max_interval_s * 1000);
             continue;
           }
-          log(`  ${alias}: signal ${sig.name} (no callback routes it)`);
-        }
-        await save();
-        i++;
-        continue;
-      }
-
-      rec.status = "failed";
-      rec.error = reason;
-      if (result === "broken") {
-        verdict ??= { status: "broken", summary: `coupling broke into ${alias} (${car.car}): ${reason}` };
-        await save();
-        if (tc.couple?.on_break === "continue") {
-          i++;
+          result = "broken";
+          if (wait) reason = `${reason} (waited ${Math.round((Date.now() - started) / 1000)} s)`;
+        } else if (transientLeft > 0) {
+          transientLeft--;
+          log(`  ${alias}: error (${reason}); retrying`);
+          rec.steps = finishSteps(car, steps);
+          rec.artifacts.push(...artifacts);
           continue;
+        } else {
+          result = "failed";
         }
-      } else {
-        verdict ??= { status: "failed", summary: `${alias} (${car.car}) failed: ${reason}` };
-        await save();
       }
+      rec.steps = finishSteps(car, steps);
+      rec.artifacts.push(...artifacts);
       break;
     }
-    // Anything never reached is skipped, so the dashboard shows the whole train.
-    for (const [j, a] of aliases.entries()) {
-      if (!m.cars.some((c) => c.alias === a)) {
-        m.cars.push({ alias: a, visit: 1, car: specs[j].car, system: specs[j].system, status: "skipped", attempts: 0, inputs: {}, outputs: {}, steps: [], artifacts: [] });
+
+    rec.duration_ms = Date.now() - started;
+    if (coupling) {
+      coupling.waited_ms = rec.duration_ms;
+      // The handoff broke only when the value never arrived. A car that failed on its own
+      // (a locator, a 500) received what it was handed: that is the car's failure, not the coupling's.
+      coupling.held = result !== "broken";
+      if (result === "broken") coupling.reason = reason;
+    }
+    rec.status = result === "passed" ? "passed" : "failed";
+    if (result !== "passed") rec.error = reason;
+    if (result === "passed") log(`ok ${alias}${visit > 1 ? ` (visit ${visit})` : ""} ${rec.duration_ms} ms`);
+    await save();
+    return { result, benign: false, reason, rec, emitted };
+  };
+
+  /** What one finished car means for the main line: carry on, jump back (callback) or stop. */
+  const judge = async (i: number, o: Outcome): Promise<"next" | "stop" | number> => {
+    const tc = all[i];
+    const alias = aliases[i];
+    if (o.result === "skipped") {
+      if (o.benign) {
+        benignDown.set(alias, "was skipped");
+        return "next";
       }
+      verdict ??= { status: "broken", summary: `${alias} could not couple: ${o.reason}` };
+      return "next";
+    }
+    if (o.result !== "passed" && tc.optional) {
+      optionalDown.push(alias);
+      benignDown.set(alias, `is optional and ${o.result === "broken" ? "broke" : "failed"}`);
+      log(`  ${alias}: optional, ${o.result} (${o.reason}); the run goes on`);
+      return "next";
+    }
+    if (o.result === "passed") {
+      const sig = o.emitted;
+      if (!sig) return "next";
+      o.rec.signal = { name: sig.name, payload: redact(sig.payload, specs[i].signals[sig.name].payload) };
+      const cb = tc.callbacks.find((c) => c.on === sig.name);
+      if (!cb) {
+        log(`  ${alias}: signal ${sig.name} (no callback routes it)`);
+        await save();
+        return "next";
+      }
+      const key = `${alias}:${cb.on}`;
+      const n = (returns[key] = (returns[key] ?? 0) + 1);
+      const cbRec: CallbackRecord = { from: alias, signal: cb.on, return_to: cb.return_to, n, carried: {}, at: now(), honoured: n <= cb.max_returns };
+      m.callbacks.push(cbRec);
+      if (!cbRec.honoured) {
+        verdict = { status: "broken", summary: `callback limit: ${alias} signalled ${cb.on} ${n} times (max ${cb.max_returns})` };
+        await save();
+        return "stop";
+      }
+      const carried = resolve(cb.carry, { params, env: environment.vars, run, cars: outputs, signal: sig.payload }) as Record<string, unknown>;
+      const target = aliases.indexOf(cb.return_to);
+      cbRec.carried = redact(carried, specs[target].inputs);
+      callbackInputs[cb.return_to] = carried;
+      log(`callback ${alias} --${cb.on}--> ${cb.return_to} (${n}/${cb.max_returns})`);
+      await save();
+      return target;
+    }
+    if (o.result === "broken") {
+      verdict ??= { status: "broken", summary: `coupling broke into ${alias} (${specs[i].car}): ${o.reason}` };
+      return tc.couple?.on_break === "continue" ? "next" : "stop";
+    }
+    verdict ??= { status: "failed", summary: `${alias} (${specs[i].car}) failed: ${o.reason}` };
+    return "stop";
+  };
+
+  try {
+    let i = 0;
+    while (i < MAIN) {
+      // A group: this car and the consecutive ones with the same group leave together.
+      let last = i;
+      const g = all[i].group;
+      if (g) while (last + 1 < MAIN && all[last + 1].group === g) last++;
+      const idx = Array.from({ length: last - i + 1 }, (_, k) => i + k);
+      if (idx.length > 1) log(`fan out ${g}: ${idx.map((k) => aliases[k]).join(", ")}`);
+      const settled = await Promise.allSettled(idx.map((k) => runCar(k)));
+      const thrown = settled.find((s) => s.status === "rejected") as PromiseRejectedResult | undefined;
+      if (thrown) throw thrown.reason;
+      let stop = false;
+      let jump: number | undefined;
+      for (const [n, s] of settled.entries()) {
+        const next = await judge(idx[n], (s as PromiseFulfilledResult<Outcome>).value);
+        if (next === "stop") stop = true;
+        else if (typeof next === "number") jump = next;
+      }
+      if (idx.length > 1) log(`join ${g}`);
+      if (stop) break;
+      i = jump ?? last + 1;
     }
   } catch (e) {
     const msg = plain((e as Error).message);
     for (const c of m.cars) if (c.status === "running") Object.assign(c, { status: "failed", error: msg });
     verdict = { status: "error", summary: e instanceof TemplateError || e instanceof ConfigError ? msg : `engine: ${msg}` };
+  }
+  // Anything on the main line never reached is skipped, so the dashboard shows the whole train.
+  for (let j = 0; j < MAIN; j++) {
+    const a = aliases[j];
+    if (!m.cars.some((c) => c.alias === a)) {
+      const r: CarRecord = { alias: a, visit: 1, car: specs[j].car, system: specs[j].system, status: "skipped", attempts: 0, inputs: {}, outputs: {}, steps: [], artifacts: [] };
+      if (all[j].group) r.group = all[j].group;
+      if (all[j].optional) r.optional = true;
+      if (all[j].when) r.when = describeWhen(all[j].when!);
+      m.cars.push(r);
+    }
+  }
+
+  // Cleanup: always, in order, before the disposers close browsers and connections.
+  try {
+    for (let i = MAIN; i < all.length; i++) {
+      try {
+        const o = await runCar(i);
+        if (o.result === "skipped" && !o.benign) {
+          o.rec.skip_reason = `nothing to clean up: ${o.reason}`;
+          delete o.rec.error;
+        } else if (o.result === "failed" || o.result === "broken") {
+          cleanupFailed.push(aliases[i]);
+        }
+      } catch (e) {
+        const msg = plain((e as Error).message);
+        for (const c of m.cars) if (c.status === "running") Object.assign(c, { status: "failed", error: msg });
+        cleanupFailed.push(aliases[i]);
+      }
+    }
   } finally {
     for (const d of disposers.reverse()) await Promise.resolve(d()).catch(() => {});
   }
 
-  if (verdict) return finish(verdict.status, verdict.summary);
+  const notes = [
+    ...optionalDown.map((a) => `optional ${a} did not pass`),
+    ...(cleanupFailed.length ? [`cleanup ${cleanupFailed.join(", ")} failed`] : []),
+  ];
+  const tail = notes.length ? `; ${notes.join("; ")}` : "";
+  if (verdict) return finish(verdict.status, verdict.summary + tail);
   const held = m.couplings.filter((c) => c.held).length;
   const cbs = m.callbacks.length ? `, ${m.callbacks.length} callback${m.callbacks.length > 1 ? "s" : ""}` : "";
-  return finish("passed", `${held}/${m.couplings.length} couplings held${cbs}`);
+  const skipped = m.cars.filter((c) => c.skip_reason && !c.cleanup).length;
+  return finish("passed", `${held}/${m.couplings.length} couplings held${cbs}${skipped ? `, ${skipped} skipped by condition` : ""}${tail}`);
+}
+
+/** A condition as one line of text. */
+export function describeWhen(e: Expectation): string {
+  if (e.exists !== undefined) return `${e.path} ${e.exists ? "exists" : "does not exist"}`;
+  if (e.equals !== undefined) return `${e.path} is ${JSON.stringify(e.equals)}`;
+  if (e.not_equals !== undefined) return `${e.path} is not ${JSON.stringify(e.not_equals)}`;
+  if (e.one_of) return `${e.path} is one of ${e.one_of.map((v) => JSON.stringify(v)).join(", ")}`;
+  if (e.matches) return `${e.path} matches /${e.matches}/`;
+  return e.path;
 }
 
 /** Declared steps the adapter never reported show as "unreported", in declared order. */

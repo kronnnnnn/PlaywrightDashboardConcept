@@ -11,7 +11,8 @@
  */
 import type { Catalog } from "./catalog.js";
 import { refs } from "./expr.js";
-import type { CarSpec, CarStep, Manifest, TrainSpec } from "./schema.js";
+import type { CarSpec, CarStep, Manifest, TrainCar, TrainSpec } from "./schema.js";
+import { describeWhen } from "./engine.js";
 import { aliasOf, stepsOf } from "./validate.js";
 import { CSS_PALETTE, cabooseGroup, carGroup, locomotiveGroup } from "./graphics.js";
 import { FIXED_SLOTS, systemSlots } from "./systems.js";
@@ -22,32 +23,57 @@ interface Placed {
   car: CarSpec | undefined;
   use: string;
   steps: CarStep[];
+  tc: TrainCar;
+  /** Column on the rail: a parallel group shares one; cleanup cars come after the main line. */
+  col: number;
+  /** Position inside the column (0 for a lone car). */
+  row: number;
+  cleanup: boolean;
 }
 
-function place(train: TrainSpec, catalog: Catalog): Placed[] {
-  return train.cars.map((tc, index) => {
+/** Every car of the train, main line then cleanup, with its column and row. */
+export function place(train: TrainSpec, catalog: Catalog): Placed[] {
+  const all = [...train.cars, ...train.finally];
+  const out: Placed[] = [];
+  let col = -1;
+  all.forEach((tc, index) => {
+    const cleanup = index >= train.cars.length;
+    const prev = all[index - 1];
+    const sameGroup = !cleanup && index > 0 && !!tc.group && prev.group === tc.group && index < train.cars.length;
+    if (!sameGroup) col++;
+    const row = sameGroup ? out[index - 1].row + 1 : 0;
     const car = catalog.cars.get(tc.use)?.spec;
-    return { alias: aliasOf(tc), index, car, use: tc.use, steps: car ? stepsOf(car) : [{ id: "missing", name: `missing car ${tc.use}`, kind: "action", emits: [], optional: false }] };
+    out.push({ alias: aliasOf(tc), index, car, use: tc.use, tc, col, row, cleanup, steps: car ? stepsOf(car) : [{ id: "missing", name: `missing car ${tc.use}`, kind: "action", emits: [], optional: false }] });
   });
+  return out;
 }
 
-/** Which earlier cars a car's coupling reads from, and the input names carried. */
-function handoffs(train: TrainSpec): { from: string; to: string; keys: string[] }[] {
+/** Which earlier cars a car's coupling reads from, and the input names carried. A car with nothing carried follows the column before it. */
+function handoffs(train: TrainSpec, cars: Placed[]): { from: string; to: string; keys: string[] }[] {
   const out: { from: string; to: string; keys: string[] }[] = [];
-  train.cars.forEach((tc, i) => {
-    if (i === 0) return;
-    const to = aliasOf(tc);
+  for (const c of cars) {
+    if (c.col === 0) continue;
     const bySource = new Map<string, string[]>();
-    for (const [k, v] of Object.entries(tc.couple?.carry ?? {})) {
+    for (const [k, v] of Object.entries(c.tc.couple?.carry ?? {})) {
       for (const r of refs(v)) {
         const [, a] = r.split(".");
         bySource.set(a, [...(bySource.get(a) ?? []), k]);
       }
     }
-    if (!bySource.size) out.push({ from: aliasOf(train.cars[i - 1]), to, keys: [] });
-    for (const [from, keys] of bySource) out.push({ from, to, keys });
-  });
+    if (!bySource.size) for (const p of cars.filter((o) => o.col === c.col - 1)) out.push({ from: p.alias, to: c.alias, keys: [] });
+    for (const [from, keys] of bySource) out.push({ from, to: c.alias, keys });
+  }
   return out;
+}
+
+/** The train-shape flags of a car as short labels: parallel, optional, the condition, cleanup. */
+export function shapeTags(tc: TrainCar, cleanup = false): string[] {
+  const t: string[] = [];
+  if (tc.group) t.push(`⇉ ${tc.group}`);
+  if (tc.optional) t.push("optional");
+  if (tc.when) t.push(`if ${describeWhen(tc.when)}`);
+  if (cleanup) t.push("cleanup");
+  return t;
 }
 
 // ── Mermaid ────────────────────────────────────────────────────────────────
@@ -74,33 +100,57 @@ function mNode(id: string, s: CarStep): string {
 export function mermaidTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest): string {
   const cars = place(train, catalog);
   const L: string[] = ["flowchart LR", `  entry(["Inbound: schedule / CI / MCP request"])`];
-  for (const c of cars) {
-    const title = `${c.alias} · ${c.use}${c.car ? ` (${c.car.system})` : ""}`;
-    L.push(`  subgraph ${c.alias}["${mq(title)}"]`, "    direction TB");
-    c.steps.forEach((s) => L.push(`    ${mNode(nid(c.alias, s.id), s)}`));
-    for (let j = 1; j < c.steps.length; j++) L.push(`    ${nid(c.alias, c.steps[j - 1].id)} --> ${nid(c.alias, c.steps[j].id)}`);
-    L.push("  end");
+  const sub = (c: Placed, pad: string) => {
+    const tags = shapeTags(c.tc).filter((x) => !x.startsWith("⇉"));
+    const title = `${c.alias} · ${c.use}${c.car ? ` (${c.car.system})` : ""}${tags.length ? ` · ${tags.join(" · ")}` : ""}`;
+    L.push(`${pad}subgraph ${c.alias}["${mq(title)}"]`, `${pad}  direction TB`);
+    c.steps.forEach((s) => L.push(`${pad}  ${mNode(nid(c.alias, s.id), s)}`));
+    for (let j = 1; j < c.steps.length; j++) L.push(`${pad}  ${nid(c.alias, c.steps[j - 1].id)} --> ${nid(c.alias, c.steps[j].id)}`);
+    L.push(`${pad}end`);
+  };
+  const cols = Math.max(...cars.map((c) => c.col)) + 1;
+  for (let k = 0; k < cols; k++) {
+    const members = cars.filter((c) => c.col === k);
+    if (members.length > 1) {
+      L.push(`  subgraph grp_${members[0].tc.group}["${mq(`parallel: ${members[0].tc.group}`)}"]`, "    direction TB");
+      members.forEach((c) => sub(c, "    "));
+      L.push("  end");
+    } else if (members[0].cleanup && members[0].index === train.cars.length) {
+      L.push(`  subgraph finally_["finally: always runs"]`, "    direction LR");
+      cars.filter((c) => c.cleanup).forEach((c) => sub(c, "    "));
+      L.push("  end");
+    } else if (!members[0].cleanup) sub(members[0], "  ");
   }
   const first = (a: string) => nid(a, cars.find((c) => c.alias === a)!.steps[0].id);
   const last = (a: string) => {
     const c = cars.find((x) => x.alias === a)!;
     return nid(a, c.steps[c.steps.length - 1].id);
   };
-  L.push(`  entry --> ${first(cars[0].alias)}`);
-  for (const h of handoffs(train)) {
+  for (const c of cars.filter((x) => x.col === 0)) L.push(`  entry --> ${first(c.alias)}`);
+  for (const h of handoffs(train, cars)) {
     const label = h.keys.length ? `handoff: ${h.keys.join(", ")}` : "then";
-    const wait = train.cars.find((tc) => aliasOf(tc) === h.to)?.couple?.wait;
-    L.push(`  ${last(h.from)} ==>|"${mq(label + (wait ? ` · wait ≤ ${wait.timeout_s}s` : ""))}"| ${first(h.to)}`);
+    const to = cars.find((c) => c.alias === h.to)!;
+    const wait = to.tc.couple?.wait;
+    const fromC = cars.find((c) => c.alias === h.from)!;
+    // Cleanup reads from the main line but runs after it: a dotted line, not a handoff on the rail.
+    if (to.cleanup && !fromC.cleanup && h.keys.length) L.push(`  ${last(h.from)} -.->|"${mq(`cleanup reads: ${h.keys.join(", ")}`)}"| ${first(h.to)}`);
+    else if (!(to.cleanup && !fromC.cleanup)) L.push(`  ${last(h.from)} ==>|"${mq(label + (wait ? ` · wait ≤ ${wait.timeout_s}s` : ""))}"| ${first(h.to)}`);
   }
-  train.cars.forEach((tc, i) => {
-    const c = cars[i];
-    for (const cb of tc.callbacks) {
+  for (const c of cars) {
+    for (const cb of c.tc.callbacks) {
       const step = c.steps.find((s) => s.emits.includes(cb.on)) ?? c.steps[c.steps.length - 1];
       const keys = Object.keys(cb.carry);
       L.push(`  ${nid(c.alias, step.id)} -.->|"${mq(`callback: ${cb.on} (max ${cb.max_returns})${keys.length ? ` · ${keys.join(", ")}` : ""}`)}"| ${first(cb.return_to)}`);
     }
-  });
-  L.push(`  exit(["Outbound: manifest + notify"])`, `  ${last(cars[cars.length - 1].alias)} --> exit`);
+  }
+  const mainEnd = cars.filter((c) => !c.cleanup && c.col === Math.max(...cars.filter((x) => !x.cleanup).map((x) => x.col)));
+  const cleanups = cars.filter((c) => c.cleanup);
+  L.push(`  exit(["Outbound: manifest + notify"])`);
+  if (cleanups.length) {
+    for (const c of mainEnd) L.push(`  ${last(c.alias)} -. "always" .-> ${first(cleanups[0].alias)}`);
+    for (let j = 1; j < cleanups.length; j++) L.push(`  ${last(cleanups[j - 1].alias)} --> ${first(cleanups[j].alias)}`);
+    L.push(`  ${last(cleanups[cleanups.length - 1].alias)} --> exit`);
+  } else for (const c of mainEnd) L.push(`  ${last(c.alias)} --> exit`);
 
   if (manifest) {
     L.push(
@@ -191,105 +241,178 @@ const STEP_H = 22;
 const HEAD_H = 46;
 const PAD_X = 108;
 
-/** The train as rail cars. With a manifest, every car, step, coupling and callback shows its status. */
+/** The train as rail cars. With a manifest, every car, step, coupling and callback shows its status.
+ *  Shapes: a parallel group stacks its cars in one column (the line forks into it and joins after it);
+ *  an optional car has a dashed outline; a condition is a tag on the car; cleanup cars stand after the
+ *  main line behind a "finally" divider. */
 export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest): string {
   const cars = place(train, catalog);
   const maxSteps = Math.max(...cars.map((c) => c.steps.length));
-  const carH = HEAD_H + maxSteps * STEP_H + 12;
-  const cbs = train.cars.flatMap((tc, i) => tc.callbacks.map((cb) => ({ cb, from: i, to: cars.findIndex((c) => c.alias === cb.return_to) })));
-  const top = 24 + cbs.length * 30;
-  const width = PAD_X * 2 + cars.length * CAR_W + (cars.length - 1) * GAP;
-  const height = top + carH + 70;
-  const x = (i: number) => PAD_X + i * (CAR_W + GAP);
-  const midY = top + carH / 2;
+  const anyTags = cars.some((c) => shapeTags(c.tc, c.cleanup).length || c.tc.group);
+  const TAG_H = anyTags ? 22 : 0;
+  const carH = HEAD_H + maxSteps * STEP_H + 12 + TAG_H;
+  const ROW_GAP = 30;
+  const cbs = cars.flatMap((c) => c.tc.callbacks.map((cb) => ({ cb, from: c.index, to: cars.findIndex((o) => o.alias === cb.return_to) })));
+  const top = 24 + cbs.length * 30 + (cars.some((c) => c.tc.group) ? 18 : 0) + (cars.some((c) => c.cleanup) ? 18 : 0);
+  const nCols = Math.max(...cars.map((c) => c.col)) + 1;
+  const rowsIn = (k: number) => cars.filter((c) => c.col === k).length;
+  const stackH = (n: number) => n * carH + (n - 1) * ROW_GAP;
+  const maxH = Math.max(...Array.from({ length: nCols }, (_, k) => stackH(rowsIn(k))));
+  const firstCleanupCol = cars.find((c) => c.cleanup)?.col ?? nCols;
+  const DIV = firstCleanupCol < nCols ? 40 : 0;
+  const colX = (k: number) => PAD_X + k * (CAR_W + GAP) + (k >= firstCleanupCol ? DIV : 0);
+  const width = colX(nCols - 1) + CAR_W + PAD_X;
+  const midY = top + maxH / 2;
+  const bottom = top + maxH;
+  const hand = handoffs(train, cars);
+  const longs = hand.filter((h) => {
+    const f = cars.find((c) => c.alias === h.from)!, to = cars.find((c) => c.alias === h.to)!;
+    return to.col !== f.col + 1;
+  });
+  const height = bottom + 52 + Math.max(0, longs.length - 1) * 18;
+  const posOf = (c: Placed) => ({ X: colX(c.col), Y: midY - stackH(rowsIn(c.col)) / 2 + c.row * (carH + ROW_GAP) });
   const P: string[] = [];
   P.push(`<svg class="rail" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(`Train ${train.train}: ${cars.map((c) => c.alias).join(" to ")}`)}" xmlns="http://www.w3.org/2000/svg">`);
 
   // Track.
-  P.push(`<line x1="16" y1="${top + carH + 22}" x2="${width - 16}" y2="${top + carH + 22}" class="track"/>`);
+  P.push(`<line x1="16" y1="${bottom + 22}" x2="${width - 16}" y2="${bottom + 22}" class="track"/>`);
 
   // Entry and exit.
   P.push(engine(6, midY, manifest ? manifest.trigger.kind : "", manifest ? `${manifest.trigger.kind} · ${manifest.trigger.by}` : "schedule · CI · MCP"));
   P.push(caboose(width - PAD_X + 6, midY, manifest?.status ?? "design", manifest ? manifest.status : "manifest · notify"));
-  P.push(`<line x1="${PAD_X - 6}" y1="${midY}" x2="${x(0)}" y2="${midY}" class="link"/>`);
-  P.push(`<line x1="${x(cars.length - 1) + CAR_W}" y1="${midY}" x2="${width - PAD_X + 6}" y2="${midY}" class="link"/>`);
+  const curve = (x1: number, y1: number, x2: number, y2: number) => (y1 === y2 ? `M${x1},${y1} H${x2}` : `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`);
+  for (const c of cars.filter((x) => x.col === 0)) {
+    const { Y } = posOf(c);
+    P.push(`<path d="${curve(PAD_X - 6, midY, colX(0), Y + carH / 2)}" class="link"/>`);
+  }
+  for (const c of cars.filter((x) => x.col === nCols - 1)) {
+    const { X, Y } = posOf(c);
+    P.push(`<path d="${curve(X + CAR_W, Y + carH / 2, width - PAD_X + 6, midY)}" class="link"/>`);
+  }
+
+  // Order: a car with no handoff from the column before it still runs after it. A thin link says so.
+  for (const c of cars) {
+    if (c.col === 0) continue;
+    const fed = hand.some((h) => h.to === c.alias && cars.find((o) => o.alias === h.from)!.col === c.col - 1);
+    if (fed) continue;
+    const { X, Y } = posOf(c);
+    for (const pc of cars.filter((o) => o.col === c.col - 1)) {
+      const pp = posOf(pc);
+      P.push(`<path d="${curve(pp.X + CAR_W, pp.Y + carH / 2, X, Y + carH / 2)}" class="link seq${c.cleanup && !pc.cleanup ? " to-cleanup" : ""}"><title>${esc(`${c.alias} runs after ${pc.alias}${c.cleanup ? " (cleanup: whatever happened)" : ""}`)}</title></path>`);
+    }
+  }
+
+  // Parallel groups: a bracket round the stack, "fork" and "join".
+  for (let k = 0; k < nCols; k++) {
+    const members = cars.filter((c) => c.col === k);
+    if (members.length < 2) continue;
+    const y0 = posOf(members[0]).Y - 10;
+    const y1 = posOf(members[members.length - 1]).Y + carH + 10;
+    const X = colX(k);
+    P.push(`<g class="group"><title>${esc(`Parallel group "${members[0].tc.group}": ${members.map((m) => m.alias).join(", ")} run at the same time; the next car waits for all of them`)}</title>`);
+    P.push(`<rect x="${X - 12}" y="${y0}" width="${CAR_W + 24}" height="${y1 - y0}" rx="10" class="group-box"/>`);
+    P.push(`<text x="${X + CAR_W / 2}" y="${y0 - 6}" class="group-label">⇉ parallel · ${esc(members[0].tc.group ?? "")}</text></g>`);
+  }
+
+  // The finally divider.
+  if (DIV) {
+    const dx = colX(firstCleanupCol) - GAP / 2 - DIV / 2;
+    P.push(`<g class="finally"><title>Cleanup cars: they run after the main line whatever happened to it, and never change the run's status</title>`);
+    P.push(`<line x1="${dx}" y1="${top - 22}" x2="${dx}" y2="${bottom + 14}" class="finally-line"/>`);
+    P.push(`<text x="${dx + 8}" y="${top - 12}" class="finally-label">finally · always runs</text></g>`);
+  }
 
   // Couplings.
-  for (const h of handoffs(train)) {
-    const fi = cars.findIndex((c) => c.alias === h.from);
-    const ti = cars.findIndex((c) => c.alias === h.to);
+  longs.forEach((h, k) => drawCoupling(h, k));
+  for (const h of hand) if (!longs.includes(h)) drawCoupling(h, -1);
+  function drawCoupling(h: { from: string; to: string; keys: string[] }, longIdx: number) {
+    const f = cars.find((c) => c.alias === h.from)!;
+    const to = cars.find((c) => c.alias === h.to)!;
     const rec = manifest ? [...manifest.couplings].reverse().find((c) => c.to === h.to) : undefined;
-    const st = !manifest ? "design" : !rec ? "skipped" : rec.held === null ? "running" : rec.held ? "passed" : "broken";
-    const tc = train.cars[ti];
-    const wait = tc.couple?.wait;
+    const tv = manifest ? latestVisit(manifest, h.to) : undefined;
+    const st = !manifest ? "design" : tv?.skip_reason ? "skipped" : !rec ? (h.keys.length ? "skipped" : tv && tv.status !== "skipped" ? "passed" : "skipped") : rec.held === null ? "running" : rec.held ? "passed" : "broken";
+    const wait = to.tc.couple?.wait;
     const tip = [
-      `Handoff ${h.from} → ${h.to}`,
+      `${to.cleanup && !f.cleanup ? "Cleanup reads" : "Handoff"} ${h.from} → ${h.to}`,
       h.keys.length ? `carries: ${h.keys.join(", ")}` : "carries nothing",
       wait ? `waits up to ${wait.timeout_s} s` : "no wait",
       rec ? `${STATUS_ICON[st]} ${st}${rec.attempts ? ` after ${rec.attempts} attempt(s), ${(rec.waited_ms / 1000).toFixed(1)} s` : ""}` : "",
-      rec?.reason ?? "",
+      rec?.reason ?? tv?.skip_reason ?? "",
     ].filter(Boolean).join("\n");
-    if (ti === fi + 1) {
-      const x1 = x(fi) + CAR_W;
-      const x2 = x(ti);
-      P.push(`<g class="coupling st-${st}"><title>${esc(tip)}</title>`);
-      P.push(`<rect x="${x1}" y="${midY - 22}" width="${GAP}" height="44" class="hit"/>`);
-      P.push(`<line x1="${x1}" y1="${midY}" x2="${x2 - 6}" y2="${midY}" class="bar"/>`);
-      P.push(`<path d="M${x2 - 8},${midY - 5} L${x2},${midY} L${x2 - 8},${midY + 5}" class="bar head"/>`);
-      P.push(`<circle cx="${(x1 + x2) / 2}" cy="${midY}" r="9" class="knuckle"/>`);
-      P.push(`<text x="${(x1 + x2) / 2}" y="${midY + 4}" class="knuckle-icon">${st === "design" ? "⇢" : STATUS_ICON[st]}</text>`);
+    const a = posOf(f), b = posOf(to);
+    if (longIdx < 0) {
+      const x1 = a.X + CAR_W, y1 = a.Y + carH / 2;
+      const x2 = b.X, y2 = b.Y + carH / 2;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      P.push(`<g class="coupling st-${st}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title>`);
+      P.push(`<rect x="${x1}" y="${Math.min(y1, y2) - 22}" width="${x2 - x1}" height="${Math.abs(y2 - y1) + 44}" class="hit"/>`);
+      P.push(`<path d="${curve(x1, y1, x2 - 6, y2)}" class="bar"/>`);
+      P.push(`<path d="M${x2 - 8},${y2 - 5} L${x2},${y2} L${x2 - 8},${y2 + 5}" class="bar head"/>`);
+      P.push(`<circle cx="${mx}" cy="${my}" r="9" class="knuckle"/>`);
+      P.push(`<text x="${mx}" y="${my + 4}" class="knuckle-icon">${st === "design" ? "⇢" : STATUS_ICON[st]}</text>`);
       const label = h.keys.length ? `${truncate(h.keys[0], 13)}${h.keys.length > 1 ? ` +${h.keys.length - 1}` : ""}` : "";
-      if (label) P.push(`<text x="${(x1 + x2) / 2}" y="${midY - 16}" class="carry">${esc(label)}</text>`);
-      if (wait) P.push(`<text x="${(x1 + x2) / 2}" y="${midY + 28}" class="carry">≤ ${wait.timeout_s}s</text>`);
+      if (label && y1 === y2) P.push(`<text x="${mx}" y="${my - 16}" class="carry">${esc(label)}</text>`);
+      if (wait && y1 === y2) P.push(`<text x="${mx}" y="${my + 28}" class="carry">≤ ${wait.timeout_s}s</text>`);
       P.push(`</g>`);
     } else {
-      // A long handoff (skips a car): drawn under the train.
-      const y = top + carH + 40;
-      P.push(`<g class="coupling st-${st}"><title>${esc(tip)}</title><path d="M${x(fi) + CAR_W / 2},${top + carH} V${y} H${x(ti) + CAR_W / 2} V${top + carH + 6}" class="bar long"/>`);
-      P.push(`<text x="${(x(fi) + x(ti) + CAR_W) / 2}" y="${y + 14}" class="carry">${esc(`${h.from} → ${h.to}: ${h.keys.join(", ")}`)}</text></g>`);
+      // A long handoff (skips a column): drawn under the train.
+      const y = bottom + 40 + longIdx * 18;
+      const fx = a.X + CAR_W / 2 + (longIdx % 3) * 14 - 14;
+      const tx = b.X + CAR_W / 2 - 20 + (longIdx % 3) * 14;
+      P.push(`<g class="coupling st-${st}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title><path d="M${fx},${a.Y + carH} V${y} H${tx} V${b.Y + carH + 6}" class="bar long"/>`);
+      P.push(`<text x="${(fx + tx) / 2}" y="${y - 4}" class="carry">${esc(`${h.from} → ${h.to}: ${h.keys.join(", ") || "then"}`)}</text></g>`);
     }
   }
 
   // Callbacks: dashed arcs over the train, newest on top.
+  const cbTop = top - (cars.some((c) => c.tc.group) ? 18 : 0) - (DIV ? 18 : 0);
   cbs.forEach(({ cb, from, to }, k) => {
-    const y = top - 12 - k * 30;
-    const x1 = x(from) + CAR_W / 2 + 24;
-    const x2 = x(to) + CAR_W / 2 - 24;
+    const y = cbTop - 12 - k * 30;
+    const fp = posOf(cars[from]), tp = posOf(cars[to]);
+    const x1 = fp.X + CAR_W / 2 + 24;
+    const x2 = tp.X + CAR_W / 2 - 24;
     const used = manifest?.callbacks.filter((c) => c.from === cars[from].alias && c.signal === cb.on) ?? [];
     const st = !manifest ? "design" : used.some((u) => !u.honoured) ? "broken" : used.length ? "passed" : "skipped";
     const tip = `Callback ${cars[from].alias} → ${cb.return_to} on "${cb.on}" (max ${cb.max_returns})${Object.keys(cb.carry).length ? `\ncarries: ${Object.keys(cb.carry).join(", ")}` : ""}${manifest ? `\nused ${used.length} time(s)` : ""}`;
     P.push(`<g class="callback st-${st}"><title>${esc(tip)}</title>`);
-    P.push(`<path d="M${x1},${top} V${y} H${x2} V${top - 6}" class="hit-line"/>`);
-    P.push(`<path d="M${x1},${top} V${y} H${x2} V${top - 6}" class="cb"/>`);
-    P.push(`<path d="M${x2 - 5},${top - 12} L${x2},${top - 4} L${x2 + 5},${top - 12}" class="cb head"/>`);
+    P.push(`<path d="M${x1},${fp.Y} V${y} H${x2} V${tp.Y - 6}" class="hit-line"/>`);
+    P.push(`<path d="M${x1},${fp.Y} V${y} H${x2} V${tp.Y - 6}" class="cb"/>`);
+    P.push(`<path d="M${x2 - 5},${tp.Y - 12} L${x2},${tp.Y - 4} L${x2 + 5},${tp.Y - 12}" class="cb head"/>`);
     P.push(`<text x="${(x1 + x2) / 2}" y="${y - 5}" class="cb-label">↩ ${esc(cb.on)}${manifest && used.length ? ` ×${used.length}` : ""}</text>`);
     P.push(`</g>`);
   });
 
   // Cars.
-  cars.forEach((c, i) => {
+  cars.forEach((c) => {
     const visits = manifest?.cars.filter((v) => v.alias === c.alias) ?? [];
     const v = visits[visits.length - 1];
     const st = !manifest ? "design" : !v ? "skipped" : v.status === "failed" && brokenInto(manifest, c.alias) ? "broken" : v.status;
-    const X = x(i);
+    const { X, Y } = posOf(c);
+    const tags = shapeTags(c.tc, c.cleanup).filter((x) => !x.startsWith("⇉"));
     const tip = [
       `${c.alias} · ${c.use}`,
       c.car?.description ?? "",
       c.car ? `system: ${c.car.system} · adapter: ${c.car.adapter}` : "missing from cars/",
+      c.tc.group ? `runs in parallel group "${c.tc.group}"` : "",
+      c.tc.optional ? "optional: a failure here does not fail the run" : "",
+      c.tc.when ? `runs only if ${describeWhen(c.tc.when)}` : "",
+      c.cleanup ? "cleanup: runs after the main line, whatever happened" : "",
       v ? `${STATUS_ICON[st]} ${st}${visits.length > 1 ? ` (visit ${visits.length})` : ""}${v.duration_ms !== undefined ? ` · ${(v.duration_ms / 1000).toFixed(1)} s` : ""}` : "",
+      v?.skip_reason ?? "",
       v?.error ?? "",
     ].filter(Boolean).join("\n");
-    P.push(`<g class="car st-${st}" data-alias="${esc(c.alias)}"><title>${esc(tip)}</title>`);
-    P.push(`<rect x="${X}" y="${top}" width="${CAR_W}" height="${carH}" rx="6" class="body"/>`);
-    P.push(`<rect x="${X}" y="${top}" width="${CAR_W}" height="5" rx="2" style="fill:${systemVar(c.car?.system ?? "", catalog)}"/>`);
-    P.push(`<g class="car-icon" transform="translate(${X + 6} ${top + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0)}</g>`);
-    P.push(`<text x="${X + 68}" y="${top + 22}" class="car-title">${esc(truncate(c.alias, 14))}</text>`);
-    P.push(`<text x="${X + CAR_W - 12}" y="${top + 22}" class="car-status">${manifest ? `${STATUS_ICON[st]} ${st}${visits.length > 1 ? ` ×${visits.length}` : ""}` : ""}</text>`);
-    P.push(`<text x="${X + 68}" y="${top + 37}" class="car-sub">${esc(truncate(`${c.car?.system ?? "?"} · ${c.use}`, 24))}</text>`);
+    const cls = `car st-${st}${c.tc.optional ? " optional" : ""}${c.cleanup ? " cleanup" : ""}${v?.skip_reason ? " benign" : ""}`;
+    P.push(`<g class="${cls}" data-alias="${esc(c.alias)}"><title>${esc(tip)}</title>`);
+    P.push(`<rect x="${X}" y="${Y}" width="${CAR_W}" height="${carH}" rx="6" class="body"/>`);
+    P.push(`<rect x="${X}" y="${Y}" width="${CAR_W}" height="5" rx="2" style="fill:${systemVar(c.car?.system ?? "", catalog)}"/>`);
+    P.push(`<g class="car-icon" transform="translate(${X + 6} ${Y + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0)}</g>`);
+    P.push(`<text x="${X + 68}" y="${Y + 22}" class="car-title">${esc(truncate(c.alias, 14))}</text>`);
+    P.push(`<text x="${X + CAR_W - 12}" y="${Y + 22}" class="car-status">${manifest ? `${STATUS_ICON[st]} ${st}${visits.length > 1 ? ` ×${visits.length}` : ""}` : ""}</text>`);
+    P.push(`<text x="${X + 68}" y="${Y + 37}" class="car-sub">${esc(truncate(`${c.car?.system ?? "?"} · ${c.use}`, 24))}</text>`);
     c.steps.forEach((s, j) => {
       const sr = v?.steps.find((r) => r.id === s.id);
-      const sst = !manifest ? "design" : sr?.status ?? (v ? "unreported" : "skipped");
-      const y = top + HEAD_H + j * STEP_H + 14;
+      const sst = !manifest ? "design" : sr?.status ?? (v ? (v.status === "skipped" ? "skipped" : "unreported") : "skipped");
+      const y = Y + HEAD_H + j * STEP_H + 14;
       const tipS = `${s.name} (${s.kind})${s.description ? `\n${s.description}` : ""}${sr?.duration_ms !== undefined ? `\n${sr.duration_ms} ms` : ""}${sr?.note ? `\n${sr.note}` : ""}${s.emits.length ? `\nmay signal: ${s.emits.join(", ")}` : ""}`;
       P.push(`<g class="step st-${sst}"><title>${esc(tipS)}</title>`);
       P.push(`<rect x="${X + 6}" y="${y - 14}" width="${CAR_W - 12}" height="${STEP_H - 2}" rx="3" class="step-bg"/>`);
@@ -299,6 +422,17 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
       if (sr?.duration_ms !== undefined) P.push(`<text x="${X + CAR_W - 12}" y="${y}" class="step-ms">${fmtMs(sr.duration_ms)}</text>`);
       P.push(`</g>`);
     });
+    // Shape tags along the bottom: optional, the condition, cleanup; or why it was skipped.
+    const chips = v?.skip_reason ? [`– ${v.skip_reason}`] : tags;
+    let cx = X + 8;
+    for (const ch of chips) {
+      const label = truncate(ch, Math.max(8, Math.floor((X + CAR_W - 8 - cx) / 6.2) - 2));
+      const w = Math.min(label.length * 6.2 + 12, X + CAR_W - 8 - cx);
+      if (w < 30) break;
+      const kind = ch.startsWith("if ") ? "when" : ch === "optional" ? "optional" : ch === "cleanup" ? "cleanup" : "skip";
+      P.push(`<g class="tag tag-${kind}"><rect x="${cx}" y="${Y + carH - TAG_H - 2}" width="${w}" height="18" rx="9"/><text x="${cx + w / 2}" y="${Y + carH - TAG_H + 11}">${esc(label)}</text></g>`);
+      cx += w + 6;
+    }
     P.push(`</g>`);
   });
   P.push(`</svg>`);
@@ -343,8 +477,23 @@ export function designDoc(train: TrainSpec, catalog: Catalog): string {
   L.push(`- **MCP requests:** ${train.requests.allowed ? `allowed in ${train.requests.environments.join(", ") || "no environment"}` : "not allowed"}`);
   if (Object.keys(train.params).length) L.push(`- **Params:** ${Object.entries(train.params).map(([k, f]) => `\`${k}\` (${f.type}${f.enum ? `: ${f.enum.join(" / ")}` : ""})`).join(", ")}`);
   L.push("", "## Flow", "", "```mermaid", mermaidTrain(train, catalog), "```", "");
+  const placed = place(train, catalog);
+  const shaped = placed.filter((c) => shapeTags(c.tc, c.cleanup).length);
+  if (shaped.length) {
+    L.push("## Shape", "", "| car | runs |", "|---|---|");
+    for (const c of shaped) {
+      const how = [
+        c.tc.group ? `in parallel with ${placed.filter((o) => o.tc.group === c.tc.group && o.alias !== c.alias && !o.cleanup).map((o) => o.alias).join(", ")} (group \`${c.tc.group}\`)` : "",
+        c.tc.optional ? "optional: its failure does not fail the run" : "",
+        c.tc.when ? `only if \`${describeWhen(c.tc.when)}\`` : "",
+        c.cleanup ? "after the main line, always (cleanup)" : "",
+      ].filter(Boolean).join("; ");
+      L.push(`| ${c.alias} | ${how} |`);
+    }
+    L.push("");
+  }
   L.push("## Handoffs", "", "| from | to | carries | wait | expectations | on break |", "|---|---|---|---|---|---|");
-  for (const tc of train.cars.slice(1)) {
+  for (const tc of placed.filter((c) => c.col > 0).map((c) => c.tc)) {
     const c = tc.couple;
     const from = [...new Set(Object.values(c?.carry ?? {}).flatMap((v) => refs(v).map((r) => r.split(".")[1])))];
     L.push(`| ${from.join(", ") || "(previous)"} | ${aliasOf(tc)} | ${Object.entries(c?.carry ?? {}).map(([k, v]) => `\`${k}\` ← \`${v}\``).join("<br>") || "—"} | ${c?.wait ? `≤ ${c.wait.timeout_s} s, every ${c.wait.interval_s} s ×${c.wait.backoff}` : "—"} | ${(c?.expect ?? []).map((e) => `\`${e.path}\` ${Object.entries(e).filter(([k]) => k !== "path").map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(" ")}`).join("<br>") || "—"} | ${c?.on_break ?? "—"} |`);
@@ -355,7 +504,7 @@ export function designDoc(train: TrainSpec, catalog: Catalog): string {
     for (const { from, cb } of cbs) L.push(`| ${from} | \`${cb.on}\` | ${cb.return_to} | ${Object.entries(cb.carry).map(([k, v]) => `\`${k}\` ← \`${v}\``).join("<br>") || "—"} | ${cb.max_returns} |`);
   }
   L.push("", "## Cars", "");
-  for (const tc of train.cars) {
+  for (const tc of [...train.cars, ...train.finally]) {
     const car = catalog.cars.get(tc.use)?.spec;
     if (!car) {
       L.push(`### ${aliasOf(tc)}: missing car \`${tc.use}\``, "");

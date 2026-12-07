@@ -1,0 +1,18 @@
+car: jira.escalation
+system: jira
+adapter: jira.get_issue
+description: Reads the issue back by key for the on-call escalation, and checks it is still open.
+requestable: true
+timeout_s: 15
+inputs:
+  key: { type: string }
+outputs:
+  key: { type: string }
+  status: { type: string }
+config:
+  base_url: "{{ env.mock_url }}/jira"
+  site: acme
+  email: "{{ env.jira_user }}"
+  api_token: "{{ secrets.jira_token }}"
+  key: "{{ inputs.key }}"
+  status: To Do

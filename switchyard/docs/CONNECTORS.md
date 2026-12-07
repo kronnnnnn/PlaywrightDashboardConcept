@@ -29,21 +29,21 @@ Keys every operation accepts: `base_url`, `where`, `since`, `expect`.
 | [Gmail](#gmail) | `gmail` | Email (mail car) | `gmail.find_message` | Authorization: Bearer `<access_token>` |
 | [SendGrid](#sendgrid) | `sendgrid` | Email (mail car) | `sendgrid.check_delivery` | Authorization: Bearer `<api_key>` |
 | [Mailgun](#mailgun) | `mailgun` | Email (mail car) | `mailgun.check_delivery` | HTTP Basic: `api:<api_key>` (the user is the literal word api) |
-| [Microsoft 365](#microsoft-365) | `outlook`, `teams`, `sharepoint` | Email (mail car), Messaging (mail car), Storage (tank car) | `microsoft365.find_message`<br>`microsoft365.find_channel_message`<br>`microsoft365.find_file` | OAuth 2.0 client credentials against `login.microsoftonline.com/<tenant_id>`, scope https://graph.microsoft.com/.default |
-| [Slack](#slack) | `slack` | Messaging (mail car) | `slack.find_message`<br>`slack.post_message` | Authorization: Bearer `<bot_token>` |
-| [Twilio](#twilio) | `twilio` | Messaging (mail car) | `twilio.find_message` | HTTP Basic: `<account_sid>:<auth_token>` (or an API key sid:secret with account_sid set) |
-| [Jira](#jira) | `jira` | Work tracking (hopper) | `jira.find_issue`<br>`jira.get_issue`<br>`jira.create_issue` | HTTP Basic: `<email>:<api_token>` (an Atlassian API token) |
-| [ServiceNow](#servicenow) | `servicenow` | Work tracking (hopper) | `servicenow.find_record` | HTTP Basic: `<username>:<password>` |
-| [Zendesk](#zendesk) | `zendesk` | Work tracking (hopper) | `zendesk.find_ticket` | HTTP Basic: `<email>/token:<api_token>` |
-| [GitHub](#github) | `github` | Work tracking (hopper) | `github.find_issue`<br>`github.check_run` | Authorization: Bearer `<token>` |
-| [Azure DevOps](#azure-devops) | `azuredevops` | Work tracking (hopper) | `azuredevops.find_work_item` | HTTP Basic: an empty user and a personal access token (Work Items: Read) |
-| [Confluence](#confluence) | `confluence` | Docs and e-signature (hopper) | `confluence.find_page` | HTTP Basic: `<email>:<api_token>` (an Atlassian API token) |
-| [DocuSign](#docusign) | `docusign` | Docs and e-signature (hopper) | `docusign.get_envelope`<br>`docusign.find_envelope` | Authorization: Bearer `<access_token>` |
+| [Microsoft 365](#microsoft-365) | `outlook`, `teams`, `sharepoint` | Email (mail car), Messaging (coach), Storage (tank car) | `microsoft365.find_message`<br>`microsoft365.find_channel_message`<br>`microsoft365.find_file` | OAuth 2.0 client credentials against `login.microsoftonline.com/<tenant_id>`, scope https://graph.microsoft.com/.default |
+| [Slack](#slack) | `slack` | Messaging (coach) | `slack.find_message`<br>`slack.post_message` | Authorization: Bearer `<bot_token>` |
+| [Twilio](#twilio) | `twilio` | Messaging (coach) | `twilio.find_message` | HTTP Basic: `<account_sid>:<auth_token>` (or an API key sid:secret with account_sid set) |
+| [Jira](#jira) | `jira` | Work tracking (gondola) | `jira.find_issue`<br>`jira.get_issue`<br>`jira.create_issue` | HTTP Basic: `<email>:<api_token>` (an Atlassian API token) |
+| [ServiceNow](#servicenow) | `servicenow` | Work tracking (gondola) | `servicenow.find_record` | HTTP Basic: `<username>:<password>` |
+| [Zendesk](#zendesk) | `zendesk` | Work tracking (gondola) | `zendesk.find_ticket` | HTTP Basic: `<email>/token:<api_token>` |
+| [GitHub](#github) | `github` | Work tracking (gondola) | `github.find_issue`<br>`github.check_run` | Authorization: Bearer `<token>` |
+| [Azure DevOps](#azure-devops) | `azuredevops` | Work tracking (gondola) | `azuredevops.find_work_item` | HTTP Basic: an empty user and a personal access token (Work Items: Read) |
+| [Confluence](#confluence) | `confluence` | Docs and e-signature (reefer) | `confluence.find_page` | HTTP Basic: `<email>:<api_token>` (an Atlassian API token) |
+| [DocuSign](#docusign) | `docusign` | Docs and e-signature (reefer) | `docusign.get_envelope`<br>`docusign.find_envelope` | Authorization: Bearer `<access_token>` |
 | [Azure Blob Storage](#azure-blob-storage) | `azure` | Storage (tank car) | `azure.find_blob` | none (the URL carries the credential) |
 | [Google Cloud Storage](#google-cloud-storage) | `gcs` | Storage (tank car) | `gcs.find_object` | Authorization: Bearer `<access_token>` |
 | [HubSpot](#hubspot) | `hubspot` | CRM (hopper) | `hubspot.find_record` | Authorization: Bearer `<access_token>` |
-| [Stripe](#stripe) | `stripe` | Payments (hopper) | `stripe.find_payment` | Authorization: Bearer `<secret_key>` |
-| [Okta](#okta) | `okta` | Identity (hopper) | `okta.get_user` | Authorization: SSWS `<api_token>` |
+| [Stripe](#stripe) | `stripe` | Payments (armoured car) | `stripe.find_payment` | Authorization: Bearer `<secret_key>` |
+| [Okta](#okta) | `okta` | Identity (well car) | `okta.get_user` | Authorization: SSWS `<api_token>` |
 | [Datadog](#datadog) | `datadog` | Logs and monitoring (flatcar) | `datadog.find_logs` | DD-API-KEY: `<api_key>` and DD-APPLICATION-KEY: `<app_key>` (the app key needs logs_read_data) |
 
 Built in, not connectors: `playwright` (web), `aws.s3-object`, `aws.dynamodb-item`, `salesforce.soql`, `salesforce.rest`, `http`, `module`.

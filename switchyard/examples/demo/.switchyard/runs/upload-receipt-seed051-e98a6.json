@@ -1,0 +1,182 @@
+{
+  "run_id": "upload-receipt-seed051-e98a6",
+  "train": "upload-receipt",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "happy"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "failed",
+  "started_at": "2026-12-03T06:56:58.315Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "happy",
+        "applicant_name": "Smoke Test",
+        "email": "smoke+20261207123109@example.test"
+      },
+      "outputs": {
+        "reference": "INT-5HF6SY",
+        "submitted_at": "2026-12-07T12:31:10.483Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-03T06:56:58.512Z",
+          "note": "site/intake.html",
+          "duration_ms": 37
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-03T06:56:58.549Z",
+          "duration_ms": 78
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-03T06:56:58.627Z",
+          "duration_ms": 14
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-03T06:56:58.641Z",
+          "duration_ms": 42
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-03T06:56:58.683Z",
+          "duration_ms": 297
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T06:56:58.317Z",
+      "duration_ms": 669
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-5HF6SY"
+      },
+      "outputs": {
+        "key": "intake/INT-5HF6SY/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T12:31:11.184Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-03T06:57:00.243Z",
+          "note": "intake/INT-5HF6SY/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-03T06:57:00.244Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T06:56:58.987Z",
+      "duration_ms": 1257
+    },
+    {
+      "alias": "status",
+      "visit": 1,
+      "car": "web.check_status",
+      "system": "web",
+      "status": "failed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-5HF6SY"
+      },
+      "outputs": {},
+      "steps": [
+        {
+          "id": "open_status",
+          "status": "passed",
+          "started_at": "2026-12-03T06:57:00.275Z",
+          "note": "site/status.html",
+          "duration_ms": 16
+        },
+        {
+          "id": "enter_reference",
+          "status": "passed",
+          "started_at": "2026-12-03T06:57:00.291Z",
+          "note": "INT-5HF6SY",
+          "duration_ms": 33
+        },
+        {
+          "id": "check_status",
+          "status": "failed",
+          "started_at": "2026-12-03T06:57:00.324Z",
+          "note": "locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Check status' })\n",
+          "duration_ms": 5006
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T06:57:00.245Z",
+      "duration_ms": 5168,
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Check status' })\n"
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-5HF6SY"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1257
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "status",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-5HF6SY"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 5168
+    }
+  ],
+  "callbacks": [],
+  "summary": "status (web.check_status) failed: locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Check status' })\n",
+  "finished_at": "2026-12-03T06:57:05.466Z"
+}

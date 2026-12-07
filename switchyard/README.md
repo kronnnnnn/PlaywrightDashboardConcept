@@ -3,7 +3,9 @@
 A regression engine for flows that cross systems. **Cars** (one step in one system: a web
 form, an S3 object, a Salesforce case) are **coupled** into **trains**; every handoff between
 them is carried, waited for and checked; a later car can send the train **back** to an earlier
-one with a **callback**; every run leaves a **manifest**, drawn on a dashboard. Runs come from a
+one with a **callback**. A train can also branch: cars in a **group** run side by side and join,
+an **optional** car may go down without failing the run, a **when** condition skips a car, and
+**finally** cars clean up whatever happened. Every run leaves a **manifest**, drawn on a dashboard. Runs come from a
 timetable, CI, the CLI, or people and agents over **MCP**.
 
 The design, the schema and the open questions are in **[docs/DESIGN.md](docs/DESIGN.md)**.
@@ -23,6 +25,9 @@ node dist/cli.js run intake-demo --yard examples/demo --env local --param scenar
 # Three real connectors (Mailsac, Jira, Slack) against local mock services:
 node dist/cli.js run support-request --yard examples/demo --env local --param scenario=happy
 #   scenarios: happy, slow_email, no_ticket (broken), slack_token_revoked (failed)
+# The same services as a shaped train: a parallel group, an optional car, a condition, a cleanup car:
+node dist/cli.js run support-escalation --yard examples/demo --env local --param priority=high
+#   slack_token_revoked passes (the Slack car is optional); no_ticket breaks, and the cleanup still runs
 # upload-receipt fails on purpose: its status page was redesigned after pages/StatusPage.mjs was
 # generated, so the dashboard shows a stale page object (see docs/DESIGN.md, the demo section)
 

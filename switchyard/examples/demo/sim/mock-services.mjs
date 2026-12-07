@@ -119,3 +119,14 @@ export function supportRequested({ reference, email, name, scenario = "happy" })
       later(700, () => s.slack.push({ type: "message", ts: (Date.now() / 1000).toFixed(6), text: `:inbox_tray: New support request ${reference} filed as SUP-${n}`, bot_id: "B0MOCK" }));
     });
 }
+
+/** The cleanup car's stand-in for "withdraw the test request": drops everything filed under the reference. */
+export function withdrawRequest(reference) {
+  const s = state();
+  const has = (t) => String(t ?? "").includes(reference);
+  const before = { mail: s.mail.length, issues: s.issues.length, slack: s.slack.length };
+  s.mail = s.mail.filter((x) => !has(x.subject));
+  s.issues = s.issues.filter((x) => !has(x.fields.summary));
+  s.slack = s.slack.filter((x) => !has(x.text));
+  return { mail: before.mail - s.mail.length, issues: before.issues - s.issues.length, slack: before.slack - s.slack.length };
+}

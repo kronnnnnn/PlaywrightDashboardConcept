@@ -1,0 +1,18 @@
+# A cleanup car: it runs in the train's `finally`, after the main line, whatever
+# happened to it, so a test request never lingers in the support queue.
+car: web.withdraw_request
+system: web
+adapter: module
+description: Withdraws the test request on the support site, so the queue, the inbox and the channel stay clean.
+side_effects: deletes
+requestable: true
+timeout_s: 10
+inputs:
+  reference: { type: string }
+outputs:
+  withdrawn: { type: number, description: Records removed (email, issue, channel post) }
+steps:
+  - { id: withdraw, name: Withdraw the request, kind: action }
+  - { id: confirm_gone, name: Confirm nothing is left, kind: check }
+config:
+  module: cars/web/withdraw_request.mjs

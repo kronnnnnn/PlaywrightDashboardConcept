@@ -275,6 +275,15 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
   broken, dotted when not reached.
 - **Long handoff** (to a car that is not the next one): drawn under the train as a dashed
   bracket labelled "submit → document: reference".
+- **Parallel group:** its cars stack in one column inside a dashed bracket labelled
+  "⇉ parallel · confirm"; couplings curve out of the car before (fork) and into the car after
+  (join).
+- **Optional car:** dashed outline and an "optional" chip at the bottom of the car.
+- **Condition:** a purple-edged chip, "if params.priority is "high"". When it did not hold, the
+  chip is replaced by the reason, in italics ("– condition not met: …").
+- **Cleanup cars** stand after a dotted "finally · always runs" divider, before the caboose,
+  on a tinted body with a "cleanup" chip; the line into them is dotted. A car with no handoff
+  from the column before it is joined to it by a thin sequence line, so the order always reads.
 - **Callback:** a purple dashed arc above the train back to the target car, labelled
   "↩ needs_more_info"; faded when it did not fire.
 - **Locomotive / caboose:** at both ends of the dotted track, 96px wide (section 9). The
@@ -336,7 +345,7 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
 ## 9. Graphics: logo and rolling stock (`src/graphics.ts`)
 
 Every drawing is generated from code, so the dashboard, the docs and the exported files are
-the same drawing. `node tools/export-graphics.mjs` writes 108 SVGs (light and dark) to
+the same drawing. `node tools/export-graphics.mjs` writes the SVGs (light and dark) to
 `assets/graphics/`; `node tools/gallery.mjs OUT.html` builds the gallery page (every drawing,
 a Copy SVG button on each).
 
@@ -349,13 +358,16 @@ cars all agree.
 | Piece | Means | Drawing |
 |---|---|---|
 | Boxcar | a **web** car (Playwright) | sliding door in `--series-1`, browser-window glyph |
-| Tank car | an **AWS** car (S3, DynamoDB) | band in `--series-2`, bucket glyph |
-| Hopper | a **Salesforce** car (SOQL, REST) | panel in `--series-3`, cloud glyph |
-| Mail car | an **email** or **messaging** car (Mailsac, Outlook, Gmail, Slack, Teams, Twilio...) | round roof, end windows, catcher arm; envelope or speech-bubble glyph |
-| Hopper (more) | work tracking, docs, payments, identity, CRM connectors | ticket, page, card, key, cloud glyph |
-| Tank car (more) | storage connectors (Azure Blob, Cloud Storage, SharePoint) | bucket glyph |
+| Mail car | an **email** car (Mailsac, Outlook, Gmail, Mailosaur, SendGrid...) | round roof, end windows, catcher arm; envelope |
+| Coach | a **messaging** car (Slack, Teams, Twilio) | a row of windows, clerestory roof; speech bubble |
+| Tank car | a **storage** car (S3, DynamoDB, Azure Blob, Cloud Storage, SharePoint) | band in `--series-2` for AWS, bucket glyph |
+| Hopper | a **CRM** car (Salesforce, HubSpot) | panel in `--series-3` for Salesforce, cloud glyph |
+| Gondola | a **work tracking** car (Jira, ServiceNow, Zendesk, GitHub, Azure DevOps) | open car, low ribbed walls, the load over the top; ticket |
+| Reefer | a **docs and e-signature** car (Confluence, DocuSign) | insulated body, roof hatches, plug door on hinges; page |
+| Armoured car | a **payments** car (Stripe) | riveted plate, barred slots, vault door with a wheel lock; card |
+| Well car | an **identity** car (Okta) | a container low between two raised end platforms; key |
 | Flatcar | logs (Datadog), and any other system (http, module) | pulse, or a crate |
-| Locomotive | the **trigger**, at the head | accent hood panel: clock (schedule), branch (CI), `>_` (CLI), chat bubble (MCP) |
+| Locomotive | the **trigger**, at the head; one engine per trigger | road diesel + clock (schedule), electric box-cab with a pantograph + branch (CI), yard switcher + `>_` (CLI), streamliner + chat bubble (MCP) |
 | Caboose | the **result**, at the tail | plaque with the result's icon, marker lamp in its colour |
 | Coupler | a **handoff** | held (joined), waiting (gap, dotted), broken (gap, zig-zag), skipped (faded) |
 | Points | a **callback** | diverging rail, lever, dashed purple arrow back |
