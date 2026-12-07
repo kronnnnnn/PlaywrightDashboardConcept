@@ -1,0 +1,21 @@
+# Demo stand-in for aws.s3-object: same inputs, outputs and steps, reading the
+# simulated bucket. The real-shaped version is examples/intake/cars/aws/.
+car: aws.confirm_receipt
+system: aws
+adapter: module
+description: Confirms the uploaded document landed in the intake bucket and matches what was sent.
+requestable: true
+timeout_s: 10
+inputs:
+  reference: { type: string }
+  expected_size: { type: number, required: false }
+outputs:
+  key: { type: string }
+  size: { type: number }
+  content_type: { type: string }
+  received_at: { type: string }
+steps:
+  - { id: head_object, name: HeadObject on the intake key, kind: check }
+  - { id: verify_object, name: Verify size and content type, kind: check }
+config:
+  module: cars/aws/confirm_receipt.mjs

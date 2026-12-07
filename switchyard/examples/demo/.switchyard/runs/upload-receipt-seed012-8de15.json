@@ -1,0 +1,188 @@
+{
+  "run_id": "upload-receipt-seed012-8de15",
+  "train": "upload-receipt",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "happy"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-12-06T17:00:53.575Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "happy",
+        "applicant_name": "Smoke Test",
+        "email": "smoke+20261207123041@example.test"
+      },
+      "outputs": {
+        "reference": "INT-WSRLUI",
+        "submitted_at": "2026-12-07T12:30:42.622Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:53.863Z",
+          "note": "site/intake.html",
+          "duration_ms": 81
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:53.944Z",
+          "duration_ms": 93
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:54.037Z",
+          "duration_ms": 16
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:54.053Z",
+          "duration_ms": 52
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:54.105Z",
+          "duration_ms": 299
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-06T17:00:53.577Z",
+      "duration_ms": 835
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-WSRLUI"
+      },
+      "outputs": {
+        "key": "intake/INT-WSRLUI/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T12:30:43.323Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:55.674Z",
+          "note": "intake/INT-WSRLUI/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:55.675Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-06T17:00:54.414Z",
+      "duration_ms": 1261
+    },
+    {
+      "alias": "status",
+      "visit": 1,
+      "car": "web.check_status",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-WSRLUI"
+      },
+      "outputs": {
+        "status_text": "Received: we have your document and will process it shortly."
+      },
+      "steps": [
+        {
+          "id": "open_status",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:55.712Z",
+          "note": "site/status.html",
+          "duration_ms": 19
+        },
+        {
+          "id": "enter_reference",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:55.731Z",
+          "note": "INT-WSRLUI",
+          "duration_ms": 34
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:55.765Z",
+          "duration_ms": 38
+        },
+        {
+          "id": "read_status",
+          "status": "passed",
+          "started_at": "2026-12-06T17:00:55.803Z",
+          "duration_ms": 9
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-06T17:00:55.676Z",
+      "duration_ms": 142
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-WSRLUI"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1261
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "status",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-WSRLUI"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 142
+    }
+  ],
+  "callbacks": [],
+  "summary": "2/2 couplings held",
+  "finished_at": "2026-12-06T17:00:55.856Z"
+}

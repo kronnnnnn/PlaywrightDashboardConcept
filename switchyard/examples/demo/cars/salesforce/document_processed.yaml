@@ -1,0 +1,29 @@
+# Demo stand-in for salesforce.soql: reads the simulated case. Emits
+# needs_more_info when Salesforce asks the applicant for another document —
+# the train routes that back to the web car as a callback.
+car: salesforce.document_processed
+system: salesforce
+adapter: module
+description: Finds the case for the reference and checks Salesforce finished processing the document.
+requestable: true
+timeout_s: 10
+inputs:
+  reference: { type: string }
+  object_key: { type: string, required: false }
+outputs:
+  case_id: { type: string }
+  status: { type: string }
+  document_id: { type: string, required: false }
+signals:
+  needs_more_info:
+    description: Salesforce needs another document from the applicant
+    payload:
+      missing: { type: string, description: Document type to supplement }
+      reference: { type: string }
+      case_id: { type: string }
+steps:
+  - { id: query_case, name: Query the case by reference, kind: check }
+  - { id: check_status, name: Check processing status, kind: decision, emits: [needs_more_info] }
+  - { id: read_document, name: Read the linked document, kind: check }
+config:
+  module: cars/salesforce/document_processed.mjs

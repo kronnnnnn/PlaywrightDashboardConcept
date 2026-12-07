@@ -1,0 +1,23 @@
+train: upload-receipt
+description: The short train — the web upload reaches the intake bucket. Nightly smoke check.
+owner: qa-automation
+environments: [local]
+params:
+  scenario: { type: string, default: happy, enum: [happy, slow_receipt, lost_in_transit, portal_down] }
+requests: { allowed: true, environments: [local] }
+cars:
+  - use: web.submit_intake_form
+    as: submit
+    with:
+      applicant_name: Smoke Test
+      email: "smoke+{{ run.stamp }}@example.test"
+      scenario: "{{ params.scenario }}"
+  - use: aws.confirm_receipt
+    as: receipt
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 6, interval_s: 0.5 }
+  - use: web.check_status
+    as: status
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }

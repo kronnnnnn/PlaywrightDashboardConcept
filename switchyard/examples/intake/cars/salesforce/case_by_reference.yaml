@@ -1,0 +1,23 @@
+car: salesforce.case_by_reference
+system: salesforce
+adapter: salesforce.soql
+description: Salesforce created the case for the reference and attached the document.
+requestable: true
+inputs:
+  reference: { type: string }
+outputs:
+  record: { type: object }
+  id: { type: string }
+  count: { type: number }
+steps:
+  - { id: connect, name: Connect to Salesforce, kind: action }
+  - { id: query, name: Query the case and its document, kind: check }
+config:
+  instance_url: "{{ env.sf_instance_url }}"
+  access_token: "{{ secrets.sf_token }}"
+  query: >-
+    SELECT Id, Status, Intake_Reference__c,
+      (SELECT ContentDocumentId FROM ContentDocumentLinks)
+    FROM Case WHERE Intake_Reference__c = :reference
+  binds: { reference: "{{ inputs.reference }}" }
+  expect: one

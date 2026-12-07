@@ -1,0 +1,15 @@
+# Demo yard: runs on one machine. The web car drives a real page in headless
+# Chromium; the AWS and Salesforce cars read a simulated pipeline on disk
+# (sim/backend.mjs), so every outcome — pass, slow handoff, lost handoff,
+# callback, failed car — can be produced on demand with the `scenario` param.
+yard: demo
+environments:
+  local:
+    description: Everything simulated on this machine.
+    vars:
+      sim_dir: .switchyard/sim
+runs_dir: .switchyard/runs
+artifacts_dir: .switchyard/artifacts
+mcp:
+  max_concurrent_runs: 2
+  default_env: local

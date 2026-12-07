@@ -1,0 +1,34 @@
+# Real-shaped yard: the built-in AWS and Salesforce adapters against real
+# services. Not runnable without credentials; `switchyard validate` checks it.
+#
+# Secrets are references only. AWS uses the default credential chain (SSO
+# profile locally, a role in CI); Salesforce reads a token from the environment.
+yard: intake
+environments:
+  staging:
+    description: Shared staging stack + the Salesforce full sandbox
+    vars:
+      base_url: https://intake.staging.example.com
+      region: us-east-1
+      intake_bucket: example-intake-staging
+      events_table: intake-events-staging
+      sf_instance_url: https://example--full.sandbox.my.salesforce.com
+    secrets:
+      sf_token: env:SF_STAGING_ACCESS_TOKEN
+      portal_password: env:INTAKE_STAGING_TEST_PASSWORD
+  prod:
+    description: Production — read-only checks only
+    read_only: true
+    vars:
+      base_url: https://intake.example.com
+      region: us-east-1
+      intake_bucket: example-intake-prod
+      events_table: intake-events-prod
+      sf_instance_url: https://example.my.salesforce.com
+    secrets:
+      sf_token: env:SF_PROD_READONLY_TOKEN
+runs_dir: .switchyard/runs
+artifacts_dir: .switchyard/artifacts
+mcp:
+  max_concurrent_runs: 2
+  default_env: staging

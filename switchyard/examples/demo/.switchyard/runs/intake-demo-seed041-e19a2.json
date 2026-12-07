@@ -1,0 +1,381 @@
+{
+  "run_id": "intake-demo-seed041-e19a2",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "needs_info"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-12-03T17:12:07.621Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206180759@example.test"
+      },
+      "outputs": {
+        "reference": "INT-HEHXF2",
+        "submitted_at": "2026-12-06T18:08:00.849Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:07.954Z",
+          "note": "site/intake.html",
+          "duration_ms": 50
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:08.004Z",
+          "duration_ms": 121
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:08.125Z",
+          "duration_ms": 24
+        },
+        {
+          "id": "attach_supplement",
+          "status": "unreported"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:08.149Z",
+          "duration_ms": 59
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:08.208Z",
+          "duration_ms": 316
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T17:12:07.625Z",
+      "duration_ms": 911
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-HEHXF2",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-HEHXF2/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-06T18:08:01.550Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:09.800Z",
+          "note": "intake/INT-HEHXF2/",
+          "duration_ms": 2
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:09.802Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T17:12:08.539Z",
+      "duration_ms": 1263
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-HEHXF2",
+        "object_key": "intake/INT-HEHXF2/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500HEHXF2",
+        "status": "Needs Info",
+        "document_id": ""
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.313Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-HEHXF2'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.314Z",
+          "note": "Needs Info",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "unreported"
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T17:12:09.805Z",
+      "duration_ms": 509,
+      "signal": {
+        "name": "needs_more_info",
+        "payload": {
+          "missing": "proof_of_address",
+          "reference": "INT-HEHXF2",
+          "case_id": "500HEHXF2"
+        }
+      }
+    },
+    {
+      "alias": "submit",
+      "visit": 2,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206180759@example.test",
+        "existing_reference": "INT-HEHXF2",
+        "supplement": "proof_of_address"
+      },
+      "outputs": {
+        "reference": "INT-HEHXF2",
+        "submitted_at": "2026-12-06T18:08:03.225Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.358Z",
+          "note": "site/intake.html",
+          "duration_ms": 30
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.388Z",
+          "duration_ms": 106
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.494Z",
+          "duration_ms": 19
+        },
+        {
+          "id": "attach_supplement",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.513Z",
+          "note": "INT-HEHXF2 + proof_of_address",
+          "duration_ms": 28
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.541Z",
+          "duration_ms": 49
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.590Z",
+          "duration_ms": 309
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T17:12:10.316Z",
+      "duration_ms": 594
+    },
+    {
+      "alias": "receipt",
+      "visit": 2,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-HEHXF2",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-HEHXF2/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-06T18:08:01.550Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.915Z",
+          "note": "intake/INT-HEHXF2/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:10.916Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T17:12:10.912Z",
+      "duration_ms": 4
+    },
+    {
+      "alias": "document",
+      "visit": 2,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-HEHXF2",
+        "object_key": "intake/INT-HEHXF2/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500HEHXF2",
+        "status": "Processed",
+        "document_id": "069HEHXF2"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:12.184Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-HEHXF2'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:12.185Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-12-03T17:12:12.185Z",
+          "note": "069HEHXF2",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-03T17:12:10.922Z",
+      "duration_ms": 1263
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-HEHXF2",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1263
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-HEHXF2",
+        "object_key": "intake/INT-HEHXF2/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 509
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-HEHXF2",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 4
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-HEHXF2",
+        "object_key": "intake/INT-HEHXF2/document.pdf"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1263
+    }
+  ],
+  "callbacks": [
+    {
+      "from": "document",
+      "signal": "needs_more_info",
+      "return_to": "submit",
+      "n": 1,
+      "carried": {
+        "existing_reference": "INT-HEHXF2",
+        "supplement": "proof_of_address"
+      },
+      "at": "2026-12-03T17:12:10.314Z",
+      "honoured": true
+    }
+  ],
+  "summary": "4/4 couplings held, 1 callback",
+  "finished_at": "2026-12-03T17:12:12.233Z"
+}

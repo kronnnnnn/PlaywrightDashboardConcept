@@ -1,0 +1,13 @@
+car: aws.intake_event
+system: aws
+adapter: aws.dynamodb-item
+description: The intake service recorded the submission event (the receipt the API returns to callers).
+requestable: true
+inputs:
+  reference: { type: string }
+outputs:
+  item: { type: object }
+config:
+  table: "{{ env.events_table }}"
+  key: { pk: "REF#{{ inputs.reference }}", sk: "EVENT#RECEIVED" }
+  region: "{{ env.region }}"

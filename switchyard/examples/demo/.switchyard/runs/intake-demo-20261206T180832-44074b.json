@@ -1,0 +1,18 @@
+{
+  "run_id": "intake-demo-20261206T180832-44074b",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {},
+  "trigger": {
+    "kind": "cli",
+    "by": "cli"
+  },
+  "status": "error",
+  "started_at": "2026-12-06T18:08:32.432Z",
+  "cars": [],
+  "couplings": [],
+  "callbacks": [],
+  "summary": "param \"scenario\" must be one of happy, needs_info, slow_receipt, lost_in_transit, portal_down",
+  "finished_at": "2026-12-06T18:08:32.434Z"
+}

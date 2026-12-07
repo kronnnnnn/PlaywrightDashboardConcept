@@ -1,0 +1,4 @@
+timetable: nightly
+entries:
+  - { train: intake-demo, env: local, cron: "17 2 * * *", tz: America/Chicago }
+  - { train: upload-receipt, env: local, cron: "47 * * * *" }

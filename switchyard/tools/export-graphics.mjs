@@ -1,0 +1,23 @@
+// Writes every drawing as a standalone SVG, light and dark, to assets/graphics/.
+//   node tools/export-graphics.mjs   (after npm run build)
+import * as G from "../dist/graphics.js";
+import { mkdirSync, writeFileSync } from "node:fs";
+const root = new URL("../assets/graphics/", import.meta.url).pathname;
+const STATUSES = ["design", "passed", "running", "broken", "failed", "error", "skipped"];
+let n = 0;
+for (const [mode, P] of [["light", G.LIGHT], ["dark", G.DARK]]) {
+  const put = (name, svg) => { mkdirSync(`${root}${mode}`, { recursive: true }); writeFileSync(`${root}${mode}/${name}.svg`, svg); n++; };
+  for (const sys of ["web", "aws", "salesforce", "other"]) for (const st of STATUSES) put(`car-${sys}-${st}`, G.carSvg(sys, st, P));
+  for (const t of ["schedule", "ci", "cli", "mcp"]) put(`locomotive-${t}`, G.locomotiveSvg(t, "design", P));
+  for (const st of STATUSES) put(`caboose-${st}`, G.cabooseSvg(st, P));
+  for (const st of ["design", "held", "waiting", "broken", "skipped"]) put(`coupler-${st}`, G.couplerSvg(st, P));
+  for (const st of ["design", "passed", "broken", "skipped"]) put(`points-${st}`, G.pointsSvg(P, st));
+  put("track", G.svg(G.trackGroup(P, 256), 256, 18));
+  put("logo-mark", G.logoSvg(P, 256));
+  put("logo-mono", G.logoSvg(P, 256, true).replace("<svg ", `<svg style="color:${P.ink}" `));
+  put("logo-horizontal", G.lockupSvg(P, "horizontal"));
+  put("logo-stacked", G.lockupSvg(P, "stacked"));
+  put("app-icon", G.appIconSvg(P, 256));
+  put("favicon", G.faviconSvg(P));
+}
+console.log(`${n} SVGs in ${root}`);

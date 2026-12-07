@@ -1,0 +1,53 @@
+train: intake-demo
+description: Applicant submits a document on the web; AWS receives it; Salesforce processes it — or asks for more and the train goes back to the web.
+owner: qa-automation
+environments: [local]
+params:
+  applicant_name: { type: string, default: Pat Example }
+  scenario:
+    type: string
+    default: happy
+    enum: [happy, needs_info, slow_receipt, lost_in_transit, portal_down]
+    description: What the simulated pipeline does
+requests:
+  allowed: true
+  environments: [local]
+cars:
+  - use: web.submit_intake_form
+    as: submit
+    with:
+      applicant_name: "{{ params.applicant_name }}"
+      email: "qa+{{ run.stamp }}@example.test"
+      scenario: "{{ params.scenario }}"
+
+  - use: aws.confirm_receipt
+    as: receipt
+    couple:
+      carry:
+        reference: "{{ cars.submit.reference }}"
+        expected_size: "{{ cars.submit.document_size }}"
+      wait: { timeout_s: 8, interval_s: 0.5, backoff: 1.5, max_interval_s: 2 }
+      expect:
+        - { path: content_type, equals: application/pdf }
+
+  - use: salesforce.document_processed
+    as: document
+    couple:
+      carry:
+        reference: "{{ cars.submit.reference }}"
+        object_key: "{{ cars.receipt.key }}"
+      wait: { timeout_s: 10, interval_s: 0.5, backoff: 1.5, max_interval_s: 2 }
+      expect:
+        - { path: status, equals: Processed }
+    callbacks:
+      - on: needs_more_info
+        return_to: submit
+        carry:
+          existing_reference: "{{ signal.reference }}"
+          supplement: "{{ signal.missing }}"
+        max_returns: 2
+
+outbound:
+  on: failure
+  notify:
+    - { kind: slack, target: "env:SLACK_WEBHOOK_URL" }

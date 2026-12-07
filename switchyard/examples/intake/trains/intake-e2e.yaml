@@ -1,0 +1,44 @@
+train: intake-e2e
+description: Web submission → S3 object → DynamoDB receipt event → Salesforce case with the document.
+owner: qa-automation
+environments: [staging]
+params:
+  applicant_name: { type: string, default: QA Applicant }
+requests:
+  allowed: true
+  environments: [staging]
+cars:
+  - use: web.submit_intake_form
+    as: submit
+    with:
+      applicant_name: "{{ params.applicant_name }}"
+      email: "qa+{{ run.stamp }}@example.test"
+      document_path: fixtures/claim.pdf
+
+  - use: aws.intake_object
+    as: upload
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 60, interval_s: 3 }
+
+  - use: aws.intake_event
+    as: receipt
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 60, interval_s: 3 }
+      expect:
+        - { path: item.status, equals: RECEIVED }
+
+  - use: salesforce.case_by_reference
+    as: case
+    couple:
+      carry: { reference: "{{ cars.submit.reference }}" }
+      wait: { timeout_s: 300, interval_s: 10, backoff: 1.5, max_interval_s: 60 }
+      expect:
+        - { path: record.Status, one_of: [New, Processed] }
+        - { path: record.ContentDocumentLinks, exists: true }
+
+outbound:
+  on: failure
+  notify:
+    - { kind: teams, target: "env:TEAMS_QA_WEBHOOK" }

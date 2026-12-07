@@ -1,0 +1,381 @@
+{
+  "run_id": "intake-demo-seed011-bdcef",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "needs_info"
+  },
+  "trigger": {
+    "kind": "mcp",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-12-07T00:16:52.088Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206181223@example.test"
+      },
+      "outputs": {
+        "reference": "INT-TG9QZ2",
+        "submitted_at": "2026-12-06T18:12:24.135Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:52.463Z",
+          "note": "site/intake.html",
+          "duration_ms": 50
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:52.513Z",
+          "duration_ms": 100
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:52.613Z",
+          "duration_ms": 17
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:52.630Z",
+          "duration_ms": 64
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:52.694Z",
+          "duration_ms": 311
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T00:16:52.091Z",
+      "duration_ms": 923
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-TG9QZ2",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-TG9QZ2/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-06T18:12:24.345Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.521Z",
+          "note": "intake/INT-TG9QZ2/",
+          "duration_ms": 2
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.523Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T00:16:53.016Z",
+      "duration_ms": 507
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-TG9QZ2",
+        "object_key": "intake/INT-TG9QZ2/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500TG9QZ2",
+        "status": "Needs Info",
+        "document_id": ""
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.528Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-TG9QZ2'",
+          "duration_ms": 0
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.528Z",
+          "note": "Needs Info",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "unreported"
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T00:16:53.525Z",
+      "duration_ms": 3,
+      "signal": {
+        "name": "needs_more_info",
+        "payload": {
+          "missing": "proof_of_address",
+          "reference": "INT-TG9QZ2",
+          "case_id": "500TG9QZ2"
+        }
+      }
+    },
+    {
+      "alias": "submit",
+      "visit": 2,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "needs_info",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206181223@example.test",
+        "existing_reference": "INT-TG9QZ2",
+        "supplement": "proof_of_address"
+      },
+      "outputs": {
+        "reference": "INT-TG9QZ2",
+        "submitted_at": "2026-12-06T18:12:25.268Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.572Z",
+          "note": "site/intake.html",
+          "duration_ms": 32
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.604Z",
+          "duration_ms": 119
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.723Z",
+          "duration_ms": 17
+        },
+        {
+          "id": "attach_supplement",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.740Z",
+          "note": "INT-TG9QZ2 + proof_of_address",
+          "duration_ms": 37
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.777Z",
+          "duration_ms": 52
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:53.829Z",
+          "duration_ms": 309
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T00:16:53.530Z",
+      "duration_ms": 615
+    },
+    {
+      "alias": "receipt",
+      "visit": 2,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-TG9QZ2",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-TG9QZ2/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-06T18:12:24.345Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:54.148Z",
+          "note": "intake/INT-TG9QZ2/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:54.149Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T00:16:54.147Z",
+      "duration_ms": 2
+    },
+    {
+      "alias": "document",
+      "visit": 2,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-TG9QZ2",
+        "object_key": "intake/INT-TG9QZ2/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500TG9QZ2",
+        "status": "Processed",
+        "document_id": "069TG9QZ2"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:54.662Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-TG9QZ2'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:54.663Z",
+          "note": "Processed",
+          "duration_ms": 0
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-12-07T00:16:54.663Z",
+          "note": "069TG9QZ2",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-12-07T00:16:54.150Z",
+      "duration_ms": 513
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-TG9QZ2",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 507
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-TG9QZ2",
+        "object_key": "intake/INT-TG9QZ2/document.pdf"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 3
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-TG9QZ2",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 2
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 2,
+      "carried": {
+        "reference": "INT-TG9QZ2",
+        "object_key": "intake/INT-TG9QZ2/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 513
+    }
+  ],
+  "callbacks": [
+    {
+      "from": "document",
+      "signal": "needs_more_info",
+      "return_to": "submit",
+      "n": 1,
+      "carried": {
+        "existing_reference": "INT-TG9QZ2",
+        "supplement": "proof_of_address"
+      },
+      "at": "2026-12-07T00:16:53.529Z",
+      "honoured": true
+    }
+  ],
+  "summary": "4/4 couplings held, 1 callback",
+  "finished_at": "2026-12-07T00:16:54.711Z"
+}

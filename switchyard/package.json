@@ -1,0 +1,68 @@
+{
+  "name": "switchyard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Regression engine that couples steps across systems (web, AWS, Salesforce) into trains and verifies every handoff.",
+  "type": "module",
+  "bin": {
+    "switchyard": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "validate": "node dist/cli.js validate --yard examples/demo && node dist/cli.js validate --yard examples/intake",
+    "demo": "node dist/cli.js run intake-demo --yard examples/demo --env local --param scenario=needs_info",
+    "mcp": "node dist/cli.js mcp"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "yaml": "^2.8.0",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.45",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/lib-dynamodb": "^3.600.0",
+    "jsforce": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    },
+    "@aws-sdk/client-s3": {
+      "optional": true
+    },
+    "@aws-sdk/client-dynamodb": {
+      "optional": true
+    },
+    "@aws-sdk/lib-dynamodb": {
+      "optional": true
+    },
+    "jsforce": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "assets",
+    "schema",
+    "README.md",
+    "docs"
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "run_id": "upload-receipt-seed093-394fb",
+  "train": "upload-receipt",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "scenario": "happy"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-11-28T20:28:59.745Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "happy",
+        "applicant_name": "Smoke Test",
+        "email": "smoke+20261207123052@example.test"
+      },
+      "outputs": {
+        "reference": "INT-0J2DPN",
+        "submitted_at": "2026-12-07T12:30:52.861Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-28T20:28:59.961Z",
+          "note": "site/intake.html",
+          "duration_ms": 53
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:00.014Z",
+          "duration_ms": 95
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:00.109Z",
+          "duration_ms": 15
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:00.124Z",
+          "duration_ms": 53
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:00.177Z",
+          "duration_ms": 304
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-28T20:28:59.747Z",
+      "duration_ms": 743
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 3,
+      "inputs": {
+        "reference": "INT-0J2DPN"
+      },
+      "outputs": {
+        "key": "intake/INT-0J2DPN/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-07T12:30:53.561Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:01.750Z",
+          "note": "intake/INT-0J2DPN/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:01.751Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-28T20:29:00.491Z",
+      "duration_ms": 1261
+    },
+    {
+      "alias": "status",
+      "visit": 1,
+      "car": "web.check_status",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "reference": "INT-0J2DPN"
+      },
+      "outputs": {
+        "status_text": "Received: we have your document and will process it shortly."
+      },
+      "steps": [
+        {
+          "id": "open_status",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:01.793Z",
+          "note": "site/status.html",
+          "duration_ms": 22
+        },
+        {
+          "id": "enter_reference",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:01.815Z",
+          "note": "INT-0J2DPN",
+          "duration_ms": 26
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:01.841Z",
+          "duration_ms": 52
+        },
+        {
+          "id": "read_status",
+          "status": "passed",
+          "started_at": "2026-11-28T20:29:01.893Z",
+          "duration_ms": 12
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-28T20:29:01.753Z",
+      "duration_ms": 158
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-0J2DPN"
+      },
+      "held": true,
+      "attempts": 3,
+      "waited_ms": 1261
+    },
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "status",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-0J2DPN"
+      },
+      "held": true,
+      "attempts": 1,
+      "waited_ms": 158
+    }
+  ],
+  "callbacks": [],
+  "summary": "2/2 couplings held",
+  "finished_at": "2026-11-28T20:29:01.963Z"
+}

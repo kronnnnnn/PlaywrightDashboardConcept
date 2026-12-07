@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Redesigned 2026-12: the button now reads "Track submission". The generated
+     page object (pages/StatusPage.mjs) still looks for "Check status": regenerate it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intake — check a submission</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; color: #191919; }
+  label { display: block; margin-top: 14px; font-weight: 600; }
+  input { width: 100%; padding: 8px; margin-top: 4px; font: inherit; }
+  button { margin-top: 20px; padding: 10px 18px; font: inherit; background: #257de0; color: #fff; border: 0; border-radius: 6px; }
+  [role=status] { margin-top: 20px; padding: 12px; background: #e6f7e9; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Track your submission</h1>
+  <form id="lookup" novalidate>
+    <label for="ref">Reference</label>
+    <input id="ref" name="ref" placeholder="INT-XXXXXX" autocomplete="off">
+    <button type="submit">Track submission</button>
+  </form>
+  <div role="status" hidden></div>
+</main>
+<script>
+  // Demo only: any well-formed reference reads as received.
+  document.getElementById("lookup").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ref = document.getElementById("ref").value.trim(), out = document.querySelector("[role=status]");
+    out.textContent = /^INT-[A-Z0-9]{6}$/.test(ref) ? "Received: we have your document and will process it shortly." : "We could not find that reference.";
+    out.hidden = false;
+  });
+</script>
+</body>
+</html>

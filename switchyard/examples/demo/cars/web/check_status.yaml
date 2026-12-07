@@ -1,0 +1,28 @@
+# A web car the crawler generated from the status page (see `source`). The
+# status page has since been redesigned, so this page object is out of date:
+# the dashboard's Page objects view and the Advisor both flag it.
+car: web.check_status
+system: web
+adapter: playwright
+description: Looks the reference up on the public status page and reads what the applicant is told.
+requestable: true
+side_effects: none
+timeout_s: 20
+inputs:
+  reference: { type: string, description: Confirmation reference from the intake form }
+outputs:
+  status_text: { type: string, description: What the status page shows the applicant }
+steps:
+  - { id: open_status, name: Open the status page, kind: action }
+  - { id: enter_reference, name: Enter the reference, kind: action }
+  - { id: check_status, name: Check status, kind: action }
+  - { id: read_status, name: Read the status, kind: check }
+config:
+  module: cars/web/check_status.mjs
+  trace: on-failure
+source:
+  generator: playwright-crawler (example)
+  generated_at: "2026-10-30T00:00:00Z"
+  page_object: pages/StatusPage.mjs#check
+  crawl_url: site/status.html
+  snapshot_hash: aria:7f3c9e21

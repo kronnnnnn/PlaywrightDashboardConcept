@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "car": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+    },
+    "version": {
+      "default": 1,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "system": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "default": "",
+      "type": "string"
+    },
+    "inputs": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "default": "string",
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "boolean",
+              "object",
+              "array",
+              "any"
+            ]
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "secret": {
+            "default": false,
+            "type": "boolean"
+          },
+          "enum": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "default": {},
+          "example": {}
+        }
+      }
+    },
+    "outputs": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "default": "string",
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "boolean",
+              "object",
+              "array",
+              "any"
+            ]
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "secret": {
+            "default": false,
+            "type": "boolean"
+          },
+          "enum": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "default": {},
+          "example": {}
+        }
+      }
+    },
+    "steps": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "default": "action",
+            "type": "string",
+            "enum": [
+              "action",
+              "check",
+              "wait",
+              "transform",
+              "decision"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "optional": {
+            "default": false,
+            "type": "boolean"
+          },
+          "emits": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      }
+    },
+    "signals": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "default": "",
+            "type": "string"
+          },
+          "payload": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "default": "string",
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "object",
+                    "array",
+                    "any"
+                  ]
+                },
+                "required": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "secret": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "enum": {
+                  "type": "array",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "default": {},
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "config": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "timeout_s": {
+      "default": 60,
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "retries": {
+      "default": 0,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "side_effects": {
+      "default": "none",
+      "type": "string",
+      "enum": [
+        "none",
+        "creates",
+        "modifies",
+        "deletes"
+      ]
+    },
+    "requestable": {
+      "default": false,
+      "type": "boolean"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "tags": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "generator": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string"
+        },
+        "page_object": {
+          "type": "string"
+        },
+        "crawl_url": {
+          "type": "string"
+        },
+        "snapshot_hash": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "generator",
+        "generated_at"
+      ]
+    }
+  },
+  "required": [
+    "car",
+    "system",
+    "adapter"
+  ]
+}

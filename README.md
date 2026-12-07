@@ -1,0 +1,71 @@
+# Playwright Dashboard Concept: Switchyard
+
+A concept for a cross-system regression engine and its dashboard. Web (Playwright), AWS and
+Salesforce checks are **cars**. Cars are coupled into **trains**, and each **handoff** between
+two systems is checked at run time, not just whether each check passed on its own. Every run
+writes a manifest, and the dashboard reads the manifests.
+
+The concept is working code: a TypeScript engine, CLI, MCP server and a single-file dashboard,
+plus a runnable demo yard that drives real headless Chromium against a simulated AWS and
+Salesforce.
+
+## What to open first
+
+| Path | What it is |
+|---|---|
+| `demo/dashboard.html` | The dashboard, prebuilt from the demo yard (self-contained, no server). Download it and open it in a browser; GitHub shows HTML as source. |
+| `docs-site/index.html` | The design doc and the dashboard spec as one page, with every screenshot. Open the same way. |
+| `switchyard/docs/DESIGN.md` | The design: concepts, schema, run semantics, validation, MCP, the demo, open questions. |
+| `switchyard/docs/DASHBOARD.md` | The dashboard spec: every screen and state, interactions, derived numbers, graphics. |
+| `switchyard/docs/screenshots/` | Every screen at 1440px, dark mode, and on a phone. |
+| `switchyard/assets/graphics/` | The logo and rolling-stock SVGs (light and dark), and `gallery.html` to browse them. |
+
+## The dashboard, in one list
+
+Home · Runs · Run (the train drawn as rail cars, the diagnosis, steps, artifacts) · Failures
+(clusters by root cause, flaky cars) · **Advisor** (every recommended change, ranked, with the
+evidence and a snippet) · Analytics · Trains (runs, cars, failures, handoffs, design) ·
+**Page objects** (which crawler-generated page objects are stale, and what depends on them).
+It works with a keyboard and a screen reader, in light and dark, and down to a 390px phone.
+
+## What the demo shows
+
+- `intake-demo`: web submit → AWS receipt → Salesforce processing, with a callback back to the
+  web car when Salesforce asks for another document. Passing, with flaky history.
+- `upload-receipt`: web submit → AWS receipt → web status check. Its status page was
+  redesigned after its page object was generated, so the latest runs fail at a locator timeout.
+  The dashboard marks `pages/StatusPage.mjs` **Stale**, and the Advisor's first card says to
+  regenerate it.
+
+The 50 runs marked `seed-history` are earlier real runs copied back across 14 days, so the
+trend views have something to draw. The dashboard shows a banner saying so.
+
+## Run it
+
+```bash
+cd switchyard
+npm install
+npm test                                            # builds, then 12 tests (real headless Chromium)
+node dist/cli.js validate --yard examples/demo
+node dist/cli.js report   --yard examples/demo      # writes examples/demo/.switchyard/report/index.html
+node dist/cli.js serve    --yard examples/demo      # live dashboard on http://127.0.0.1:4477/
+node dist/cli.js run upload-receipt --yard examples/demo --env local
+```
+
+Node 20+. Playwright's Chromium is needed for the web cars (`npx playwright install chromium`).
+More in `switchyard/README.md`.
+
+## Layout
+
+```
+demo/           prebuilt dashboard for the demo yard
+docs-site/      the docs as one HTML page, with screenshots and graphics
+switchyard/
+  src/          engine, adapters (playwright, aws, salesforce, http, module), CLI, MCP, report
+  assets/       dashboard.js / dashboard.css (no framework), graphics/
+  schema/       JSON Schemas for cars, trains, yards and manifests
+  examples/     demo (runnable) and intake (a realistic layout)
+  docs/         DESIGN.md, DASHBOARD.md, screenshots
+  test/         node --test suite
+  tools/        graphics export, gallery, seed-history
+```

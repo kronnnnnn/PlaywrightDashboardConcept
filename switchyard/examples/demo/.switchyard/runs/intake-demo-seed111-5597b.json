@@ -1,0 +1,191 @@
+{
+  "run_id": "intake-demo-seed111-5597b",
+  "train": "intake-demo",
+  "train_version": 1,
+  "env": "local",
+  "params": {
+    "applicant_name": "Pat Example",
+    "scenario": "happy"
+  },
+  "trigger": {
+    "kind": "schedule",
+    "by": "seed-history",
+    "reason": "simulated history for dashboard preview"
+  },
+  "status": "passed",
+  "started_at": "2026-11-27T00:15:16.013Z",
+  "cars": [
+    {
+      "alias": "submit",
+      "visit": 1,
+      "car": "web.submit_intake_form",
+      "system": "web",
+      "status": "passed",
+      "attempts": 1,
+      "inputs": {
+        "document_type": "claim_form",
+        "scenario": "happy",
+        "applicant_name": "Pat Example",
+        "email": "qa+20261206181034@example.test"
+      },
+      "outputs": {
+        "reference": "INT-YTKG5P",
+        "submitted_at": "2026-12-06T18:10:35.279Z",
+        "document_size": 2048
+      },
+      "steps": [
+        {
+          "id": "open_form",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:16.321Z",
+          "note": "site/intake.html",
+          "duration_ms": 55
+        },
+        {
+          "id": "fill_applicant",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:16.376Z",
+          "duration_ms": 102
+        },
+        {
+          "id": "attach_document",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:16.478Z",
+          "duration_ms": 20
+        },
+        {
+          "id": "attach_supplement",
+          "status": "skipped"
+        },
+        {
+          "id": "submit",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:16.498Z",
+          "duration_ms": 44
+        },
+        {
+          "id": "read_confirmation",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:16.542Z",
+          "duration_ms": 305
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-27T00:15:16.016Z",
+      "duration_ms": 841
+    },
+    {
+      "alias": "receipt",
+      "visit": 1,
+      "car": "aws.confirm_receipt",
+      "system": "aws",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-YTKG5P",
+        "expected_size": 2048
+      },
+      "outputs": {
+        "key": "intake/INT-YTKG5P/document.pdf",
+        "size": 2048,
+        "content_type": "application/pdf",
+        "received_at": "2026-12-06T18:10:35.630Z"
+      },
+      "steps": [
+        {
+          "id": "head_object",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:17.364Z",
+          "note": "intake/INT-YTKG5P/",
+          "duration_ms": 1
+        },
+        {
+          "id": "verify_object",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:17.365Z",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-27T00:15:16.860Z",
+      "duration_ms": 506
+    },
+    {
+      "alias": "document",
+      "visit": 1,
+      "car": "salesforce.document_processed",
+      "system": "salesforce",
+      "status": "passed",
+      "attempts": 2,
+      "inputs": {
+        "reference": "INT-YTKG5P",
+        "object_key": "intake/INT-YTKG5P/document.pdf"
+      },
+      "outputs": {
+        "case_id": "500YTKG5P",
+        "status": "Processed",
+        "document_id": "069YTKG5P"
+      },
+      "steps": [
+        {
+          "id": "query_case",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:17.872Z",
+          "note": "SELECT Id, Status FROM Case WHERE Reference__c = 'INT-YTKG5P'",
+          "duration_ms": 1
+        },
+        {
+          "id": "check_status",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:17.873Z",
+          "note": "Processed",
+          "duration_ms": 1
+        },
+        {
+          "id": "read_document",
+          "status": "passed",
+          "started_at": "2026-11-27T00:15:17.874Z",
+          "note": "069YTKG5P",
+          "duration_ms": 0
+        }
+      ],
+      "artifacts": [],
+      "started_at": "2026-11-27T00:15:17.367Z",
+      "duration_ms": 507
+    }
+  ],
+  "couplings": [
+    {
+      "from": [
+        "submit"
+      ],
+      "to": "receipt",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-YTKG5P",
+        "expected_size": 2048
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 506
+    },
+    {
+      "from": [
+        "submit",
+        "receipt"
+      ],
+      "to": "document",
+      "visit": 1,
+      "carried": {
+        "reference": "INT-YTKG5P",
+        "object_key": "intake/INT-YTKG5P/document.pdf"
+      },
+      "held": true,
+      "attempts": 2,
+      "waited_ms": 507
+    }
+  ],
+  "callbacks": [],
+  "summary": "2/2 couplings held",
+  "finished_at": "2026-11-27T00:15:17.906Z"
+}

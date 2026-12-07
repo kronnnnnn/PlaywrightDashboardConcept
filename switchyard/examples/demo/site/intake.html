@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intake — submit a document</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; color: #191919; }
+  label { display: block; margin-top: 14px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px; margin-top: 4px; font: inherit; }
+  fieldset { margin-top: 18px; border: 1px solid #ddd; border-radius: 6px; }
+  button { margin-top: 20px; padding: 10px 18px; font: inherit; background: #257de0; color: #fff; border: 0; border-radius: 6px; }
+  [role=status] { margin-top: 20px; padding: 12px; background: #e6f7e9; border-radius: 6px; }
+  [role=alert] { margin-top: 20px; padding: 12px; background: #fbe3e3; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Submit a document</h1>
+  <form id="intake" novalidate>
+    <label for="name">Applicant name</label>
+    <input id="name" name="name" autocomplete="name" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="doctype">Document type</label>
+    <select id="doctype" name="doctype">
+      <option value="claim_form">Claim form</option>
+      <option value="proof_of_address">Proof of address</option>
+      <option value="id_document">ID document</option>
+    </select>
+    <label for="file">Document</label>
+    <input id="file" name="file" type="file" accept="application/pdf">
+    <fieldset>
+      <legend>Adding to an earlier submission?</legend>
+      <label for="existing">Existing reference</label>
+      <input id="existing" name="existing" placeholder="INT-XXXXXX">
+      <label for="supplement">Supplement type</label>
+      <select id="supplement" name="supplement">
+        <option value="">None</option>
+        <option value="proof_of_address">Proof of address</option>
+        <option value="id_document">ID document</option>
+      </select>
+    </fieldset>
+    <fieldset>
+      <legend>Test harness</legend>
+      <label for="simulate">Simulate</label>
+      <select id="simulate" name="simulate">
+        <option value="happy">Happy path</option>
+        <option value="needs_info">Needs more info</option>
+        <option value="slow_receipt">Slow receipt</option>
+        <option value="lost_in_transit">Lost in transit</option>
+        <option value="portal_down">Portal down</option>
+      </select>
+    </fieldset>
+    <button type="submit">Submit document</button>
+  </form>
+  <div id="result" aria-live="polite"></div>
+</main>
+<script>
+  document.getElementById("intake").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var out = document.getElementById("result");
+    var f = e.target;
+    setTimeout(function () {
+      if (f.simulate.value === "portal_down") {
+        out.innerHTML = '<p role="alert">Service unavailable (503). Please try again later.</p>';
+        return;
+      }
+      if (!f.name.value || !f.email.value) {
+        out.innerHTML = '<p role="alert">Name and email are required.</p>';
+        return;
+      }
+      var ref = f.existing.value || "INT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      out.innerHTML = '<p role="status">Thank you. Your reference is <strong data-testid="reference">' + ref + "</strong>.</p>";
+    }, 250);
+  });
+</script>
+</body>
+</html>

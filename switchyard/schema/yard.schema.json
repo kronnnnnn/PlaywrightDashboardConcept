@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "yard": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+    },
+    "environments": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "default": "",
+            "type": "string"
+          },
+          "vars": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "secrets": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z-]+:.+$"
+            }
+          },
+          "read_only": {
+            "default": false,
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "runs_dir": {
+      "default": ".switchyard/runs",
+      "type": "string"
+    },
+    "artifacts_dir": {
+      "default": ".switchyard/artifacts",
+      "type": "string"
+    },
+    "mcp": {
+      "default": {
+        "max_concurrent_runs": 2
+      },
+      "type": "object",
+      "properties": {
+        "max_concurrent_runs": {
+          "default": 2,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "default_env": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "required": [
+    "yard",
+    "environments"
+  ]
+}

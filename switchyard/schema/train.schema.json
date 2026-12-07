@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "train": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+    },
+    "version": {
+      "default": 1,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "description": {
+      "default": "",
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "tags": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "params": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "default": "string",
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "boolean",
+              "object",
+              "array",
+              "any"
+            ]
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "secret": {
+            "default": false,
+            "type": "boolean"
+          },
+          "enum": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "default": {},
+          "example": {}
+        }
+      }
+    },
+    "environments": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cars": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "use": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+          },
+          "as": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "with": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "couple": {
+            "type": "object",
+            "properties": {
+              "carry": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "wait": {
+                "type": "object",
+                "properties": {
+                  "timeout_s": {
+                    "default": 120,
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "interval_s": {
+                    "default": 5,
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "backoff": {
+                    "default": 1.5,
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  "max_interval_s": {
+                    "default": 30,
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "expect": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "equals": {},
+                    "not_equals": {},
+                    "one_of": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "matches": {
+                      "type": "string"
+                    },
+                    "exists": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ]
+                }
+              },
+              "on_break": {
+                "default": "stop",
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "continue"
+                ]
+              }
+            }
+          },
+          "callbacks": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "string"
+                },
+                "return_to": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "carry": {
+                  "default": {},
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "max_returns": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "required": [
+                "on",
+                "return_to"
+              ]
+            }
+          }
+        },
+        "required": [
+          "use"
+        ]
+      }
+    },
+    "requests": {
+      "default": {
+        "allowed": false,
+        "environments": [],
+        "approvers": []
+      },
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "default": false,
+          "type": "boolean"
+        },
+        "environments": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approvers": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outbound": {
+      "default": {
+        "on": "failure",
+        "notify": []
+      },
+      "type": "object",
+      "properties": {
+        "on": {
+          "default": "failure",
+          "type": "string",
+          "enum": [
+            "failure",
+            "always",
+            "success"
+          ]
+        },
+        "notify": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "slack",
+                  "teams",
+                  "webhook",
+                  "email"
+                ]
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "target"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "train",
+    "environments",
+    "cars"
+  ]
+}

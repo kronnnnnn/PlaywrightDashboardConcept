@@ -1,0 +1,158 @@
+// node --test test/   (after `npm run build`)
+// The engine tests drive real headless Chromium against the demo yard, copied
+// to a temp folder so runs never land in the repo.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cp, mkdtemp, readFile, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import YAML from "yaml";
+
+process.env.SWITCHYARD_SIM_SPEED ??= "0.3";
+
+const sy = await import("../dist/index.js");
+const { resolve: resolveTpl } = await import("../dist/expr.js");
+const { bindSoql } = await import("../dist/adapters/salesforce.js");
+
+const ROOT = new URL("..", import.meta.url).pathname;
+
+async function demoCopy() {
+  const dir = await mkdtemp(join(tmpdir(), "switchyard-"));
+  await cp(join(ROOT, "examples/demo"), dir, { recursive: true, filter: (p) => !p.includes(".switchyard") });
+  return sy.loadYard(dir);
+}
+const run = (catalog, train, params = {}) =>
+  sy.runTrain({ catalog, train, env: "local", params, trigger: { kind: "cli", by: "test" }, quiet: true });
+
+test("example yards validate with no errors", async () => {
+  for (const y of ["examples/demo", "examples/intake"]) {
+    const problems = sy.validateYard(await sy.loadYard(join(ROOT, y)));
+    assert.deepEqual(problems.filter((p) => p.level === "error"), [], y);
+  }
+});
+
+test("validator catches bad handoffs and callbacks", async () => {
+  const c = await sy.loadYard(join(ROOT, "examples/demo"));
+  const bad = sy.TrainSpec.parse(YAML.parse(`
+train: bad
+environments: [local]
+cars:
+  - use: web.submit_intake_form
+    as: submit
+    with: { applicant_name: x, email: "{{ cars.receipt.key }}" }
+    callbacks: [{ on: needs_more_info, return_to: receipt }]
+  - use: aws.confirm_receipt
+    as: receipt
+    couple: { carry: { reference: "{{ cars.document.case_id }}" } }
+  - use: salesforce.document_processed
+    as: document
+    couple: { carry: { reference: "{{ cars.submit.nope }}" } }
+    callbacks: [{ on: not_a_signal, return_to: submit, carry: { supplement: "{{ signal.missing }}" } }]
+`));
+  const msgs = sy.validateTrain(bad, "bad.yaml", c).filter((p) => p.level === "error").map((p) => p.message).join("\n");
+  assert.match(msgs, /a value from another car is a handoff/);
+  assert.match(msgs, /"document" is not an earlier car/);
+  assert.match(msgs, /has no output "nope"/);
+  assert.match(msgs, /does not declare signal "not_a_signal"/);
+  assert.match(msgs, /"receipt" is not an earlier car in this train/);
+});
+
+test("templates keep types and interpolate strings", () => {
+  const scope = { params: { n: 3 }, cars: { a: { ref: "INT-1" } }, run: { id: "r", stamp: "s" } };
+  assert.equal(resolveTpl("{{ params.n }}", scope), 3);
+  assert.equal(resolveTpl("ref={{ cars.a.ref }}", scope), "ref=INT-1");
+  assert.throws(() => resolveTpl("{{ cars.b.ref }}", scope), /has no value/);
+  assert.throws(() => resolveTpl("{{ secrets.x }}", scope), /only readable in car config/);
+});
+
+test("SOQL binds are quoted and escaped, never spliced", () => {
+  assert.equal(bindSoql("WHERE Ref__c = :ref AND N = :n", { ref: "a' OR Id != '", n: 2 }), "WHERE Ref__c = 'a\\' OR Id != \\'' AND N = 2");
+  assert.throws(() => bindSoql("WHERE X = :missing", {}), /has no value/);
+});
+
+test("happy path: every coupling holds", async () => {
+  const m = await run(await demoCopy(), "intake-demo");
+  assert.equal(m.status, "passed", m.summary);
+  assert.equal(m.couplings.length, 2);
+  assert.ok(m.couplings.every((c) => c.held));
+  const submit = m.cars.find((c) => c.alias === "submit");
+  assert.deepEqual(submit.steps.map((s) => s.status), ["passed", "passed", "passed", "skipped", "passed", "passed"]);
+});
+
+test("needs_info: the callback returns to the web car and the train completes", async () => {
+  const m = await run(await demoCopy(), "intake-demo", { scenario: "needs_info" });
+  assert.equal(m.status, "passed", m.summary);
+  assert.equal(m.callbacks.length, 1);
+  assert.equal(m.callbacks[0].return_to, "submit");
+  assert.equal(m.callbacks[0].carried.supplement, "proof_of_address");
+  assert.deepEqual(m.cars.map((c) => `${c.alias}:${c.visit}`), ["submit:1", "receipt:1", "document:1", "submit:2", "receipt:2", "document:2"]);
+  assert.equal(m.cars[3].steps.find((s) => s.id === "attach_supplement").status, "passed");
+});
+
+test("lost_in_transit: the handoff never arrives, so the coupling is broken", async () => {
+  const m = await run(await demoCopy(), "upload-receipt", { scenario: "lost_in_transit" });
+  assert.equal(m.status, "broken");
+  assert.equal(m.couplings[0].held, false);
+  assert.match(m.couplings[0].reason, /no object/);
+});
+
+test("portal_down: the web car fails, with a screenshot", async () => {
+  const c = await demoCopy();
+  const m = await run(c, "upload-receipt", { scenario: "portal_down" });
+  assert.equal(m.status, "failed");
+  const submit = m.cars[0];
+  assert.equal(submit.steps.at(-1).status, "failed");
+  const shot = submit.artifacts.find((a) => a.endsWith("failure.png"));
+  assert.ok(shot, "screenshot recorded");
+  assert.ok((await stat(join(c.root, shot))).size > 1000);
+  assert.equal(m.cars[1].status, "skipped");
+});
+
+test("stale page object: the car fails at its locator, but the handoff into it held", async () => {
+  // The demo's status page was redesigned after pages/StatusPage.mjs was generated.
+  const m = await run(await demoCopy(), "upload-receipt");
+  assert.equal(m.status, "failed", m.summary);
+  const status = m.cars.find((c) => c.alias === "status");
+  assert.equal(status.status, "failed");
+  assert.equal(status.steps.find((s) => s.id === "check_status").status, "failed");
+  assert.match(status.error, /getByRole\('button', \{ name: 'Check status' \}\)/);
+  assert.ok(!/\u001b\[/.test(status.error), "no terminal colour codes in the stored error");
+  const into = m.couplings.find((c) => c.to === "status");
+  assert.equal(into.held, true, "the reference reached the car; the car failed on its own");
+  assert.equal(into.reason, undefined);
+});
+
+test("bad params stop the train before it leaves", async () => {
+  const m = await run(await demoCopy(), "intake-demo", { scenario: "nope" });
+  assert.equal(m.status, "error");
+  assert.match(m.summary, /must be one of/);
+  assert.equal(m.cars.length, 0);
+});
+
+test("diagrams and dashboard render from the definitions and manifests", async () => {
+  const c = await demoCopy();
+  await run(c, "intake-demo", { scenario: "needs_info" });
+  const t = c.trains.get("intake-demo").spec;
+  const mm = sy.mermaidTrain(t, c);
+  assert.match(mm, /subgraph submit/);
+  assert.match(mm, /-\.->\|"callback: needs_more_info/);
+  assert.match(sy.svgTrain(t, c), /class="callback/);
+  const runs = await sy.listManifests(join(c.root, ".switchyard/runs"));
+  const html = sy.renderDashboard(sy.buildData(c, runs, { live: false, artifactBase: "" }));
+  assert.match(html, /id="sy-data"/);
+  assert.ok(!/<\/script>[^]*<\/script>[^]*<\/script>[^]*<\/script>/.test(html.split('id="sy-data"')[1].split("</script>")[0]), "data cannot close the script");
+  const md = sy.designDoc(t, c);
+  assert.match(md, /## Callbacks/);
+  assert.match(md, /```mermaid/);
+});
+
+test("JSON Schema export covers every published schema", async () => {
+  const { z } = await import("zod");
+  for (const [name, s] of Object.entries(sy.PUBLISHED_SCHEMAS)) {
+    const j = z.toJSONSchema(s, { io: "input", unrepresentable: "any" });
+    assert.equal(j.type, "object", name);
+  }
+  // A crawler-written car parses against the schema.
+  const car = YAML.parse(await readFile(join(ROOT, "examples/intake/cars/web/submit_intake_form.yaml"), "utf8"));
+  assert.ok(sy.CarSpec.safeParse(car).success);
+});

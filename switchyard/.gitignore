@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.switchyard/
+# The demo's recorded history is kept, so `report` draws the same dashboard anywhere.
+!examples/demo/.switchyard/
+examples/demo/.switchyard/sim/
+examples/demo/.switchyard/report/

@@ -1,0 +1,35 @@
+# A web car. In a real yard the crawler writes this file (see `source`) from
+# the page object it generated, and the module wraps that page object.
+car: web.submit_intake_form
+system: web
+adapter: playwright
+description: Submits the public intake form with a PDF and reads the confirmation reference.
+requestable: true
+side_effects: creates
+timeout_s: 30
+inputs:
+  applicant_name: { type: string, description: Name typed into the form }
+  email: { type: string }
+  document_type: { type: string, enum: [claim_form, proof_of_address, id_document], default: claim_form }
+  scenario: { type: string, default: happy, description: Demo only — picks what the simulated pipeline does }
+  existing_reference: { type: string, required: false, description: Set by a callback when adding to an earlier submission }
+  supplement: { type: string, required: false, description: Set by a callback — the document type Salesforce asked for }
+outputs:
+  reference: { type: string, description: Confirmation reference shown to the applicant }
+  submitted_at: { type: string }
+  document_size: { type: number }
+steps:
+  - { id: open_form, name: Open the intake form, kind: action }
+  - { id: fill_applicant, name: Fill applicant details, kind: action }
+  - { id: attach_document, name: Attach the PDF, kind: action }
+  - { id: attach_supplement, name: Add to earlier submission, kind: action, optional: true, description: Only on a callback visit }
+  - { id: submit, name: Submit, kind: action }
+  - { id: read_confirmation, name: Read the reference, kind: check }
+config:
+  module: cars/web/submit_intake_form.mjs
+  trace: on-failure
+source:
+  generator: playwright-crawler (example)
+  generated_at: "2026-12-06T00:00:00Z"
+  page_object: pages/IntakeFormPage.mjs
+  crawl_url: site/intake.html

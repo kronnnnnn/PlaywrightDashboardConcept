@@ -1,0 +1,37 @@
+# Written by the crawler. The module wraps the generated page object; every
+# page-object action the car calls is a step below.
+car: web.submit_intake_form
+version: 3
+system: web
+adapter: playwright
+description: Submits the intake form as a test applicant and returns the confirmation reference.
+requestable: true
+side_effects: creates
+timeout_s: 60
+retries: 1
+inputs:
+  applicant_name: { type: string }
+  email: { type: string }
+  document_path: { type: string, description: Fixture PDF to upload }
+  existing_reference: { type: string, required: false }
+  supplement: { type: string, required: false }
+outputs:
+  reference: { type: string }
+  submitted_at: { type: string }
+steps:
+  - { id: open, name: Open the intake form, kind: action }
+  - { id: sign_in, name: Sign in as the test applicant, kind: action }
+  - { id: fill_applicant, name: Fill applicant details, kind: action }
+  - { id: attach_document, name: Attach the document, kind: action }
+  - { id: submit, name: Submit, kind: action }
+  - { id: read_confirmation, name: Read the reference, kind: check }
+config:
+  module: cars/web/submit_intake_form.mjs
+  start_url: "{{ env.base_url }}/intake"
+  trace: on-failure
+source:
+  generator: playwright-crawler@2.3.0
+  generated_at: "2026-12-01T14:02:11Z"
+  page_object: pages/IntakeFormPage.ts#submit
+  crawl_url: https://intake.staging.example.com/intake
+  snapshot_hash: 9f2c41e0
