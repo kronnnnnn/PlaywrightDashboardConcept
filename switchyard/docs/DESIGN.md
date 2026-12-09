@@ -132,7 +132,10 @@ A `secret` field is written as `***` in manifests, logs and MCP replies. A step 
 `crate`, `clock`, `branch`, `terminal`, `agent`) and the AWS services (`aws-s3`, `aws-dynamodb`,
 `aws-rds`, `aws-lambda`, `aws-sqs`, `aws-sns`, `aws-eventbridge`, `aws-step-functions`,
 `aws-api-gateway`, `aws-cloudwatch`, `aws-cognito`, `aws-ses`, `aws-kinesis`,
-`aws-secrets-manager`). `shape` is any body: `boxcar`, `mailcar`, `coach`, `tankcar`, `hopper`,
+`aws-secrets-manager`), and the AWS office and business set (`aws-office-building`, `aws-users`,
+`aws-client`, `aws-mobile`, `aws-documents`, `aws-folder`, `aws-workmail`, `aws-workdocs`,
+`aws-workspaces`, `aws-chime`, `aws-connect`, `aws-quicksight`). Every icon is optional: a car
+wears one only by asking, and the office set is never picked by an adapter. `shape` is any body: `boxcar`, `mailcar`, `coach`, `tankcar`, `hopper`,
 `gondola`, `reefer`, `armoured`, `wellcar`, `flatcar`. A train can override both on one car
 (`icon:` / `shape:` on its entry) without touching the car. First match wins: the train's
 entry, the car, the adapter (`aws.s3-object` wears `aws-s3`, `aws.dynamodb-item` wears

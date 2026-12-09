@@ -278,7 +278,19 @@
               "aws-cognito",
               "aws-ses",
               "aws-kinesis",
-              "aws-secrets-manager"
+              "aws-secrets-manager",
+              "aws-office-building",
+              "aws-users",
+              "aws-client",
+              "aws-mobile",
+              "aws-documents",
+              "aws-folder",
+              "aws-workmail",
+              "aws-workdocs",
+              "aws-workspaces",
+              "aws-chime",
+              "aws-connect",
+              "aws-quicksight"
             ]
           },
           "shape": {
@@ -499,7 +511,19 @@
               "aws-cognito",
               "aws-ses",
               "aws-kinesis",
-              "aws-secrets-manager"
+              "aws-secrets-manager",
+              "aws-office-building",
+              "aws-users",
+              "aws-client",
+              "aws-mobile",
+              "aws-documents",
+              "aws-folder",
+              "aws-workmail",
+              "aws-workdocs",
+              "aws-workspaces",
+              "aws-chime",
+              "aws-connect",
+              "aws-quicksight"
             ]
           },
           "shape": {

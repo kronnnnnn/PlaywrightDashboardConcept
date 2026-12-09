@@ -7,12 +7,16 @@
  *          then the system's category glyph (systems.ts).
  *   shape: the train's `shape:`, the car's own `shape:`, then the category's body.
  *
+ * Every icon is optional: none is forced on a car. The AWS office set (office building,
+ * users, client, mobile, documents, folder, WorkMail, WorkDocs, WorkSpaces, Chime,
+ * Connect, QuickSight) is never picked by an adapter; a car wears one only by asking.
+ *
  * So icons and bodies mix and match: an S3 icon on a boxcar, a Lambda on a
  * flatcar. The colour never changes with them: it follows the system.
  */
 
 /** Every icon by id. `glyph` is the drawing name in graphics.ts. */
-export const ICONS: Record<string, { name: string; group: "general" | "aws" | "trigger"; glyph: string }> = {
+export const ICONS: Record<string, { name: string; group: "general" | "aws" | "aws-office" | "trigger"; glyph: string }> = {
   browser: { name: "Browser window", group: "general", glyph: "browser window" },
   bucket: { name: "Bucket", group: "general", glyph: "bucket" },
   cloud: { name: "Cloud", group: "general", glyph: "cloud" },
@@ -42,6 +46,18 @@ export const ICONS: Record<string, { name: string; group: "general" | "aws" | "t
   "aws-ses": { name: "Amazon SES", group: "aws", glyph: "aws-ses" },
   "aws-kinesis": { name: "Amazon Kinesis", group: "aws", glyph: "aws-kinesis" },
   "aws-secrets-manager": { name: "AWS Secrets Manager", group: "aws", glyph: "aws-secrets-manager" },
+  "aws-office-building": { name: "Office building", group: "aws-office", glyph: "aws-office-building" },
+  "aws-users": { name: "Users", group: "aws-office", glyph: "aws-users" },
+  "aws-client": { name: "Client (desktop)", group: "aws-office", glyph: "aws-client" },
+  "aws-mobile": { name: "Mobile client", group: "aws-office", glyph: "aws-mobile" },
+  "aws-documents": { name: "Documents", group: "aws-office", glyph: "aws-documents" },
+  "aws-folder": { name: "Folder", group: "aws-office", glyph: "aws-folder" },
+  "aws-workmail": { name: "Amazon WorkMail", group: "aws-office", glyph: "aws-workmail" },
+  "aws-workdocs": { name: "Amazon WorkDocs", group: "aws-office", glyph: "aws-workdocs" },
+  "aws-workspaces": { name: "Amazon WorkSpaces", group: "aws-office", glyph: "aws-workspaces" },
+  "aws-chime": { name: "Amazon Chime", group: "aws-office", glyph: "aws-chime" },
+  "aws-connect": { name: "Amazon Connect", group: "aws-office", glyph: "aws-connect" },
+  "aws-quicksight": { name: "Amazon QuickSight", group: "aws-office", glyph: "aws-quicksight" },
 };
 export const ICON_IDS = Object.keys(ICONS) as [string, ...string[]];
 

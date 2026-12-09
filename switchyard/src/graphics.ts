@@ -246,6 +246,30 @@ export function glyph(kind: string, cx: number, cy: number, c: string): string {
       return `<path d="M${cx - 10} ${cy - 5} Q${cx - 5} ${cy - 9} ${cx} ${cy - 5} T${cx + 10} ${cy - 5} M${cx - 10} ${cy} Q${cx - 5} ${cy - 4} ${cx} ${cy} T${cx + 10} ${cy} M${cx - 10} ${cy + 5} Q${cx - 5} ${cy + 1} ${cx} ${cy + 5} T${cx + 10} ${cy + 5}" ${so(c, 1.5)}/>`;
     case "aws-secrets-manager": // a padlock
       return `<rect x="${cx - 7}" y="${cy - 2}" width="14" height="10" rx="2" ${so(c, 1.6)}/><path d="M${cx - 4} ${cy - 2} V${cy - 5} A4 4 0 0 1 ${cx + 4} ${cy - 5} V${cy - 2}" ${so(c, 1.6)}/><circle cx="${cx}" cy="${cy + 3}" r="1.3" fill="${c}"/>`;
+    case "aws-office-building":
+      return `<rect x="${cx - 8}" y="${cy - 8}" width="16" height="16" rx="1.2" ${so(c, 1.6)}/><path d="M${cx - 4.5} ${cy - 4.5} h2 M${cx + 2.5} ${cy - 4.5} h2 M${cx - 4.5} ${cy - 0.5} h2 M${cx + 2.5} ${cy - 0.5} h2" ${so(c, 1.6)}/><path d="M${cx - 2} ${cy + 8} V${cy + 3.5} H${cx + 2} V${cy + 8}" ${so(c, 1.4)}/>`;
+    case "aws-users":
+      return `<circle cx="${cx - 3.5}" cy="${cy - 3.5}" r="3.2" ${so(c, 1.5)}/><path d="M${cx - 10} ${cy + 7.5} Q${cx - 10} ${cy + 1} ${cx - 3.5} ${cy + 1} Q${cx + 3} ${cy + 1} ${cx + 3} ${cy + 7.5}" ${so(c, 1.5)}/><circle cx="${cx + 5}" cy="${cy - 5}" r="2.6" ${so(c, 1.3)}/><path d="M${cx + 5.5} ${cy - 0.5} Q${cx + 10} ${cy} ${cx + 10} ${cy + 5}" ${so(c, 1.3)}/>`;
+    case "aws-client":
+      return `<rect x="${cx - 10}" y="${cy - 8}" width="20" height="13" rx="1.6" ${so(c, 1.6)}/><path d="M${cx - 3} ${cy + 8.5} H${cx + 3} M${cx} ${cy + 5} V${cy + 8.5}" ${so(c, 1.6)}/>`;
+    case "aws-mobile":
+      return `<rect x="${cx - 5.5}" y="${cy - 9}" width="11" height="18" rx="2" ${so(c, 1.6)}/><path d="M${cx - 1.5} ${cy + 6} H${cx + 1.5}" ${so(c, 1.6)}/>`;
+    case "aws-documents":
+      return `<path d="M${cx - 4} ${cy - 9} H${cx + 6} L${cx + 9} ${cy - 6} V${cy + 5}" ${so(c, 1.3)}/><path d="M${cx - 8} ${cy - 6} H${cx + 2} L${cx + 5.5} ${cy - 2.5} V${cy + 9} H${cx - 8} Z" ${so(c, 1.6)}/><path d="M${cx - 5} ${cy + 1} H${cx + 2.5} M${cx - 5} ${cy + 4.5} H${cx + 2.5}" ${so(c, 1.3)}/>`;
+    case "aws-folder":
+      return `<path d="M${cx - 10} ${cy - 6} Q${cx - 10} ${cy - 7.5} ${cx - 8.5} ${cy - 7.5} H${cx - 3.5} L${cx - 1.5} ${cy - 5} H${cx + 8.5} Q${cx + 10} ${cy - 5} ${cx + 10} ${cy - 3.5} V${cy + 6.5} Q${cx + 10} ${cy + 8} ${cx + 8.5} ${cy + 8} H${cx - 8.5} Q${cx - 10} ${cy + 8} ${cx - 10} ${cy + 6.5} Z M${cx - 10} ${cy - 1.5} H${cx + 10}" ${so(c, 1.6)}/>`;
+    case "aws-workmail": // a mail tray with a letter in it
+      return `<path d="M${cx - 10} ${cy + 1} L${cx - 7} ${cy - 3} H${cx + 7} L${cx + 10} ${cy + 1} V${cy + 8} H${cx - 10} Z M${cx - 10} ${cy + 1} H${cx - 4} Q${cx - 3} ${cy + 4} ${cx} ${cy + 4} Q${cx + 3} ${cy + 4} ${cx + 4} ${cy + 1} H${cx + 10}" ${so(c, 1.5)}/><path d="M${cx - 5} ${cy - 3} V${cy - 9} H${cx + 5} V${cy - 3} M${cx - 5} ${cy - 9} L${cx} ${cy - 5.5} L${cx + 5} ${cy - 9}" ${so(c, 1.3)}/>`;
+    case "aws-workdocs": // a page with a pen
+      return `<path d="M${cx - 9} ${cy - 8.5} H${cx + 2} L${cx + 5} ${cy - 5.5} V${cy + 8.5} H${cx - 9} Z" ${so(c, 1.6)}/><path d="M${cx - 6} ${cy - 3} H${cx + 1} M${cx - 6} ${cy + 0.5} H${cx + 1} M${cx - 6} ${cy + 4} H${cx - 2}" ${so(c, 1.3)}/><path d="M${cx + 9.5} ${cy - 4} L${cx + 3} ${cy + 6} L${cx + 2.5} ${cy + 8.5} L${cx + 4.8} ${cy + 7.2} L${cx + 11.3} ${cy - 2.8} Z" ${so(c, 1.3)}/>`;
+    case "aws-workspaces": // a desktop on a desk
+      return `<rect x="${cx - 8.5}" y="${cy - 9}" width="17" height="11" rx="1.4" ${so(c, 1.5)}/><path d="M${cx - 5} ${cy - 5} H${cx - 1} M${cx - 5} ${cy - 2} H${cx + 3}" ${so(c, 1.2)}/><path d="M${cx} ${cy + 2} V${cy + 5} M${cx - 11} ${cy + 5.5} H${cx + 11} M${cx - 8} ${cy + 5.5} V${cy + 9} M${cx + 8} ${cy + 5.5} V${cy + 9}" ${so(c, 1.5)}/>`;
+    case "aws-chime": // a video call
+      return `<rect x="${cx - 10}" y="${cy - 6}" width="13" height="12" rx="2.2" ${so(c, 1.6)}/><path d="M${cx + 3} ${cy - 2} L${cx + 10} ${cy - 6} V${cy + 6} L${cx + 3} ${cy + 2}" ${so(c, 1.6)}/><circle cx="${cx - 3.5}" cy="${cy - 1}" r="1.8" ${so(c, 1.2)}/><path d="M${cx - 7} ${cy + 4} Q${cx - 3.5} ${cy + 1} ${cx} ${cy + 4}" ${so(c, 1.2)}/>`;
+    case "aws-connect": // a headset
+      return `<path d="M${cx - 8} ${cy + 2} V${cy - 1} A8 8 0 0 1 ${cx + 8} ${cy - 1} V${cy + 2}" ${so(c, 1.6)}/><rect x="${cx - 10}" y="${cy}" width="4" height="7" rx="1.5" ${so(c, 1.5)}/><rect x="${cx + 6}" y="${cy}" width="4" height="7" rx="1.5" ${so(c, 1.5)}/><path d="M${cx + 8} ${cy + 7} Q${cx + 8} ${cy + 9.5} ${cx + 4} ${cy + 9.5} H${cx + 1}" ${so(c, 1.4)}/>`;
+    case "aws-quicksight": // a dashboard chart
+      return `<path d="M${cx - 10} ${cy - 9} V${cy + 8} H${cx + 10}" ${so(c, 1.6)}/><path d="M${cx - 6} ${cy + 8} V${cy + 1} M${cx - 1} ${cy + 8} V${cy - 3} M${cx + 4} ${cy + 8} V${cy - 6}" ${so(c, 2.4)}/><path d="M${cx - 7} ${cy - 3} L${cx - 2} ${cy - 7} L${cx + 2} ${cy - 5} L${cx + 9} ${cy - 10}" ${so(c, 1.2)}/>`;
     default: // crate
       return `<path d="M${cx - 9} ${cy - 7} L${cx + 9} ${cy + 7} M${cx + 9} ${cy - 7} L${cx - 9} ${cy + 7}" ${so(c, 1.5)}/>`;
   }

@@ -67,11 +67,11 @@ h += `</div></section>`;
 }
 {
   const { ICONS, CAR_SHAPES } = await import("../dist/icons.js");
-  const groups = [["aws", "AWS services"], ["general", "General"], ["trigger", "Triggers"]];
-  h += `<section id="icons"><h2>Icons: mix and match</h2><p class="lede">Any car can wear any icon and any body. Set <code>icon:</code> or <code>shape:</code> on the car, or on one car's entry in a train to change it there only. AWS cars pick their service icon from the adapter on their own (<code>aws.s3-object</code> is S3, <code>aws.dynamodb-item</code> DynamoDB). The colour still follows the system, so an AWS car stays orange whatever it wears.</p>`;
+  const groups = [["aws", "AWS services"], ["aws-office", "AWS office and business (optional: only on a car that asks)"], ["general", "General"], ["trigger", "Triggers"]];
+  h += `<section id="icons"><h2>Icons: mix and match</h2><p class="lede">Every icon is optional, and any car can wear any icon and any body. Set <code>icon:</code> or <code>shape:</code> on the car, or on one car's entry in a train to change it there only. AWS cars pick their service icon from the adapter on their own (<code>aws.s3-object</code> is S3, <code>aws.dynamodb-item</code> DynamoDB). The colour still follows the system, so an AWS car stays orange whatever it wears.</p>`;
   for (const [g, title] of groups) {
     h += `<h3>${title}</h3><div class="tiles">`;
-    for (const [id, m] of Object.entries(ICONS)) if (m.group === g) h += tile(G.carSvg(g === "aws" ? "aws" : "web", "design", P, 150, g === "aws" ? 2 : 1, { icon: id, shape: g === "aws" ? "tankcar" : "boxcar" }), m.name, `<code>icon: ${id}</code>`);
+    for (const [id, m] of Object.entries(ICONS)) if (m.group === g) h += tile(G.carSvg(g.startsWith("aws") ? "aws" : "web", "design", P, 150, g.startsWith("aws") ? 2 : 1, { icon: id, shape: g === "aws" ? "tankcar" : "boxcar" }), m.name, `<code>icon: ${id}</code>`);
     h += `</div>`;
   }
   h += `<h3>One AWS car, every body</h3><div class="tiles">`;
