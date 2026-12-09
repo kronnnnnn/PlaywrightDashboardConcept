@@ -15,6 +15,7 @@ import type { CarSpec, CarStep, Manifest, TrainCar, TrainSpec } from "./schema.j
 import { describeWhen } from "./engine.js";
 import { aliasOf, stepsOf } from "./validate.js";
 import { CSS_PALETTE, cabooseGroup, carGroup, locomotiveGroup } from "./graphics.js";
+import { carLook } from "./icons.js";
 import { COLOUR_SLOTS, FIXED_SLOTS, systemSlots } from "./systems.js";
 
 interface Placed {
@@ -507,7 +508,7 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
     P.push(`<g class="${cls}" data-alias="${esc(c.alias)}"><title>${esc(tip)}</title>`);
     P.push(`<rect x="${X}" y="${Y}" width="${CAR_W}" height="${carH}" rx="6" class="body"/>`);
     P.push(`<rect x="${X}" y="${Y}" width="${CAR_W}" height="5" rx="2" style="fill:${systemVar(c.car?.system ?? "", catalog)}"/>`);
-    P.push(`<g class="car-icon" transform="translate(${X + 6} ${Y + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0)}</g>`);
+    P.push(`<g class="car-icon" transform="translate(${X + 6} ${Y + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0, carLook(c.car, c.tc))}</g>`);
     P.push(`<text x="${X + 68}" y="${Y + 22}" class="car-title">${esc(truncate(c.alias, 14))}</text>`);
     P.push(`<text x="${X + CAR_W - 12}" y="${Y + 22}" class="car-status">${manifest ? `${STATUS_ICON[st]} ${st}${visits.length > 1 ? ` ×${visits.length}` : ""}` : ""}</text>`);
     P.push(`<text x="${X + 68}" y="${Y + 37}" class="car-sub">${esc(truncate(`${c.car?.system ?? "?"} · ${c.use}`, 24))}</text>`);

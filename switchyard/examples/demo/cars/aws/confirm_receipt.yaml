@@ -3,6 +3,7 @@
 car: aws.confirm_receipt
 system: aws
 adapter: module
+icon: aws-s3
 description: Confirms the uploaded document landed in the intake bucket and matches what was sent.
 requestable: true
 timeout_s: 10

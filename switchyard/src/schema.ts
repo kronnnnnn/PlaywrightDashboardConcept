@@ -19,6 +19,7 @@
  *   Manifest  the record of one run: every car, every coupling, every artifact.
  */
 import { z } from "zod";
+import { CAR_SHAPES, ICON_IDS } from "./icons.js";
 
 // ── Shared pieces ──────────────────────────────────────────────────────────
 
@@ -93,6 +94,9 @@ export const Provenance = z.object({
   snapshot_hash: z.string().optional(), // aria snapshot hash the car was built from
 });
 
+/** An icon id from icons.ts (browser, envelope, aws-s3, aws-lambda, ...). */
+export const Icon = z.enum(ICON_IDS);
+
 export const CarSpec = z.object({
   car: Ident,
   version: z.number().int().positive().default(1),
@@ -101,6 +105,10 @@ export const CarSpec = z.object({
   /** Which adapter runs it: playwright | module | aws.s3-object | aws.dynamodb-item | salesforce.soql | salesforce.rest | http */
   adapter: z.string().min(1),
   description: z.string().default(""),
+  /** The icon on the car's door (icons.ts); default: the adapter's, else the system's category glyph. */
+  icon: Icon.optional(),
+  /** The car body to draw (icons.ts); default: the system's category body. */
+  shape: z.enum(CAR_SHAPES).optional(),
   inputs: FieldMap,
   outputs: FieldMap,
   /** The car's sub-processes, in order. */
@@ -203,6 +211,9 @@ export const TrainCar = z.object({
    * run is unaffected. `path` is rooted at params., env. or cars.<alias>.
    */
   when: Expectation.optional(),
+  /** Draw this car with another icon or body in this train only (mix and match; icons.ts). */
+  icon: Icon.optional(),
+  shape: z.enum(CAR_SHAPES).optional(),
 });
 export type TrainCar = z.output<typeof TrainCar>;
 

@@ -37,6 +37,7 @@
  */
 
 import { CATEGORIES, FIXED_SLOTS, categoryOf, systemName } from "./systems.js";
+import { ICONS } from "./icons.js";
 
 export type Status = "passed" | "failed" | "broken" | "error" | "skipped" | "running" | "design" | "unreported" | "pending" | "queued";
 export type TriggerKind = "schedule" | "ci" | "cli" | "mcp";
@@ -217,6 +218,34 @@ export function glyph(kind: string, cx: number, cy: number, c: string): string {
       return `<path d="M${cx - 8} ${cy - 4.5} L${cx - 3} ${cy} L${cx - 8} ${cy + 4.5} M${cx - 1} ${cy + 5} H${cx + 8}" ${so(c, 1.9)}/>`;
     case "mcp": // chat bubble with a spark
       return `<path d="M${cx - 9} ${cy - 6} H${cx + 9} V${cy + 4} H${cx - 2} L${cx - 6} ${cy + 8} V${cy + 4} H${cx - 9} Z" ${so(c, 1.6)}/><path d="M${cx - 4} ${cy - 1} H${cx + 4}" ${so(c, 1.6)}/>`;
+    case "aws-s3": // a bucket with its band
+      return `<ellipse cx="${cx}" cy="${cy - 5.5}" rx="8.5" ry="2.6" ${so(c, 1.6)}/><path d="M${cx - 8.5} ${cy - 5.5} L${cx - 6.5} ${cy + 6} Q${cx} ${cy + 8.5} ${cx + 6.5} ${cy + 6} L${cx + 8.5} ${cy - 5.5}" ${so(c, 1.6)}/><path d="M${cx - 7.6} ${cy} Q${cx} ${cy + 2.6} ${cx + 7.6} ${cy}" ${so(c, 1.3)}/>`;
+    case "aws-dynamodb": // a table cylinder with a bolt
+      return `<ellipse cx="${cx - 2.5}" cy="${cy - 5.5}" rx="6.5" ry="2.2" ${so(c, 1.6)}/><path d="M${cx - 9} ${cy - 5.5} V${cy + 5.5} Q${cx - 2.5} ${cy + 8.5} ${cx + 4} ${cy + 5.5} V${cy - 5.5} M${cx - 9} ${cy} Q${cx - 2.5} ${cy + 3} ${cx + 4} ${cy}" ${so(c, 1.5)}/><path d="M${cx + 9} ${cy - 8} L${cx + 6} ${cy - 1} H${cx + 9.5} L${cx + 6.5} ${cy + 6}" ${so(c, 1.5)}/>`;
+    case "aws-rds": // a database: three stacked discs
+      return `<ellipse cx="${cx}" cy="${cy - 6}" rx="8" ry="2.4" ${so(c, 1.6)}/><path d="M${cx - 8} ${cy - 6} V${cy + 5.5} Q${cx} ${cy + 9} ${cx + 8} ${cy + 5.5} V${cy - 6} M${cx - 8} ${cy - 2} Q${cx} ${cy + 1.4} ${cx + 8} ${cy - 2} M${cx - 8} ${cy + 2} Q${cx} ${cy + 5.4} ${cx + 8} ${cy + 2}" ${so(c, 1.5)}/>`;
+    case "aws-lambda": // λ
+      return `<path d="M${cx - 6} ${cy - 8} H${cx - 2.5} L${cx + 5} ${cy + 6.5} H${cx + 8} M${cx - 0.5} ${cy - 3.5} L${cx - 7.5} ${cy + 7.5}" ${so(c, 1.9)}/>`;
+    case "aws-sqs": // a queue: three messages between brackets, an arrow through
+      return `<path d="M${cx - 10} ${cy - 6} V${cy + 6} M${cx + 10} ${cy - 6} V${cy + 6}" ${so(c, 1.6)}/><rect x="${cx - 7}" y="${cy - 3}" width="4" height="6" rx="1" ${so(c, 1.3)}/><rect x="${cx - 2}" y="${cy - 3}" width="4" height="6" rx="1" ${so(c, 1.3)}/><rect x="${cx + 3}" y="${cy - 3}" width="4" height="6" rx="1" ${so(c, 1.3)}/>`;
+    case "aws-sns": // one source fanning out
+      return `<circle cx="${cx - 6}" cy="${cy}" r="2.6" ${so(c, 1.6)}/><path d="M${cx - 3.4} ${cy} H${cx + 7} M${cx - 3.8} ${cy - 1.5} L${cx + 6} ${cy - 7} M${cx - 3.8} ${cy + 1.5} L${cx + 6} ${cy + 7}" ${so(c, 1.5)}/><path d="M${cx + 4.5} ${cy - 2.5} L${cx + 7.5} ${cy} L${cx + 4.5} ${cy + 2.5}" ${so(c, 1.4)}/>`;
+    case "aws-eventbridge": // a bus with events on and off it
+      return `<path d="M${cx - 10} ${cy} H${cx + 10}" ${so(c, 1.8)}/><circle cx="${cx - 5}" cy="${cy - 6}" r="2.2" ${so(c, 1.4)}/><circle cx="${cx + 5}" cy="${cy + 6}" r="2.2" ${so(c, 1.4)}/><path d="M${cx - 5} ${cy - 3.8} V${cy} M${cx + 5} ${cy} V${cy + 3.8} M${cx + 5} ${cy - 6} H${cx + 9} M${cx - 9} ${cy + 6} H${cx - 5}" ${so(c, 1.4)}/>`;
+    case "aws-step-functions": // a state machine: a step that branches to two
+      return `<rect x="${cx - 4}" y="${cy - 8.5}" width="8" height="5" rx="1.2" ${so(c, 1.4)}/><rect x="${cx - 10}" y="${cy + 3.5}" width="8" height="5" rx="1.2" ${so(c, 1.4)}/><rect x="${cx + 2}" y="${cy + 3.5}" width="8" height="5" rx="1.2" ${so(c, 1.4)}/><path d="M${cx} ${cy - 3.5} V${cy} M${cx - 6} ${cy + 3.5} V${cy} H${cx + 6} V${cy + 3.5}" ${so(c, 1.4)}/>`;
+    case "aws-api-gateway": // a gate: brackets with traffic through
+      return `<path d="M${cx - 6} ${cy - 8} H${cx - 9} V${cy + 8} H${cx - 6} M${cx + 6} ${cy - 8} H${cx + 9} V${cy + 8} H${cx + 6}" ${so(c, 1.6)}/><path d="M${cx - 4.5} ${cy - 3} H${cx + 4.5} M${cx - 4.5} ${cy + 3} H${cx + 4.5}" ${so(c, 1.5)}/><path d="M${cx + 2} ${cy - 5} L${cx + 4.5} ${cy - 3} L${cx + 2} ${cy - 1} M${cx - 2} ${cy + 1} L${cx - 4.5} ${cy + 3} L${cx - 2} ${cy + 5}" ${so(c, 1.3)}/>`;
+    case "aws-cloudwatch": // a gauge
+      return `<path d="M${cx - 9} ${cy + 4} A9 9 0 0 1 ${cx + 9} ${cy + 4}" ${so(c, 1.7)}/><path d="M${cx} ${cy + 4} L${cx + 4.5} ${cy - 3}" ${so(c, 1.8)}/><circle cx="${cx}" cy="${cy + 4}" r="1.6" fill="${c}"/><path d="M${cx - 9} ${cy + 7.5} H${cx + 9}" ${so(c, 1.4)}/>`;
+    case "aws-cognito": // a person
+      return `<circle cx="${cx}" cy="${cy - 4}" r="3.6" ${so(c, 1.6)}/><path d="M${cx - 7.5} ${cy + 8} Q${cx - 7.5} ${cy + 1} ${cx} ${cy + 1} Q${cx + 7.5} ${cy + 1} ${cx + 7.5} ${cy + 8}" ${so(c, 1.6)}/>`;
+    case "aws-ses": // an envelope going out
+      return `<rect x="${cx - 10}" y="${cy - 6}" width="15" height="11" rx="1.4" ${so(c, 1.5)}/><path d="M${cx - 9.5} ${cy - 5.2} L${cx - 2.5} ${cy} L${cx + 4.5} ${cy - 5.2}" ${so(c, 1.4)}/><path d="M${cx + 3} ${cy + 5.5} H${cx + 10} M${cx + 7.5} ${cy + 3} L${cx + 10} ${cy + 5.5} L${cx + 7.5} ${cy + 8}" ${so(c, 1.4)}/>`;
+    case "aws-kinesis": // a stream
+      return `<path d="M${cx - 10} ${cy - 5} Q${cx - 5} ${cy - 9} ${cx} ${cy - 5} T${cx + 10} ${cy - 5} M${cx - 10} ${cy} Q${cx - 5} ${cy - 4} ${cx} ${cy} T${cx + 10} ${cy} M${cx - 10} ${cy + 5} Q${cx - 5} ${cy + 1} ${cx} ${cy + 5} T${cx + 10} ${cy + 5}" ${so(c, 1.5)}/>`;
+    case "aws-secrets-manager": // a padlock
+      return `<rect x="${cx - 7}" y="${cy - 2}" width="14" height="10" rx="2" ${so(c, 1.6)}/><path d="M${cx - 4} ${cy - 2} V${cy - 5} A4 4 0 0 1 ${cx + 4} ${cy - 5} V${cy - 2}" ${so(c, 1.6)}/><circle cx="${cx}" cy="${cy + 3}" r="1.3" fill="${c}"/>`;
     default: // crate
       return `<path d="M${cx - 9} ${cy - 7} L${cx + 9} ${cy + 7} M${cx + 9} ${cy - 7} L${cx - 9} ${cy + 7}" ${so(c, 1.5)}/>`;
   }
@@ -354,10 +383,18 @@ function glyphOf(system: string): string {
   return system === "salesforce" ? "cloud" : cat.glyph;
 }
 
-/** The car for a system, in a status, as an SVG group in a 128 x 72 box. `slot` is the system's colour slot in the yard. */
-export function carGroup(system: string, status: Status | string = "design", p: Palette = LIGHT, slot?: number): string {
-  const shape = CATEGORIES[categoryOf(system)].car;
-  const g = glyphOf(system);
+/** The drawing name of an icon id (icons.ts), or the name itself if it already is one. */
+export function glyphName(icon: string): string {
+  return ICONS[icon]?.glyph ?? icon;
+}
+
+/**
+ * The car for a system, in a status, as an SVG group in a 128 x 72 box. `slot` is the system's
+ * colour slot in the yard. `look` mixes and matches: another icon (icons.ts id) or another body.
+ */
+export function carGroup(system: string, status: Status | string = "design", p: Palette = LIGHT, slot?: number, look: { icon?: string; shape?: string } = {}): string {
+  const shape = look.shape ?? CATEGORIES[categoryOf(system)].car;
+  const g = look.icon ? glyphName(look.icon) : glyphOf(system);
   const draw: Record<string, (p: Palette, sys: string, slot?: number, g?: string) => string> = { boxcar, mailcar, tankcar, hopper, flatcar, coach, gondola, reefer, armoured, wellcar };
   const body = (draw[shape] ?? flatcar)(p, system, slot, g);
   const dashed = status === "skipped" ? `<rect x="2" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
@@ -583,8 +620,8 @@ export function svg(inner: string, w: number, h: number, opts: { width?: number;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${width}" height="${height}"${opts.cls ? ` class="${opts.cls}"` : ""}${label}>${inner}</svg>`;
 }
 
-export function carSvg(system: string, status: string = "design", p: Palette = LIGHT, width = 128, slot?: number): string {
-  return svg(carGroup(system, status, p, slot), 128, 72, { width, label: `${CATEGORIES[categoryOf(system)].carName} (${systemName(system)}), ${status}`, pad: 2 });
+export function carSvg(system: string, status: string = "design", p: Palette = LIGHT, width = 128, slot?: number, look: { icon?: string; shape?: string } = {}): string {
+  return svg(carGroup(system, status, p, slot, look), 128, 72, { width, label: `${CATEGORIES[categoryOf(system)].carName} (${systemName(system)}), ${status}`, pad: 2 });
 }
 export function locomotiveSvg(trigger: string, status: string = "design", p: Palette = LIGHT, width = 128): string {
   return svg(locomotiveGroup(trigger, status, p), 128, 72, { width, label: `Locomotive: ${trigger} trigger`, pad: 2 });
@@ -618,12 +655,12 @@ export function lockupSvg(p: Palette = LIGHT, layout: "horizontal" | "stacked" =
 
 /** A whole train: locomotive, cars, caboose, each joined by a coupler state. */
 export function trainSvg(
-  parts: { trigger: string; cars: { system: string; status: string; slot?: number }[]; couplers?: string[]; result: string },
+  parts: { trigger: string; cars: { system: string; status: string; slot?: number; icon?: string; shape?: string }[]; couplers?: string[]; result: string },
   p: Palette = LIGHT,
   width?: number,
 ): string {
   const unit = 128;
-  const items = [locomotiveGroup(parts.trigger, "design", p), ...parts.cars.map((c) => carGroup(c.system, c.status, p, c.slot)), cabooseGroup(parts.result, p)];
+  const items = [locomotiveGroup(parts.trigger, "design", p), ...parts.cars.map((c) => carGroup(c.system, c.status, p, c.slot, { icon: c.icon, shape: c.shape })), cabooseGroup(parts.result, p)];
   const gap = 6;
   const W = items.length * unit + (items.length - 1) * gap;
   const inner = items

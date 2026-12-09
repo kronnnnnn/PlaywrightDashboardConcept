@@ -256,3 +256,18 @@ test("order-checkout: two parallel groups meet at a junction, and a branch reads
   assert.equal((svg.match(/class="coupling junction/g) ?? []).length, 1, "one junction between settle and dispatch");
   assert.match(sy.mermaidTrain(t, c), /jn_2\(\("then"\)\)/);
 });
+
+test("icons and bodies mix and match: train entry, then car, then adapter, then category", async () => {
+  const { carLook, ICON_IDS } = await import("../dist/icons.js");
+  const { carGroup, LIGHT } = await import("../dist/graphics.js");
+  const { CarSpec } = await import("../dist/schema.js");
+  assert.deepEqual(carLook({ adapter: "aws.s3-object" }), { icon: "aws-s3", shape: undefined });
+  assert.deepEqual(carLook({ adapter: "aws.s3-object", icon: "aws-lambda", shape: "flatcar" }, { icon: "aws-sqs" }), { icon: "aws-sqs", shape: "flatcar" });
+  assert.deepEqual(carLook({ adapter: "module" }), { icon: undefined, shape: undefined });
+  for (const id of ICON_IDS) assert.ok(carGroup("aws", "design", LIGHT, 2, { icon: id }).length > 500, id);
+  // a different icon or body changes the drawing, never the system colour
+  const plain = carGroup("aws", "design", LIGHT, 2), lambda = carGroup("aws", "design", LIGHT, 2, { icon: "aws-lambda", shape: "flatcar" });
+  assert.notEqual(plain, lambda);
+  assert.ok(lambda.includes(LIGHT.series[2]));
+  assert.equal(CarSpec.safeParse({ car: "a.b", system: "aws", adapter: "module", icon: "aws-nope" }).success, false);
+});

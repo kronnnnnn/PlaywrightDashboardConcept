@@ -90,6 +90,8 @@ version: 1
 system: salesforce                      # web | aws | salesforce | <your own>
 adapter: module                         # which adapter runs it
 description: Finds the case for the reference and checks Salesforce finished processing it.
+icon: cloud                             # optional: the door icon (default: the adapter's, else the system's)
+shape: hopper                           # optional: the car body (default: the system category's)
 requestable: true                       # usable in trains proposed over MCP
 side_effects: none                      # none | creates | modifies | deletes (read_only envs refuse the others)
 timeout_s: 10                           # per attempt
@@ -124,6 +126,18 @@ A `secret` field is written as `***` in manifests, logs and MCP replies. A step 
 `{ id, name, kind: action|check|wait|transform|decision, description, optional, emits }`.
 `optional: true` means "only sometimes runs" (e.g. only on a callback visit): not running it is
 *skipped*, not *unreported*.
+
+**Icons and bodies mix and match.** `icon` is any id from `src/icons.ts`: the general set
+(`browser`, `bucket`, `cloud`, `envelope`, `chat`, `ticket`, `page`, `card`, `key`, `pulse`,
+`crate`, `clock`, `branch`, `terminal`, `agent`) and the AWS services (`aws-s3`, `aws-dynamodb`,
+`aws-rds`, `aws-lambda`, `aws-sqs`, `aws-sns`, `aws-eventbridge`, `aws-step-functions`,
+`aws-api-gateway`, `aws-cloudwatch`, `aws-cognito`, `aws-ses`, `aws-kinesis`,
+`aws-secrets-manager`). `shape` is any body: `boxcar`, `mailcar`, `coach`, `tankcar`, `hopper`,
+`gondola`, `reefer`, `armoured`, `wellcar`, `flatcar`. A train can override both on one car
+(`icon:` / `shape:` on its entry) without touching the car. First match wins: the train's
+entry, the car, the adapter (`aws.s3-object` wears `aws-s3`, `aws.dynamodb-item` wears
+`aws-dynamodb`), then the system's category. The colour never changes with them: it follows the
+system. An unknown id is a validation error that lists the valid ones.
 
 ### 3.2 Train, coupling, callback
 

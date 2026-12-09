@@ -18,6 +18,7 @@ import { describeWhen } from "./engine.js";
 import { mermaidCar, mermaidTrain, svgTrain, yardSlots } from "./diagram.js";
 import { CATEGORIES, categoryOf, systemName } from "./systems.js";
 import { CSS_PALETTE, trainSvg } from "./graphics.js";
+import { carLook } from "./icons.js";
 import { refs } from "./expr.js";
 import type { Manifest } from "./schema.js";
 import { aliasOf, stepsOf } from "./validate.js";
@@ -54,8 +55,9 @@ export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live:
     params: t.params,
     design_svg: svgTrain(t, catalog),
     strip: trainSvg({ trigger: "schedule", cars: t.cars.map((tc) => {
-          const system = catalog.cars.get(tc.use)?.spec.system ?? "other";
-          return { system, status: "design", slot: slots[system] ?? 0 };
+          const spec = catalog.cars.get(tc.use)?.spec;
+          const system = spec?.system ?? "other";
+          return { system, status: "design", slot: slots[system] ?? 0, ...carLook(spec, tc) };
         }), result: "design" }, CSS_PALETTE).replace("<svg ", '<svg class="train-strip" '),
     mermaid: mermaidTrain(t, catalog),
     cars: [...t.cars, ...t.finally].map((tc, i) => {

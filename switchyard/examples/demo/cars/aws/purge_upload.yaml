@@ -3,6 +3,9 @@
 car: aws.purge_upload
 system: aws
 adapter: module
+# Mix and match: an S3-and-records cleanup job, drawn as a Lambda on a flatcar.
+icon: aws-lambda
+shape: flatcar
 description: Deletes the test application's uploads, scan record and case, and checks nothing is left.
 side_effects: deletes
 requestable: true

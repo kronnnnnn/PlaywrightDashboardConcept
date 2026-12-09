@@ -2,6 +2,7 @@
 car: aws.stock_reserved
 system: aws
 adapter: module
+icon: aws-dynamodb
 description: Finds the order's stock reservation in the warehouse table.
 requestable: true
 timeout_s: 10

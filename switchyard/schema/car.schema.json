@@ -24,6 +24,55 @@
       "default": "",
       "type": "string"
     },
+    "icon": {
+      "type": "string",
+      "enum": [
+        "browser",
+        "bucket",
+        "cloud",
+        "envelope",
+        "chat",
+        "ticket",
+        "page",
+        "card",
+        "key",
+        "pulse",
+        "crate",
+        "clock",
+        "branch",
+        "terminal",
+        "agent",
+        "aws-s3",
+        "aws-dynamodb",
+        "aws-rds",
+        "aws-lambda",
+        "aws-sqs",
+        "aws-sns",
+        "aws-eventbridge",
+        "aws-step-functions",
+        "aws-api-gateway",
+        "aws-cloudwatch",
+        "aws-cognito",
+        "aws-ses",
+        "aws-kinesis",
+        "aws-secrets-manager"
+      ]
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "boxcar",
+        "mailcar",
+        "coach",
+        "tankcar",
+        "hopper",
+        "gondola",
+        "reefer",
+        "armoured",
+        "wellcar",
+        "flatcar"
+      ]
+    },
     "inputs": {
       "default": {},
       "type": "object",

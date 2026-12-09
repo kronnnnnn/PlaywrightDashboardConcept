@@ -26,5 +26,8 @@ cars:
 finally:
   - use: aws.purge_upload
     as: purge
+    # Per train: here the purge only empties the bucket, so it wears the S3 icon on a tank car.
+    icon: aws-s3
+    shape: tankcar
     couple:
       carry: { reference: "{{ cars.submit.reference }}" }

@@ -8,4 +8,5 @@ export { mermaidTrain, mermaidCar, svgTrain, designDoc } from "./diagram.js";
 export { buildData, renderDashboard } from "./report.js";
 export { listManifests, getManifest, saveManifest } from "./store.js";
 export { CONNECTORS, toAdapters, matchesWhere, sinceMs, awaitStatus, getPath, type Connector, type Op } from "./connectors/index.js";
+export { ICONS, ICON_IDS, CAR_SHAPES, ADAPTER_ICONS, carLook } from "./icons.js";
 export { SYSTEMS, CATEGORIES, registerSystem, categoryOf, systemName, systemSlots } from "./systems.js";

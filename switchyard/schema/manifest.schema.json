@@ -183,6 +183,21 @@
             "items": {
               "type": "string"
             }
+          },
+          "group": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "cleanup": {
+            "type": "boolean"
+          },
+          "when": {
+            "type": "string"
+          },
+          "skip_reason": {
+            "type": "string"
           }
         },
         "required": [
