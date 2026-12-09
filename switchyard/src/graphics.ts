@@ -1,6 +1,6 @@
 /**
- * The Switchyard rolling stock: one flat, two-tone side view per thing in a
- * train, drawn from code so the dashboard, the docs and the exported files are
+ * The Switchyard rolling stock: one flat side view per thing in a train, in a
+ * modern metro style (flush rounded bodies, tinted glazing, skirted bogies), drawn from code so the dashboard, the docs and the exported files are
  * always the same drawing.
  *
  *   car(system)        the car a step runs in. The system's CATEGORY (systems.ts)
@@ -17,8 +17,8 @@
  *                        identity     well car     (key)
  *                        logs, other  flatcar      (pulse, crate)
  *   locomotive(kind)   the trigger, at the head, each its own engine: schedule
- *                      (road diesel), ci (electric), cli (switcher), mcp (streamliner)
- *   caboose(status)    the result, at the tail: a plaque and a marker lamp
+ *                      (high-speed nose), ci (with a pantograph), cli (shunter), mcp (long nose)
+ *   caboose(status)    the result, at the tail: a tail cab with a plate and a light bar
  *   coupler(state)     a handoff: held, waiting, broken, skipped, design
  *   points()           the switch a callback throws back down the line
  *   logo*()            the mark, the lockups, the favicon
@@ -48,6 +48,8 @@ export interface Palette {
   line: string;
   dark: string;
   glass: string;
+  /** Tinted glazing: window bands and windscreens. */
+  window: string;
   wheel: string;
   rail: string;
   surface: string;
@@ -67,6 +69,7 @@ export const LIGHT: Palette = {
   line: "#4a5160",
   dark: "#2b2f38",
   glass: "#bcd7f5",
+  window: "#2b2f38",
   wheel: "#3a3f4a",
   rail: "#9aa1ad",
   surface: "#ffffff",
@@ -85,6 +88,7 @@ export const DARK: Palette = {
   line: "#9aa3b2",
   dark: "#5d6470",
   glass: "#5e7fa8",
+  window: "#14161b",
   wheel: "#4a505b",
   rail: "#5a606b",
   surface: "#191919",
@@ -104,6 +108,7 @@ export const CSS_PALETTE: Palette = {
   line: "var(--g-line)",
   dark: "var(--g-dark)",
   glass: "var(--g-glass)",
+  window: "var(--g-window)",
   wheel: "var(--g-wheel)",
   rail: "var(--g-rail)",
   surface: "var(--surface-1)",
@@ -143,29 +148,6 @@ function sysColour(p: Palette, system: string, slot?: number): string {
   return p.series?.[k] ?? p.system[system] ?? p.system.other;
 }
 
-/** Two trucks of two wheels, the frame, couplers at both ends and the rail. */
-function chassis(p: Palette, opts: { wheels?: number[]; frameY?: number; couplers?: "both" | "left" | "right" } = {}): string {
-  const wheels = opts.wheels ?? [17, 31, 97, 111];
-  const y = opts.frameY ?? 50;
-  const c = opts.couplers ?? "both";
-  const out: string[] = [];
-  out.push(`<rect x="2" y="65" width="124" height="2.5" rx="1" ${fo(p.rail)}/>`);
-  for (const pair of [wheels.slice(0, 2), wheels.slice(2)]) {
-    if (!pair.length) continue;
-    const mid = (pair[0] + pair[pair.length - 1]) / 2;
-    out.push(`<rect x="${pair[0] - 4}" y="${y + 5}" width="${pair[pair.length - 1] - pair[0] + 8}" height="4" rx="1.5" ${fo(p.dark)}/>`);
-    out.push(`<rect x="${mid - 3}" y="${y + 3}" width="6" height="4" ${fo(p.dark)}/>`);
-  }
-  for (const w of wheels) {
-    out.push(`<circle cx="${w}" cy="59" r="6" ${fs(p.wheel, p.surface, 1)}/>`);
-    out.push(`<circle cx="${w}" cy="59" r="1.8" ${fo(p.shade)}/>`);
-  }
-  out.push(`<rect x="6" y="${y}" width="116" height="5" rx="1" ${fo(p.dark)}/>`);
-  if (c !== "right") out.push(`<path d="M6 ${y + 1.5} H1.5 V${y + 4.5} H6" ${fo(p.dark)}/><rect x="0.5" y="${y}" width="2.5" height="6" rx="1" ${fo(p.dark)}/>`);
-  if (c !== "left") out.push(`<path d="M122 ${y + 1.5} H126.5 V${y + 4.5} H122" ${fo(p.dark)}/><rect x="125" y="${y}" width="2.5" height="6" rx="1" ${fo(p.dark)}/>`);
-  return out.join("");
-}
-
 /** The status badge: a ringed circle with an icon. Nothing for "design". */
 export function badge(p: Palette, st: string, cx = 115, cy = 11, r = 9): string {
   if (st === "design") return "";
@@ -202,7 +184,7 @@ function faded(st: string, inner: string, p: Palette): string {
 
 // ── glyphs (white on a coloured panel) ────────────────────────────────────
 
-function glyph(kind: string, cx: number, cy: number, c: string): string {
+export function glyph(kind: string, cx: number, cy: number, c: string): string {
   switch (kind) {
     case "browser window":
     case "web": // browser window
@@ -240,158 +222,128 @@ function glyph(kind: string, cx: number, cy: number, c: string): string {
   }
 }
 
+// ── the metro style: shared pieces ────────────────────────────────────────
+
+/** The rail, two skirted bogies of two wheels each, and the couplers (at y 44-49). */
+function chassis(p: Palette, opts: { bogies?: number[]; couplers?: "both" | "left" | "right" } = {}): string {
+  const c = opts.couplers ?? "both";
+  const out: string[] = [`<rect x="0" y="65" width="128" height="2.5" rx="1" ${fo(p.rail)}/>`];
+  for (const x of opts.bogies ?? [14, 90]) {
+    out.push(`<rect x="${x}" y="52" width="24" height="7" rx="3" ${fo(p.dark)}/>`);
+    for (const w of [x + 6, x + 18]) out.push(`<circle cx="${w}" cy="60" r="4.6" ${fo(p.wheel)}/><circle cx="${w}" cy="60" r="1.6" ${fo(p.shade)}/>`);
+  }
+  if (c !== "right") out.push(`<rect x="0.5" y="44" width="7" height="5" rx="2" ${fo(p.dark)}/>`);
+  if (c !== "left") out.push(`<rect x="120.5" y="44" width="7" height="5" rx="2" ${fo(p.dark)}/>`);
+  return out.join("");
+}
+
+/** A flush car body with rounded corners and a darker skirt along the bottom. */
+function shell(p: Palette, top = 12, rx = 8): string {
+  return `<rect x="5" y="${top}" width="118" height="${54 - top}" rx="${rx}" ${fo(p.body)}/><path d="M5 46 H123 Q123 54 115 54 H13 Q5 54 5 46 Z" ${fo(p.shade)}/>`;
+}
+/** The livery stripe, full length, in the system colour. */
+const stripe = (c: string, y: number, x0 = 5, x1 = 123, h = 4) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" ${fo(c)}/>`;
+/** The door: a rounded tile in the system colour with the glyph on it. */
+const tile = (c: string, g: string, x: number, y: number, w: number, h: number) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" ${fo(c)}/>${glyph(g, x + w / 2, y + h / 2, "#fff")}`;
+/** Tinted glazing with two glints. */
+const windows = (p: Palette, x: number, y: number, w: number, h: number) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(4, h / 2)}" ${fo(p.window)}/><path d="M${x + 5} ${y + h - 2} L${x + 5 + h - 4} ${y + 2} M${x + w * 0.66} ${y + h - 2} L${x + w * 0.66 + h - 4} ${y + 2}" ${so("#fff", 1.2, "opacity:.22")}/>`;
+
 // ── cars ───────────────────────────────────────────────────────────────────
 
 function boxcar(p: Palette, sys: string, slot?: number, g = "web"): string {
   const c = sysColour(p, sys, slot);
-  const ribs = [14, 22, 30, 38, 90, 98, 106, 114].map((x) => `<path d="M${x} 16 V48" ${so(p.shade, 1.2)}/>`).join("");
-  return [
-    `<rect x="8" y="14" width="112" height="36" rx="2" ${fs(p.body, p.line)}/>`,
-    ribs,
-    `<rect x="5" y="10.5" width="118" height="4.5" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<path d="M42 17 H86" ${so(p.line, 1.4)}/>`,
-    `<rect x="44" y="18" width="40" height="30" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    `<path d="M64 18 V48" ${so("#ffffff", 0.9, "opacity:.35")}/>`,
-    glyph(g, 64, 33, "#fff"),
-  ].join("");
+  return shell(p) + `<path d="M30 15 V45 M98 15 V45" ${so(p.shade, 1.2)}/>` + stripe(c, 38) + tile(c, g, 48, 16, 32, 28);
+}
+
+function coach(p: Palette, sys: string, slot?: number, g = "speech bubble"): string {
+  const c = sysColour(p, sys, slot);
+  return shell(p) + windows(p, 11, 18, 106, 12) + stripe(c, 36) + tile(c, g, 50, 16, 28, 30);
+}
+
+function mailcar(p: Palette, sys: string, slot?: number, g = "envelope"): string {
+  const c = sysColour(p, sys, slot);
+  return shell(p, 12, 12) + windows(p, 12, 19, 20, 8) + windows(p, 96, 19, 20, 8) + stripe(c, 38) + tile(c, g, 48, 16, 32, 28);
 }
 
 function tankcar(p: Palette, sys: string, slot?: number, g = "aws"): string {
   const c = sysColour(p, sys, slot);
   return [
-    `<path d="M24 50 L28 42 H40 L44 50 M84 50 L88 42 H100 L104 50" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<rect x="58" y="11" width="12" height="9" rx="2" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<rect x="55" y="9" width="18" height="3" rx="1" ${fo(p.line)}/>`,
-    `<rect x="9" y="18" width="110" height="28" rx="14" ${fs(p.body, p.line)}/>`,
-    `<path d="M22 22 H106" ${so("#ffffff", 1.4, "opacity:.55")}/>`,
-    `<rect x="46" y="18" width="36" height="28" ${fs(c, p.line, 1.2)}/>`,
-    `<path d="M30 18 V46 M98 18 V46" ${so(p.shade, 1.2)}/>`,
-    glyph(g, 64, 32, "#fff"),
+    `<rect x="8" y="46" width="112" height="8" rx="3" ${fo(p.shade)}/>`,
+    `<rect x="10" y="16" width="108" height="32" rx="16" ${fo(p.body)}/>`,
+    `<path d="M26 17 V47 M102 17 V47" ${so(p.shade, 1.4)}/>`,
+    stripe(c, 36, 10, 118),
+    tile(c, g, 50, 20, 28, 24),
   ].join("");
 }
 
 function hopper(p: Palette, sys: string, slot?: number, g = "salesforce"): string {
   const c = sysColour(p, sys, slot);
   return [
-    `<path d="M8 15 H120 V38 L106 50 H88 L80 40 H48 L40 50 H22 L8 38 Z" ${fs(p.body, p.line)}/>`,
-    `<path d="M8 15 H120" ${so(p.line, 2.4)}/>`,
-    `<path d="M20 17 V38 M32 17 V38 M96 17 V38 M108 17 V38" ${so(p.shade, 1.2)}/>`,
-    `<path d="M24 48 L30 42 H36 M92 42 H98 L104 48" ${so(p.line, 1.2)}/>`,
-    `<rect x="44" y="18" width="40" height="22" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    glyph(g, 64, 29, "#fff"),
+    `<path d="M5 20 Q5 12 13 12 H115 Q123 12 123 20 V38 L111 51 H17 L5 38 Z" ${fo(p.body)}/>`,
+    `<path d="M26 51 L32 55 H50 L56 51 Z M72 51 L78 55 H96 L102 51 Z" ${fo(p.shade)}/>`,
+    `<path d="M12 15.5 H116" ${so(p.shade, 1.4)}/>`,
+    `<path d="M5 34 H123 V38 H5 Z" ${fo(c)}/>`,
+    tile(c, g, 50, 17, 28, 26),
+  ].join("");
+}
+
+function gondola(p: Palette, sys: string, slot?: number, g = "ticket"): string {
+  const c = sysColour(p, sys, slot);
+  return [
+    `<rect x="14" y="18" width="30" height="12" rx="3" ${fo(p.shade)}/><rect x="48" y="15" width="26" height="15" rx="3" ${fo(p.shade)}/><rect x="78" y="20" width="34" height="10" rx="3" ${fo(p.shade)}/>`,
+    shell(p, 26, 6),
+    stripe(c, 40),
+    tile(c, g, 50, 27, 28, 22),
+  ].join("");
+}
+
+function reefer(p: Palette, sys: string, slot?: number, g = "page"): string {
+  const c = sysColour(p, sys, slot);
+  return [
+    shell(p),
+    `<rect x="10" y="17" width="18" height="24" rx="3" ${fo(p.shade)}/><path d="M14 21 H24 M14 25 H24 M14 29 H24 M14 33 H24 M14 37 H24" ${so(p.body, 1.4)}/>`,
+    `<rect x="45" y="15" width="38" height="30" rx="5" ${so(p.shade, 1.4)}/>`,
+    stripe(c, 40, 28, 45) + stripe(c, 40, 83, 123),
+    tile(c, g, 49, 18, 30, 24),
+  ].join("");
+}
+
+function armoured(p: Palette, sys: string, slot?: number, g = "card"): string {
+  const c = sysColour(p, sys, slot);
+  return [
+    shell(p),
+    `<path d="M5 20 Q5 12 13 12 H115 Q123 12 123 20 Z" ${fo(p.shade)}/>`,
+    windows(p, 13, 23, 16, 5) + windows(p, 99, 23, 16, 5),
+    stripe(c, 35, 5, 123, 2.5) + stripe(c, 40, 5, 123, 2.5),
+    `<rect x="46" y="15" width="36" height="31" rx="7" ${fo(p.shade)}/>`,
+    tile(c, g, 49, 18, 30, 25),
+  ].join("");
+}
+
+function wellcar(p: Palette, sys: string, slot?: number, g = "key"): string {
+  const c = sysColour(p, sys, slot);
+  return [
+    `<rect x="5" y="46" width="118" height="8" rx="3" ${fo(p.shade)}/>`,
+    `<rect x="5" y="34" width="14" height="14" rx="3" ${fo(p.shade)}/><rect x="109" y="34" width="14" height="14" rx="3" ${fo(p.shade)}/>`,
+    `<rect x="21" y="14" width="86" height="36" rx="4" ${fo(p.body)}/>`,
+    `<path d="M36 17 V47 M92 17 V47" ${so(p.shade, 1.2)}/>`,
+    stripe(c, 38, 21, 107),
+    tile(c, g, 50, 18, 28, 26),
   ].join("");
 }
 
 function flatcar(p: Palette, sys: string, slot?: number, g = "crate"): string {
   const c = sysColour(p, sys, slot);
-  const face =
-    g === "crate"
-      ? `<path d="M40 26 H88 M40 38 H88" ${so("#ffffff", 1, "opacity:.45")}/><path d="M44 22 L84 42 M84 22 L44 42" ${so("#ffffff", 1.5, "opacity:.9")}/>`
-      : `<path d="M40 26 H88" ${so("#ffffff", 1, "opacity:.35")}/>${glyph(g, 64, 33, "#fff")}`;
   return [
-    `<rect x="6" y="44" width="116" height="6" rx="1" ${fs(p.body, p.line)}/>`,
-    `<path d="M12 44 V32 M116 44 V32" ${so(p.line, 2)}/>`,
-    `<rect x="40" y="20" width="48" height="24" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    face,
-    `<path d="M34 44 L40 20 M94 44 L88 20" ${so(p.line, 1, "stroke-dasharray:2 2")}/>`,
+    `<rect x="16" y="22" width="96" height="24" rx="8" ${fo(p.body)}/>`,
+    `<path d="M16 34 H112" ${so(p.shade, 1.2)}/>`,
+    `<rect x="5" y="44" width="118" height="10" rx="4" ${fo(p.shade)}/>`,
+    stripe(c, 44, 5, 123, 3),
+    tile(c, g, 50, 22, 28, 22),
   ].join("");
 }
 
-/** The mail car (email, messaging): a round-roofed railway post office car with a catcher arm. */
-function mailcar(p: Palette, sys: string, slot?: number, g = "envelope"): string {
-  const c = sysColour(p, sys, slot);
-  return [
-    `<path d="M8 48 V20 Q8 14 16 13 Q64 8 112 13 Q120 14 120 20 V48 Z" ${fs(p.body, p.line)}/>`,
-    `<path d="M14 16.5 Q64 12 114 16.5" ${so("#ffffff", 1.3, "opacity:.5")}/>`,
-    `<rect x="14" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="27" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
-    `<rect x="92" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="105" y="22" width="9" height="8" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
-    `<path d="M14 36 H36 M92 36 H114" ${so(p.shade, 1.2)}/>`,
-    `<rect x="44" y="19" width="40" height="27" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    `<path d="M41 22 V44" ${so(p.line, 1.6)}/><path d="M41 26 L36 22 M41 40 L36 44" ${so(p.line, 1.4)}/>`,
-    glyph(g, 64, 32.5, "#fff"),
-  ].join("");
-}
-
-/** The coach (messaging): a passenger car, a row of windows either side of the panel, a clerestory roof. */
-function coach(p: Palette, sys: string, slot?: number, g = "speech bubble"): string {
-  const c = sysColour(p, sys, slot);
-  const win = (x: number) => `<rect x="${x}" y="21" width="7" height="10" rx="1.5" ${fs(p.glass, p.line, 1)}/>`;
-  return [
-    `<rect x="7" y="16" width="114" height="33" rx="4" ${fs(p.body, p.line)}/>`,
-    `<path d="M9 16 Q64 9 119 16" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<rect x="40" y="9.5" width="48" height="4" rx="1.5" ${fs(p.shade, p.line, 1.1)}/>`,
-    [12, 21, 30, 91, 100, 109].map(win).join(""),
-    `<path d="M10 36 H38 M90 36 H118" ${so(p.shade, 2)}/>`,
-    `<rect x="44" y="19" width="40" height="27" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    glyph(g, 64, 32.5, "#fff"),
-  ].join("");
-}
-
-/** The gondola (work tracking): an open car, low ribbed walls, the load showing over the top. */
-function gondola(p: Palette, sys: string, slot?: number, g = "ticket"): string {
-  const c = sysColour(p, sys, slot);
-  const ribs = [14, 22, 30, 38, 90, 98, 106, 114].map((x) => `<path d="M${x} 27 V48" ${so(p.shade, 1.2)}/>`).join("");
-  return [
-    `<path d="M16 26 L22 18 H34 L38 26 M90 26 L96 20 H106 L112 26" ${fs(p.shade, p.line, 1.1)}/>`,
-    `<rect x="8" y="25" width="112" height="25" rx="1.5" ${fs(p.body, p.line)}/>`,
-    `<path d="M8 25.5 H120" ${so(p.line, 2.4)}/>`,
-    ribs,
-    `<rect x="44" y="21" width="40" height="26" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    glyph(g, 64, 34, "#fff"),
-  ].join("");
-}
-
-/** The reefer (docs and e-signature): an insulated car, roof ice hatches, a plug door on heavy hinges. */
-function reefer(p: Palette, sys: string, slot?: number, g = "page"): string {
-  const c = sysColour(p, sys, slot);
-  return [
-    `<rect x="8" y="14" width="112" height="36" rx="5" ${fs(p.body, p.line)}/>`,
-    `<rect x="14" y="9.5" width="12" height="5" rx="1.2" ${fs(p.shade, p.line, 1.1)}/><rect x="102" y="9.5" width="12" height="5" rx="1.2" ${fs(p.shade, p.line, 1.1)}/>`,
-    `<path d="M10 19 H120 M10 45 H120" ${so(p.shade, 1.4)}/>`,
-    `<rect x="14" y="24" width="18" height="14" rx="1.5" ${fs(p.shade, p.line, 1.1)}/>`,
-    `<path d="M17 28 H29 M17 31 H29 M17 34 H29" ${so(p.line, 1)}/>`,
-    `<rect x="44" y="18" width="40" height="30" rx="3" ${fs(c, p.line, 1.4)}/>`,
-    `<rect x="41" y="22" width="4" height="5" rx="1" ${fo(p.line)}/><rect x="41" y="39" width="4" height="5" rx="1" ${fo(p.line)}/>`,
-    `<rect x="83" y="22" width="4" height="5" rx="1" ${fo(p.line)}/><rect x="83" y="39" width="4" height="5" rx="1" ${fo(p.line)}/>`,
-    `<path d="M96 24 V42 M104 24 V42" ${so(p.line, 1.3)}/>`,
-    glyph(g, 64, 33, "#fff"),
-  ].join("");
-}
-
-/** The armoured car (payments): riveted plate, barred slot windows, a vault door with a wheel lock. */
-function armoured(p: Palette, sys: string, slot?: number, g = "card"): string {
-  const c = sysColour(p, sys, slot);
-  const rivets = [12, 20, 28, 36, 92, 100, 108, 116].flatMap((x) => [`<circle cx="${x}" cy="17.5" r=".9" ${fo(p.line)}/>`, `<circle cx="${x}" cy="46.5" r=".9" ${fo(p.line)}/>`]).join("");
-  const slotWin = (x: number) => `<rect x="${x}" y="24" width="12" height="5" rx="1" ${fs(p.dark, p.line, 1)}/><path d="M${x + 4} 24 V29 M${x + 8} 24 V29" ${so(p.shade, 0.9)}/>`;
-  return [
-    `<path d="M8 50 V18 L14 12 H114 L120 18 V50 Z" ${fs(p.body, p.line)}/>`,
-    `<path d="M14 12 H114" ${so(p.line, 2.2)}/>`,
-    rivets,
-    slotWin(16), slotWin(98),
-    `<path d="M12 36 H38 M90 36 H116" ${so(p.shade, 1.6)}/>`,
-    `<rect x="44" y="17" width="40" height="31" rx="1.5" ${fs(c, p.line, 1.6)}/>`,
-    `<rect x="47" y="20" width="34" height="25" rx="1" ${so("#ffffff", 0.9, "opacity:.4")}/>`,
-    `<circle cx="90" cy="41" r="3" ${so(p.line, 1.3)}/><path d="M87 41 H93 M90 38 V44" ${so(p.line, 1)}/>`,
-    glyph(g, 64, 32.5, "#fff"),
-  ].join("");
-}
-
-/** The well car (identity): a shipping container riding low between two raised end platforms. */
-function wellcar(p: Palette, sys: string, slot?: number, g = "key"): string {
-  const c = sysColour(p, sys, slot);
-  const corr = [30, 36, 92, 98].map((x) => `<path d="M${x} 17 V47" ${so(p.shade, 1.1)}/>`).join("");
-  return [
-    `<rect x="24" y="13" width="80" height="37" rx="1.5" ${fs(p.body, p.line)}/>`,
-    corr,
-    `<path d="M24 16 H104 M24 47 H104" ${so(p.line, 1)}/>`,
-    `<rect x="44" y="19" width="40" height="26" rx="1.5" ${fs(c, p.line, 1.2)}/>`,
-    glyph(g, 64, 32, "#fff"),
-    `<path d="M6 36 H22 V50 H6 Z M106 36 H122 V50 H106 Z" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<path d="M10 40 L18 46 M18 40 L10 46 M110 40 L118 46 M118 40 L110 46" ${so(p.line, 1)}/>`,
-  ].join("");
-}
-
-/** @deprecated use categoryOf (systems.ts). */
 export function carKind(system: string): "web" | "aws" | "salesforce" | "other" {
   return system === "web" || system === "aws" || system === "salesforce" ? system : "other";
 }
@@ -408,7 +360,7 @@ export function carGroup(system: string, status: Status | string = "design", p: 
   const g = glyphOf(system);
   const draw: Record<string, (p: Palette, sys: string, slot?: number, g?: string) => string> = { boxcar, mailcar, tankcar, hopper, flatcar, coach, gondola, reefer, armoured, wellcar };
   const body = (draw[shape] ?? flatcar)(p, system, slot, g);
-  const dashed = status === "skipped" ? `<rect x="3" y="5" width="122" height="57" rx="6" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
+  const dashed = status === "skipped" ? `<rect x="2" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
   return faded(status, chassis(p) + body, p) + dashed + badge(p, status);
 }
 
@@ -422,88 +374,39 @@ export const TRIGGERS: Record<TriggerKind, string> = {
 };
 
 /**
- * The locomotive, nose to the left, with the trigger's glyph on its side panel.
+ * The locomotive, nose to the left, accent livery sweeping back from the nose, the trigger's glyph on the door tile.
  * Each trigger has its own engine, so the head of a train says how it started:
- *   schedule  a road diesel: long hood, cab at the rear
- *   ci        an electric box-cab with a pantograph on the wire
- *   cli       a yard switcher: low hood, tall cab, by hand
- *   mcp       a streamliner with a raked nose
+ *   schedule  a high-speed nose
+ *   ci        the same nose with a pantograph on the wire
+ *   cli       a flat-fronted shunter, by hand
+ *   mcp       a longer raked nose
  */
 export const LOCOMOTIVES: Record<TriggerKind, string> = {
-  schedule: "Road diesel",
+  schedule: "High-speed",
   ci: "Electric (pantograph)",
-  cli: "Yard switcher",
-  mcp: "Streamliner",
+  cli: "Shunter",
+  mcp: "Long nose",
 };
 
 export function locomotiveGroup(trigger: TriggerKind | string = "schedule", status: Status | string = "design", p: Palette = LIGHT): string {
-  const g = glyph(trigger, 50, 36, p.onAccent);
-  const lamp = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="3.6" ${fs(p.lamp, p.line, 1.2)}/><path d="M${x - 5} ${y} H${x - 11}" ${so(p.lamp, 2, "opacity:.6")}/>`;
-  let body: string[];
-  switch (trigger) {
-    case "ci":
-      body = [
-        chassis(p, { wheels: [18, 32, 96, 110], couplers: "right" }),
-        `<path d="M44 12 L56 2 L68 12 M50 7 H62" ${so(p.line, 1.4)}/><path d="M48 2 H64" ${so(p.dark, 2)}/>`,
-        `<rect x="42" y="12" width="28" height="3" rx="1" ${fs(p.shade, p.line, 1.1)}/>`,
-        `<path d="M8 50 V22 Q8 15 15 15 H113 Q120 15 120 22 V50 Z" ${fs(p.body, p.line)}/>`,
-        `<rect x="12" y="20" width="14" height="10" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="102" y="20" width="14" height="10" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
-        `<path d="M78 20 V46 M84 20 V46 M90 20 V46" ${so(p.shade, 1.2)}/>`,
-        `<rect x="26" y="26" width="48" height="20" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
-        glyph(trigger, 50, 36, p.onAccent),
-        lamp(10, 38),
-      ];
-      break;
-    case "cli":
-      body = [
-        chassis(p, { wheels: [24, 40, 88, 104], couplers: "right" }),
-        `<path d="M2 50 L8 44 H14 V50 Z" ${fs(p.dark, p.dark, 1)}/>`,
-        `<rect x="10" y="28" width="70" height="22" rx="3" ${fs(p.body, p.line)}/>`,
-        `<rect x="22" y="22" width="6" height="7" rx="1" ${fs(p.shade, p.line, 1.1)}/>`,
-        `<path d="M12 33 H78" ${so(p.shade, 1.2)}/>`,
-        `<rect x="80" y="10" width="40" height="40" rx="2" ${fs(p.body, p.line)}/>`,
-        `<rect x="78" y="7" width="44" height="4.5" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
-        `<rect x="85" y="15" width="12" height="13" rx="1.5" ${fs(p.glass, p.line, 1.1)}/><rect x="101" y="15" width="12" height="13" rx="1.5" ${fs(p.glass, p.line, 1.1)}/>`,
-        `<path d="M3 48 L9 40 M3 44 L7 39" ${so(p.lamp, 1.4)}/>`,
-        `<rect x="28" y="34" width="44" height="14" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
-        glyph(trigger, 50, 41, p.onAccent),
-        lamp(12, 40),
-      ];
-      break;
-    case "mcp":
-      body = [
-        chassis(p, { wheels: [26, 40, 96, 110], couplers: "right" }),
-        `<path d="M4 50 Q4 30 22 20 Q34 13 52 13 H116 Q120 13 120 17 V50 Z" ${fs(p.body, p.line)}/>`,
-        `<path d="M14 32 Q24 20 40 18 H48 V26 H22 Z" ${fs(p.glass, p.line, 1.1)}/>`,
-        `<path d="M6 44 H120 M10 40 H120" ${so(p.accent, 1.6)}/>`,
-        `<path d="M58 17 H114" ${so("#ffffff", 1.3, "opacity:.5")}/>`,
-        `<path d="M90 20 V36 M95 20 V36" ${so(p.shade, 1.2)}/>`,
-        `<rect x="56" y="22" width="30" height="16" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
-        glyph(trigger, 71, 30, p.onAccent),
-        lamp(9, 36),
-      ];
-      break;
-    default:
-      body = [
-        chassis(p, { wheels: [20, 34, 96, 110], couplers: "right" }),
-        `<path d="M2 50 L8 42 H14 V50 Z" ${fs(p.dark, p.dark, 1)}/>`,
-        `<path d="M5 46 H11 M4 48.5 H12" ${so(p.shade, 0.9)}/>`,
-        `<rect x="10" y="22" width="76" height="28" rx="3" ${fs(p.body, p.line)}/>`,
-        `<rect x="36" y="16" width="7" height="7" rx="1" ${fs(p.shade, p.line, 1.2)}/>`,
-        `<rect x="84" y="8" width="36" height="42" rx="2" ${fs(p.body, p.line)}/>`,
-        `<rect x="82" y="5.5" width="40" height="4.5" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
-        `<rect x="90" y="14" width="24" height="13" rx="1.5" ${fs(p.glass, p.line, 1.2)}/>`,
-        `<path d="M93 25 L101 16" ${so("#ffffff", 1.2, "opacity:.6")}/>`,
-        `<path d="M120 30 V48 M116 30 V48" ${so(p.shade, 1.2)}/>`,
-        `<rect x="22" y="26" width="56" height="20" rx="2" ${fs(p.accent, p.line, 1.2)}/>`,
-        g,
-        lamp(10, 30),
-      ];
-  }
-  return body.join("") + badge(p, status);
+  const a = p.accent;
+  const out: string[] = [chassis(p, { couplers: "right" })];
+  if (trigger === "ci") out.push(`<path d="M74 12 L82 4 L92 9 M86 4 H96" ${so(p.line, 1.4)}/><rect x="70" y="10" width="20" height="3" rx="1.5" ${fo(p.dark)}/>`);
+  const nose =
+    trigger === "cli" ? "M6 54 V26 Q6 16 16 16 H115 Q123 16 123 24 V54 Z"
+    : trigger === "mcp" ? "M2 54 Q2 40 18 26 Q34 12 60 12 H115 Q123 12 123 20 V54 Z"
+    : "M3 54 Q3 36 22 24 Q34 14 54 14 H115 Q123 14 123 22 V54 Z";
+  const screen = trigger === "cli" ? "M11 22 H32 V32 H9 Z" : trigger === "mcp" ? "M10 36 Q22 22 42 18 H52 V28 H18 Z" : "M10 34 Q20 24 34 21 H44 V31 H16 Z";
+  out.push(`<path d="${nose}" ${fo(p.body)}/>`);
+  out.push(`<path d="M${trigger === "cli" ? 6 : 3} 46 H123 V50 Q123 54 119 54 H${trigger === "cli" ? 10 : 6} Q${trigger === "cli" ? 6 : 3} 50 ${trigger === "cli" ? 6 : 3} 46 Z" ${fo(p.shade)}/>`);
+  out.push(`<path d="${screen}" ${fo(p.window)}/>`, windows(p, 54, 20, 60, 10));
+  out.push(trigger === "cli" ? `<path d="M6 38 H123 V42 H6 Z" ${fo(a)}/>` : `<path d="M4 44 Q30 34 70 36 H123 V40 H72 Q34 38 6 48 Z" ${fo(a)}/>`);
+  out.push(`<rect x="80" y="31" width="26" height="18" rx="4" ${fo(a)}/>`, glyph(trigger, 93, 40, p.onAccent));
+  out.push(`<rect x="${trigger === "cli" ? 9 : 6}" y="${trigger === "cli" ? 32 : 42}" width="9" height="2.6" rx="1.3" ${fo(p.lamp)}/>`);
+  return out.join("") + badge(p, status);
 }
 
-// ── caboose (result) ───────────────────────────────────────────────────────
+// ── tail cab (result) ──────────────────────────────────────────────────────
 
 export const RESULTS: Record<string, string> = {
   passed: "Every car ran and every handoff held",
@@ -513,39 +416,40 @@ export const RESULTS: Record<string, string> = {
   running: "Still on the line",
 };
 
-/** The caboose: cupola, platforms, a plaque and a marker lamp in the result's colour. */
+/** The tail cab: a cab car facing backwards, a result plate with the run's icon and a light bar in its colour. */
 export function cabooseGroup(status: Status | string = "design", p: Palette = LIGHT): string {
   const col = status === "design" ? p.accent : statusOf(p, status);
-  return [
-    chassis(p, { wheels: [26, 40, 88, 102], couplers: "left" }),
-    `<path d="M6 46 V30 M10 46 V30 M118 46 V30 M122 46 V30 M6 32 H14 M114 32 H122" ${so(p.line, 1.3)}/>`,
-    `<rect x="14" y="20" width="100" height="30" rx="2" ${fs(p.body, p.line)}/>`,
-    `<rect x="11" y="17" width="106" height="4" rx="1.5" ${fs(p.shade, p.line, 1.2)}/>`,
-    `<rect x="44" y="6" width="40" height="12" rx="1.5" ${fs(p.body, p.line)}/>`,
-    `<rect x="41" y="3.5" width="46" height="3.5" rx="1.2" ${fs(p.shade, p.line, 1)}/>`,
-    `<rect x="48" y="9" width="12" height="6" rx="1" ${fs(p.glass, p.line, 1)}/><rect x="68" y="9" width="12" height="6" rx="1" ${fs(p.glass, p.line, 1)}/>`,
-    `<rect x="20" y="25" width="12" height="10" rx="1" ${fs(p.glass, p.line, 1)}/><rect x="96" y="25" width="12" height="10" rx="1" ${fs(p.glass, p.line, 1)}/>`,
-    `<rect x="44" y="24" width="40" height="20" rx="2" ${fs(col, p.line, 1.2)}/>`,
-    status === "design" ? `<path d="M58 41 V27 L71 31 L58 35" ${so("#fff", 1.7)}/>` : plaqueIcon(status, 64, 34),
-    `<rect x="116" y="21" width="6" height="9" rx="1.5" ${fs(p.dark, p.line, 1)}/><circle cx="119" cy="25.5" r="2.4" ${fo(status === "design" ? p.lamp : col)}/>`,
-    status === "design" ? "" : `<circle cx="119" cy="25.5" r="5.5" ${fo(col)} opacity=".25"/>`,
-    status === "skipped" ? `<rect x="3" y="2" width="122" height="60" rx="6" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "",
+  const inner = [
+    chassis(p, { couplers: "left" }),
+    `<path d="M5 54 V22 Q5 14 13 14 H74 Q94 14 106 24 Q125 36 125 54 Z" ${fo(p.body)}/>`,
+    `<path d="M5 46 H124.6 Q125 50 125 54 H5 Z" ${fo(p.shade)}/>`,
+    windows(p, 11, 20, 56, 10),
+    `<path d="M84 21 H94 Q106 24 114 34 H84 Z" ${fo(p.window)}/>`,
+    `<rect x="5" y="36" width="114" height="4" ${fo(p.shade)}/>`,
+    `<rect x="36" y="32" width="30" height="20" rx="4" ${fo(col)}/>`,
+    resultIcon(status, 51, 42),
+    `<rect x="112" y="43" width="11" height="3" rx="1.5" ${fo(status === "design" ? p.lamp : col)}/>`,
+    status === "design" ? "" : `<rect x="108" y="40" width="19" height="9" rx="4.5" ${fo(col)} opacity=".22"/>`,
   ].join("");
+  const dashed = status === "skipped" ? `<rect x="3" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
+  return faded(status, inner, p) + dashed;
 }
 
-function plaqueIcon(st: string, cx: number, cy: number): string {
+function resultIcon(st: string, cx: number, cy: number): string {
   switch (st) {
     case "passed":
-      return `<path d="M${cx - 6} ${cy} L${cx - 2} ${cy + 4.5} L${cx + 6.5} ${cy - 5}" ${so("#fff", 2.6)}/>`;
+      return `<path d="M${cx - 5} ${cy} L${cx - 1.6} ${cy + 3.8} L${cx + 5.4} ${cy - 4.2}" ${so("#fff", 2.4)}/>`;
     case "broken":
-      return `<path d="M${cx} ${cy - 6} V${cy + 1.5}" ${so("#fff", 2.8)}/><circle cx="${cx}" cy="${cy + 5.6}" r="1.7" fill="#fff"/>`;
+      return `<path d="M${cx} ${cy - 5} V${cy + 1}" ${so("#fff", 2.6)}/><circle cx="${cx}" cy="${cy + 4.6}" r="1.5" fill="#fff"/>`;
     case "failed":
     case "error":
-      return `<path d="M${cx - 5} ${cy - 5} L${cx + 5} ${cy + 5} M${cx + 5} ${cy - 5} L${cx - 5} ${cy + 5}" ${so("#fff", 2.6)}/>`;
+      return `<path d="M${cx - 4} ${cy - 4} L${cx + 4} ${cy + 4} M${cx + 4} ${cy - 4} L${cx - 4} ${cy + 4}" ${so("#fff", 2.4)}/>`;
     case "running":
-      return `<circle cx="${cx - 7}" cy="${cy}" r="2" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="2" fill="#fff"/><circle cx="${cx + 7}" cy="${cy}" r="2" fill="#fff" opacity=".5"/>`;
+      return `<circle cx="${cx - 5}" cy="${cy}" r="1.7" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="1.7" fill="#fff"/><circle cx="${cx + 5}" cy="${cy}" r="1.7" fill="#fff" opacity=".5"/>`;
+    case "design":
+      return `<path d="M${cx - 3} ${cy + 5} V${cy - 5} L${cx + 5} ${cy - 2} L${cx - 3} ${cy + 1}" ${so("#fff", 1.8)}/>`;
     default:
-      return `<path d="M${cx - 6} ${cy} H${cx + 6}" ${so("#fff", 2.6)}/>`;
+      return `<path d="M${cx - 5} ${cy} H${cx + 5}" ${so("#fff", 2.4)}/>`;
   }
 }
 
@@ -574,7 +478,7 @@ export function couplerGroup(state: CouplerState | string = "design", p: Palette
   const hxR = hxL + 10 + gap;
   const end = (x: number, flip: boolean) => {
     const t = flip ? `transform="translate(160 0) scale(-1 1)"` : "";
-    return `<g ${t}><rect x="-8" y="10" width="34" height="34" rx="2" ${fs(p.body, p.line)}/><path d="M4 12 V42 M14 12 V42" ${so(p.shade, 1.2)}/><rect x="-8" y="44" width="40" height="5" rx="1" ${fo(p.dark)}/><circle cx="12" cy="56" r="6.5" ${fs(p.wheel, p.surface, 1)}/><circle cx="12" cy="56" r="2" ${fo(p.shade)}/><rect x="26" y="${cy - 7}" width="12" height="14" rx="1.5" ${fs(p.shade, p.line, 1.2)}/><path d="M29 ${cy - 4} V${cy + 4} M33 ${cy - 4} V${cy + 4}" ${so(p.line, 1)}/></g>`;
+    return `<g ${t}><rect x="-14" y="8" width="40" height="40" rx="7" ${fo(p.body)}/><path d="M-14 38 H26 V41 Q26 48 19 48 H-14 Z" ${fo(p.shade)}/><rect x="-14" y="14" width="34" height="10" rx="3" ${fo(p.window)}/><rect x="-6" y="48" width="26" height="6" rx="3" ${fo(p.dark)}/><circle cx="12" cy="56" r="5" ${fo(p.wheel)}/><circle cx="12" cy="56" r="1.7" ${fo(p.shade)}/><rect x="26" y="${cy - 7}" width="12" height="14" rx="1.5" ${fs(p.shade, p.line, 1.2)}/><path d="M29 ${cy - 4} V${cy + 4} M33 ${cy - 4} V${cy + 4}" ${so(p.line, 1)}/></g>`;
   };
   const head = (hx: number, flip: boolean, tilt = 0) => {
     // Left-facing-right head: shank from the gear box to hx, then the L-shaped knuckle.
@@ -686,7 +590,7 @@ export function locomotiveSvg(trigger: string, status: string = "design", p: Pal
   return svg(locomotiveGroup(trigger, status, p), 128, 72, { width, label: `Locomotive: ${trigger} trigger`, pad: 2 });
 }
 export function cabooseSvg(status: string = "design", p: Palette = LIGHT, width = 128): string {
-  return svg(cabooseGroup(status, p), 128, 72, { width, label: `Caboose: ${status}`, pad: 2 });
+  return svg(cabooseGroup(status, p), 128, 72, { width, label: `Tail cab: ${status}`, pad: 2 });
 }
 export function couplerSvg(state: string, p: Palette = LIGHT, width = 160): string {
   return svg(couplerGroup(state, p), 160, 64, { width, label: `Coupler: ${state}`, pad: 2 });
@@ -733,7 +637,7 @@ export function trainSvg(
 }
 
 function jointMark(p: Palette, state: string | undefined, x: number): string {
-  if (!state || state === "held" || state === "design") return `<rect x="${x - 4}" y="51.5" width="8" height="3" ${fo(p.dark)}/>`;
+  if (!state || state === "held" || state === "design") return `<rect x="${x - 4}" y="45" width="8" height="3" ${fo(p.dark)}/>`;
   const col = state === "broken" ? p.status.broken : state === "waiting" ? p.status.running : p.status.skipped;
-  return `<path d="M${x - 2} 46 L${x + 2} 50 L${x - 2} 54 L${x + 2} 58" ${so(col, 2)}/>`;
+  return `<path d="M${x - 2} 40 L${x + 2} 44 L${x - 2} 48 L${x + 2} 52" ${so(col, 2)}/>`;
 }

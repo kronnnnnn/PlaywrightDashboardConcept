@@ -292,13 +292,13 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
 - **Optional car:** dashed outline and an "optional" chip at the bottom of the car.
 - **Condition:** a purple-edged chip, "if params.priority is "high"". When it did not hold, the
   chip is replaced by the reason, in italics ("– condition not met: …").
-- **Cleanup cars** stand after a dotted "finally · always runs" divider, before the caboose,
+- **Cleanup cars** stand after a dotted "finally · always runs" divider, before the tail cab,
   on a tinted body with a "cleanup" chip; the line into them is dotted.
 - **Callback:** a purple dashed arc above the train back to the target car, labelled
   "↩ needs_more_info"; faded when it did not fire.
-- **Locomotive / caboose:** at both ends of the dotted track, 96px wide (section 9). The
-  locomotive shows the trigger (label: kind, then "kind · by"); the caboose shows the verdict
-  on its plaque and marker lamp.
+- **Locomotive / tail cab:** at both ends of the dotted track, 96px wide (section 9). The
+  locomotive shows the trigger (label: kind, then "kind · by"); the tail cab shows the verdict
+  on its plate and light bar.
 - Every car, coupling and callback has a tooltip; on a run page clicking a car selects its visit.
   Each is also focusable (Tab), named for screen readers from its tooltip, and on a run page
   a car is a button: Enter or Space selects it.
@@ -369,18 +369,18 @@ cars all agree.
 
 | Piece | Means | Drawing |
 |---|---|---|
-| Boxcar | a **web** car (Playwright) | sliding door in `--series-1`, browser-window glyph |
-| Mail car | an **email** car (Mailsac, Outlook, Gmail, Mailosaur, SendGrid...) | round roof, end windows, catcher arm; envelope |
-| Coach | a **messaging** car (Slack, Teams, Twilio) | a row of windows, clerestory roof; speech bubble |
-| Tank car | a **storage** car (S3, DynamoDB, Azure Blob, Cloud Storage, SharePoint) | band in `--series-2` for AWS, bucket glyph |
-| Hopper | a **CRM** car (Salesforce, HubSpot) | panel in `--series-3` for Salesforce, cloud glyph |
-| Gondola | a **work tracking** car (Jira, ServiceNow, Zendesk, GitHub, Azure DevOps) | open car, low ribbed walls, the load over the top; ticket |
-| Reefer | a **docs and e-signature** car (Confluence, DocuSign) | insulated body, roof hatches, plug door on hinges; page |
-| Armoured car | a **payments** car (Stripe) | riveted plate, barred slots, vault door with a wheel lock; card |
-| Well car | an **identity** car (Okta) | a container low between two raised end platforms; key |
+| Boxcar | a **web** car (Playwright) | seamed body, stripe and door tile in `--series-1`, browser-window glyph |
+| Mail car | an **email** car (Mailsac, Outlook, Gmail, Mailosaur, SendGrid...) | rounder roof, small end windows; envelope |
+| Coach | a **messaging** car (Slack, Teams, Twilio) | one long tinted window band; speech bubble |
+| Tank car | a **storage** car (S3, DynamoDB, Azure Blob, Cloud Storage, SharePoint) | rounded tank on a low frame, stripe in `--series-2` for AWS, bucket glyph |
+| Hopper | a **CRM** car (Salesforce, HubSpot) | covered hopper with two chutes, `--series-3` for Salesforce, cloud glyph |
+| Gondola | a **work tracking** car (Jira, ServiceNow, Zendesk, GitHub, Azure DevOps) | low open car, the load over the top; ticket |
+| Reefer | a **docs and e-signature** car (Confluence, DocuSign) | cooling unit grille at one end, framed plug door; page |
+| Armoured car | a **payments** car (Stripe) | darker roof, slit windows, double stripe, framed vault door; card |
+| Well car | an **identity** car (Okta) | a container low between two end platforms; key |
 | Flatcar | logs (Datadog), and any other system (http, module) | pulse, or a crate |
-| Locomotive | the **trigger**, at the head; one engine per trigger | road diesel + clock (schedule), electric box-cab with a pantograph + branch (CI), yard switcher + `>_` (CLI), streamliner + chat bubble (MCP) |
-| Caboose | the **result**, at the tail | plaque with the result's icon, marker lamp in its colour |
+| Locomotive | the **trigger**, at the head; one engine per trigger | high-speed nose + clock (schedule), the same with a pantograph + branch (CI), flat-fronted shunter + `>_` (CLI), long raked nose + chat bubble (MCP); accent livery sweeping back from the nose |
+| Tail cab | the **result**, at the tail | a cab car facing back: a plate with the result's icon, a light bar in its colour |
 | Coupler | a **handoff** | held (joined), waiting (gap, dotted), broken (gap, zig-zag), skipped (faded) |
 | Points | a **callback** | diverging rail, lever, dashed purple arrow back |
 | Logo | the mark (2.1, locked) | two coupler knuckles: a blue L and an orange L kept 6 apart, joined by the purple bar, a white pin in each outer corner. Mono, app icon (on a tile), horizontal and stacked lockups, favicon (the mark at 32) |
@@ -406,6 +406,7 @@ Graphics tokens (in the dashboard these are CSS variables; the others are sectio
 | `--g-line` | `#4a5160` | `#9aa3b2` |
 | `--g-dark` (frame, couplers) | `#2b2f38` | `#5d6470` |
 | `--g-glass` | `#bcd7f5` | `#5e7fa8` |
+| `--g-window` | `#2b2f38` | `#14161b` |
 | `--g-wheel` | `#3a3f4a` | `#4a505b` |
 | `--g-rail` | `#9aa1ad` | `#5a606b` |
 | `--g-on-accent` | `#ffffff` | `#14101f` |
