@@ -422,7 +422,7 @@ export function carGroup(system: string, status: Status | string = "design", p: 
   const draw: Record<string, (p: Palette, sys: string, slot?: number, g?: string) => string> = { boxcar, mailcar, tankcar, hopper, flatcar, coach, gondola, reefer, armoured, wellcar };
   const body = (draw[shape] ?? flatcar)(p, system, slot, g);
   const dashed = status === "skipped" ? `<rect x="2" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
-  return `<g class="g-car st-${status}">${faded(status, chassis(p) + body + underglow(p, status), p)}${dashed}${badge(p, status)}</g>`;
+  return `<g class="g-car st-${status}">${faded(status, chassis(p) + `<g class="g-body">${body}${underglow(p, status)}</g>`, p)}${dashed}${badge(p, status)}</g>`;
 }
 
 /** A thin light along the skirt in the status colour, so a row of cars reads at a glance. Not for design or skipped. */
@@ -457,7 +457,7 @@ export const LOCOMOTIVES: Record<TriggerKind, string> = {
 
 export function locomotiveGroup(trigger: TriggerKind | string = "schedule", status: Status | string = "design", p: Palette = LIGHT): string {
   const a = p.accent;
-  const out: string[] = [chassis(p, { couplers: "right" })];
+  const out: string[] = [];
   if (trigger === "ci") out.push(`<path d="M74 12 L82 4 L92 9 M86 4 H96" ${so(p.line, 1.4)}/><rect x="70" y="10" width="20" height="3" rx="1.5" ${fo(p.dark)}/>`);
   const nose =
     trigger === "cli" ? "M6 54 V26 Q6 16 16 16 H115 Q123 16 123 24 V54 Z"
@@ -471,7 +471,7 @@ export function locomotiveGroup(trigger: TriggerKind | string = "schedule", stat
   out.push(`<rect x="80" y="31" width="26" height="18" rx="4" ${fo(a)}/>`, glyph(trigger, 93, 40, p.onAccent));
   const lx = trigger === "cli" ? 9 : 6, ly = trigger === "cli" ? 32 : 42;
   out.push(`<rect x="${lx - 2}" y="${ly - 2}" width="13" height="6.6" rx="3.3" class="g-lamp-glow" ${fo(p.lamp)} opacity=".3"/><rect x="${lx}" y="${ly}" width="9" height="2.6" rx="1.3" class="g-lamp" ${fo(p.lamp)}/>`);
-  return `<g class="g-loco st-${status}">${out.join("")}${badge(p, status)}</g>`;
+  return `<g class="g-loco st-${status}">${chassis(p, { couplers: "right" })}<g class="g-body">${out.join("")}</g>${badge(p, status)}</g>`;
 }
 
 // ── tail cab (result) ──────────────────────────────────────────────────────
@@ -487,8 +487,7 @@ export const RESULTS: Record<string, string> = {
 /** The tail cab: a cab car facing backwards, a result plate with the run's icon and a light bar in its colour. */
 export function cabooseGroup(status: Status | string = "design", p: Palette = LIGHT): string {
   const col = status === "design" ? p.accent : statusOf(p, status);
-  const inner = [
-    chassis(p, { couplers: "left" }),
+  const inner = chassis(p, { couplers: "left" }) + '<g class="g-body">' + [
     `<path d="M5 54 V22 Q5 14 13 14 H74 Q94 14 106 24 Q125 36 125 54 Z" ${fo(p.body)}/>`,
     `<path d="M5 46 H124.6 Q125 50 125 54 H5 Z" ${fo(p.shade)}/>`,
     windows(p, 11, 20, 56, 10),
@@ -497,7 +496,7 @@ export function cabooseGroup(status: Status | string = "design", p: Palette = LI
     status === "design" ? "" : `<rect x="108" y="40" width="19" height="9" rx="4.5" class="g-glow" ${fo(col)} opacity=".22"/>`,
     `<rect x="112" y="43" width="11" height="3" rx="1.5" class="g-lightbar" ${fo(status === "design" ? p.lamp : col)}/>`,
     `<g class="g-plate"><rect x="36" y="32" width="30" height="20" rx="4" ${fo(col)}/>${resultIcon(status, 51, 42)}</g>`,
-  ].join("");
+  ].join("") + "</g>";
   const dashed = status === "skipped" ? `<rect x="3" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
   return `<g class="g-tail st-${status}">${faded(status, inner, p)}${dashed}</g>`;
 }

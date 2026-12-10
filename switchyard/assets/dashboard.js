@@ -201,8 +201,26 @@
   }
 
   // ── chrome: sidebar + top bar ──────────────────────────────────────────
+  // The menu's icons, a piece of the railway per page, drawn in the text colour (20x20, line).
+  var NAV_ICON = (function () {
+    var ln = function (d, c) { return '<path d="' + d + '" class="ln' + (c ? " " + c : "") + '"/>'; };
+    var bx = function (x, y, w, h, r, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" class="ln' + (c ? " " + c : "") + '"/>'; };
+    var dot = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="dot"/>'; };
+    var raw = {
+      home: ln("M2.5 9 10 3.5 17.5 9") + bx(4.5, 8.5, 11, 8.5, 1) + ln("M8.5 17v-4h3v4") + dot(10, 7.6, 1.1),
+      runs: bx(3, 3, 14, 9, 2) + '<path d="M8.5 5.4v4.2l3.6-2.1z" class="dot"/>' + ln("M2.5 15h15M2.5 17.5h15M5 15v2.5M10 15v2.5M15 15v2.5", "thin"),
+      failures: ln("M2.5 10H5") + bx(5, 7.5, 3.6, 5, 1.2) + bx(11.4, 7.5, 3.6, 5, 1.2) + ln("M15 10h2.5") + ln("M10 3.5v2M7.3 4.6l1 1.4M12.7 4.6l-1 1.4", "thin"),
+      advisor: ln("M10 11.5v6M7 17.5h6") + bx(6.5, 2.5, 7, 9, 3.5) + dot(10, 5.3, 1.3) + '<circle cx="10" cy="8.8" r="1.3" class="ln thin"/>',
+      analytics: ln("M2.5 17.5h15") + ln("M5.5 17.5V10M10 17.5V5.5M14.5 17.5V8", "wide"),
+      trains: bx(4, 2.5, 12, 12.5, 3.5) + ln("M6.5 5.5h7v3.5h-7z", "thin") + dot(7.2, 12, 0.9) + dot(12.8, 12, 0.9) + ln("M7 15l-2 2.5M13 15l2 2.5"),
+      pages: bx(5, 2.5, 12, 4, 1.2, "thin") + bx(3, 8, 14, 4, 1.2) + bx(3, 13.5, 14, 4, 1.2),
+    };
+    var out = {};
+    Object.keys(raw).forEach(function (k) { out[k] = '<svg class="nico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">' + raw[k] + "</svg>"; });
+    return out;
+  })();
   function sidebar(active) {
-    var nav = [["home", "⌂", "Home"], ["runs", "▷", "Runs"], ["failures", "⚠", "Failures"], ["advisor", "✦", "Advisor"], ["analytics", "▥", "Analytics"], ["trains", "☰", "Trains"], ["pages", "▢", "Page objects"]];
+    var nav = [["home", NAV_ICON.home, "Home"], ["runs", NAV_ICON.runs, "Runs"], ["failures", NAV_ICON.failures, "Failures"], ["advisor", NAV_ICON.advisor, "Advisor"], ["analytics", NAV_ICON.analytics, "Analytics"], ["trains", NAV_ICON.trains, "Trains"], ["pages", NAV_ICON.pages, "Page objects"]];
     var dis = dismissed(), tnow = now(), advN = advice().filter(function (a) { return a.cat !== "design" && !(dis[a.id] > tnow); }).length;
     var open = derived().clusters.filter(function (c) { return c.open; }).length;
     var h = '<aside class="side"><div class="brand"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><g transform="scale(1)"><path d="M9.5 13.5 H36.5 V22.5 H18.5 V50.5 H9.5 Z" style="fill:var(--series-1);stroke:var(--series-1);stroke-width:3;stroke-linejoin:round"/><path d="M54.5 50.5 H27.5 V41.5 H45.5 V13.5 H54.5 Z" style="fill:var(--series-2);stroke:var(--series-2);stroke-width:3;stroke-linejoin:round"/><rect x="24" y="29" width="16" height="6" rx="3" style="fill:var(--accent)"/><circle cx="14" cy="18" r="2.6" style="fill:var(--surface-1)"/><circle cx="50" cy="46" r="2.6" style="fill:var(--surface-1)"/></g></svg></span><span>Switchyard<small>' + esc(D.yard) + "</small></span>" +

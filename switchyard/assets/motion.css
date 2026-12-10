@@ -2,9 +2,9 @@
    Read with dashboard.css (the report inlines both). Hooks are classes the drawings
    carry (graphics.ts, diagram.ts): g-car / g-loco / g-tail .st-<status>, g-wheel,
    g-badge, g-plate, g-lightbar, g-glow, g-lamp-glow, g-underglow, g-joint,
-   g-train .result-<status>, g-unit, g-adrift; in the rail .coupling / .link-g
+   g-train .result-<status>, g-unit, g-adrift, g-body (the body above the chassis, which hums); in the rail .coupling / .link-g
    .st-<status> with a .pulse path (pathLength 100) and --d, its place in run order.
-   Rules: one-shot or a few repeats only, except what is still running; nothing moves
+   Rules: one-shot or a few repeats only, except what is still running and the idle hum; nothing moves
    under prefers-reduced-motion; .sy-still (set on a live redraw) stops the one-shots
    replaying every time the data refreshes. */
 .g-wheel, .g-badge, .g-plate, .g-car, .g-tail, .g-loco, svg.rail .knuckle { transform-box: fill-box; transform-origin: center; }
@@ -39,6 +39,13 @@
 .g-adrift > g { animation: g-drift .9s cubic-bezier(.2, .8, .3, 1) both; animation-delay: .3s; }
 .g-joint.broken { animation: g-blink .5s steps(2, start) 4; animation-delay: .3s; }
 .g-car.st-broken .g-badge { animation: g-blink .7s ease-in-out 3; animation-delay: .9s; }
+
+/* Idle: every train that is not parked hums. The body rides its springs under a pixel while the wheels stay on
+   the rail, each unit a beat behind the one ahead; a running train hums twice as fast. Continuous, so a redraw
+   does not stop it. */
+@keyframes g-hum { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.7px); } }
+.g-train:not(.result-skipped) .g-body { animation: g-hum 2.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.45s); }
+.g-train.result-running .g-body { animation-duration: 1.1s; }
 
 /* Skipped / cancelled: parked. No colour, no motion. */
 .g-car.st-skipped, .g-tail.st-skipped, .result-skipped .g-loco { filter: grayscale(1); }

@@ -79,9 +79,12 @@ with a bottom rule.
 ```
 
 **Sidebar**, top to bottom: the logo mark (30px, section 9) + "Switchyard" + yard name; search box
-(Ctrl/⌘+K focuses it; typing filters the current Runs, Failures or Analytics page, or jumps to Runs from anywhere else); nav items Home ⌂, Runs ▷,
-Failures ⚠ (red count pill of open clusters), Advisor ✦ (accent pill: recommendations not
-dismissed, design checks excluded), Analytics ▥, Trains ☰, Page objects ▢. Then "Trains (n)", one row
+(Ctrl/⌘+K focuses it; typing filters the current Runs, Failures or Analytics page, or jumps to Runs from anywhere else); nav items, each with
+a drawn 18px line icon, a piece of the railway in the text colour (accent when active; `NAV_ICON` in
+`dashboard.js`): Home (a station), Runs (a departures board over the track), Failures (a broken
+coupling; red count pill of open clusters), Advisor (a signal; accent pill: recommendations not
+dismissed, design checks excluded), Analytics (tally bars), Trains (a train front), Page objects
+(stacked cars). Then "Trains (n)", one row
 per train with an outline ring and an 18px status tile for its latest run. Pinned to the
 bottom: live state ("● Live" / "Connecting…", or "Snapshot · time") and the theme button. The
 active item has an accent wash and accent text.
@@ -377,6 +380,7 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
 | Broken | past the break the train rolls apart (6 px, also in a still image), the break flickers, the badge and tail blink |
 | Failed, error | the car jolts once and its badge blinks three times; the tail light blinks |
 | Skipped, cancelled | parked: grey, dashed, still |
+| Idle (every train not parked) | the body hums on its springs, under a pixel, while the wheels stay on the rail; each unit a beat behind the one ahead, twice as fast while running. Continuous, so a refresh does not stop it |
 
 Static upgrades in every drawing: a status light along each car's skirt, a roof sheen, a spoke on
 each wheel, a headlight glow and a tail light glow.
