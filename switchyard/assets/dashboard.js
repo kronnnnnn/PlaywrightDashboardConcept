@@ -1201,6 +1201,7 @@
   }
 
   function render() {
+    app.classList.toggle("sy-still", still);
     var hash = location.hash || "#/home";
     var parts = hash.slice(2).split("/");
     var view = parts[0] || "home";
@@ -1367,7 +1368,9 @@
   }
 
   try { var saved = localStorage.getItem("sy-theme"); if (saved) document.documentElement.dataset.theme = saved; } catch (_) {}
-  window.addEventListener("hashchange", function () { state.menu = false; render(); window.scrollTo(0, 0); });
+  // Motion (motion.css) plays when a view opens; any redraw after that (a click, a live refresh) is still.
+  var still = false;
+  window.addEventListener("hashchange", function () { state.menu = false; still = false; render(); still = true; window.scrollTo(0, 0); });
 
   // Live: re-fetch the bundle; redraw only when it changed.
   if (D.live) {
@@ -1391,4 +1394,5 @@
     poll();
   }
   render();
+  still = true;
 })();

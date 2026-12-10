@@ -316,13 +316,19 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
   P.push(engine(6, midY, manifest ? manifest.trigger.kind : "", manifest ? `${manifest.trigger.kind} · ${manifest.trigger.by}` : "schedule · CI · MCP"));
   P.push(caboose(width - PAD_X + 6, midY, manifest?.status ?? "design", manifest ? manifest.status : "manifest · notify"));
   const curve = (x1: number, y1: number, x2: number, y2: number) => (y1 === y2 ? `M${x1},${y1} H${x2}` : `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`);
+  // The engine couples to the first car(s) and the last car(s) to the tail cab: always drawn,
+  // with a head, in the colour of what happened (the first car set off; the run's result).
+  const ranSt = (alias: string) => { const v = manifest ? latestVisit(manifest, alias) : undefined; return !manifest ? "design" : !v || v.status === "skipped" ? "skipped" : "passed"; };
   for (const c of cars.filter((x) => x.col === 0)) {
-    const { Y } = posOf(c);
-    P.push(`<path d="${curve(PAD_X - 6, midY, colX(0), Y + carH / 2)}" class="link"/>`);
+    const { X, Y } = posOf(c);
+    const d = curve(PAD_X - 6, midY, X - 6, Y + carH / 2);
+    P.push(`<g class="link-g st-${ranSt(c.alias)}" style="--d:0s"><path d="${d}" class="link"/><path d="${d}" class="pulse" pathLength="100"/><path d="M${X - 8},${Y + carH / 2 - 5} L${X},${Y + carH / 2} L${X - 8},${Y + carH / 2 + 5}" class="link head"/></g>`);
   }
+  const endSt = !manifest ? "design" : manifest.status === "passed" ? "passed" : manifest.status === "running" ? "running" : manifest.status === "broken" ? "broken" : manifest.status === "queued" ? "skipped" : "failed";
   for (const c of cars.filter((x) => x.col === nCols - 1)) {
     const { X, Y } = posOf(c);
-    P.push(`<path d="${curve(X + CAR_W, Y + carH / 2, width - PAD_X + 6, midY)}" class="link"/>`);
+    const x2 = width - PAD_X + 6, d = curve(X + CAR_W, Y + carH / 2, x2 - 6, midY);
+    P.push(`<g class="link-g to-tail st-${endSt}" style="--d:${((X + CAR_W) / 900).toFixed(2)}s"><path d="${d}" class="link"/><path d="${d}" class="pulse" pathLength="100"/><path d="M${x2 - 8},${midY - 5} L${x2},${midY} L${x2 - 8},${midY + 5}" class="link head"/></g>`);
   }
 
   // Parallel groups: a bracket round the stack, "fork" and "join".
@@ -390,18 +396,20 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
     const ran = manifest ? next.some((c) => { const v = latestVisit(manifest, c.alias); return v && v.status !== "skipped"; }) : false;
     const st = !manifest ? "design" : ran ? "passed" : "skipped";
     const tip = `Junction: ${next.map((c) => c.alias).join(", ")} set off together once ${prev.map((c) => c.alias).join(", ")} have all finished\norder only: nothing is carried${manifest ? `\n${STATUS_ICON[st]} ${st}` : ""}`;
-    P.push(`<g class="coupling junction seq st-${st}"><title>${esc(tip)}</title>`);
+    P.push(`<g class="coupling junction seq st-${st}" style="--d:${(jx / 900).toFixed(2)}s"><title>${esc(tip)}</title>`);
     const top = Math.min(...prev.map((c) => posOf(c).Y), ...next.map((c) => posOf(c).Y));
     const bot = Math.max(...prev.map((c) => posOf(c).Y), ...next.map((c) => posOf(c).Y)) + carH;
     P.push(`<rect x="${colX(j.k - 1) + CAR_W}" y="${top}" width="${colX(j.k) - colX(j.k - 1) - CAR_W}" height="${bot - top}" class="hit"/>`);
     for (const l of j.join) {
       const a = posOf(cars.find((c) => c.alias === l.from)!);
-      P.push(`<path d="${curve(a.X + CAR_W, a.Y + carH / 2 + (outOff.get(l) ?? 0), jx - 9, jy)}" class="bar"/>`);
+      const d = curve(a.X + CAR_W, a.Y + carH / 2 + (outOff.get(l) ?? 0), jx - 9, jy);
+      P.push(`<path d="${d}" class="bar"/><path d="${d}" class="pulse" pathLength="100"/>`);
     }
     for (const l of j.fork) {
       const b = posOf(cars.find((c) => c.alias === l.to)!);
       const y2 = b.Y + carH / 2 + (inOff.get(l) ?? 0), x2 = b.X;
-      P.push(`<path d="${curve(jx + 9, jy, x2 - 6, y2)}" class="bar"/>`);
+      const d = curve(jx + 9, jy, x2 - 6, y2);
+      P.push(`<path d="${d}" class="bar"/><path d="${d}" class="pulse" pathLength="100"/>`);
       P.push(`<path d="M${x2 - 8},${y2 - 5} L${x2},${y2} L${x2 - 8},${y2 + 5}" class="bar head"/>`);
     }
     P.push(`<circle cx="${jx}" cy="${jy}" r="9" class="knuckle"/>`);
@@ -440,9 +448,9 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
         for (let n = 0; n < 30; n++) { const m = (lo + hi) / 2; if (at(m)[0] < want) lo = m; else hi = m; }
         [kx, ky] = at(lo);
       }
-      P.push(`<g class="coupling st-${st}${h.seq ? " seq" : ""}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}"><title>${esc(tip)}</title>`);
+      P.push(`<g class="coupling st-${st}${h.seq ? " seq" : ""}${to.cleanup && !f.cleanup ? " to-cleanup" : ""}" style="--d:${(x1 / 900).toFixed(2)}s"><title>${esc(tip)}</title>`);
       P.push(`<rect x="${x1}" y="${Math.min(y1, y2) - 22}" width="${x2 - x1}" height="${Math.abs(y2 - y1) + 44}" class="hit"/>`);
-      P.push(`<path d="${curve(x1, y1, x2 - 6, y2)}" class="bar"/>`);
+      P.push(`<path d="${curve(x1, y1, x2 - 6, y2)}" class="bar"/><path d="${curve(x1, y1, x2 - 6, y2)}" class="pulse" pathLength="100"/>`);
       P.push(`<path d="M${x2 - 8},${y2 - 5} L${x2},${y2} L${x2 - 8},${y2 + 5}" class="bar head"/>`);
       P.push(`<circle cx="${kx}" cy="${ky}" r="9" class="knuckle"/>`);
       P.push(`<text x="${kx}" y="${ky + 4}" class="knuckle-icon">${st === "design" ? (h.seq ? "→" : "⇢") : STATUS_ICON[st]}</text>`);
@@ -508,7 +516,7 @@ export function svgTrain(train: TrainSpec, catalog: Catalog, manifest?: Manifest
     P.push(`<g class="${cls}" data-alias="${esc(c.alias)}"><title>${esc(tip)}</title>`);
     P.push(`<rect x="${X}" y="${Y}" width="${CAR_W}" height="${carH}" rx="6" class="body"/>`);
     P.push(`<rect x="${X}" y="${Y}" width="${CAR_W}" height="5" rx="2" style="fill:${systemVar(c.car?.system ?? "", catalog)}"/>`);
-    P.push(`<g class="car-icon" transform="translate(${X + 6} ${Y + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", st === "skipped" ? "skipped" : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0, carLook(c.car, c.tc))}</g>`);
+    P.push(`<g class="car-icon" transform="translate(${X + 6} ${Y + 9}) scale(0.4375)">${carGroup(c.car?.system ?? "other", manifest ? st : "design", CSS_PALETTE, yardSlots(catalog)[c.car?.system ?? ""] ?? 0, carLook(c.car, c.tc))}</g>`);
     P.push(`<text x="${X + 68}" y="${Y + 22}" class="car-title">${esc(truncate(c.alias, 14))}</text>`);
     P.push(`<text x="${X + CAR_W - 12}" y="${Y + 22}" class="car-status">${manifest ? `${STATUS_ICON[st]} ${st}${visits.length > 1 ? ` ×${visits.length}` : ""}` : ""}</text>`);
     P.push(`<text x="${X + 68}" y="${Y + 37}" class="car-sub">${esc(truncate(`${c.car?.system ?? "?"} · ${c.use}`, 24))}</text>`);

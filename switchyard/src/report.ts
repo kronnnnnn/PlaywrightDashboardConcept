@@ -20,7 +20,7 @@ import { CATEGORIES, categoryOf, systemName } from "./systems.js";
 import { CSS_PALETTE, trainSvg } from "./graphics.js";
 import { carLook } from "./icons.js";
 import { refs } from "./expr.js";
-import type { Manifest } from "./schema.js";
+import type { Manifest, TrainSpec } from "./schema.js";
 import { aliasOf, stepsOf } from "./validate.js";
 
 const ASSETS = join(dirname(fileURLToPath(import.meta.url)), "..", "assets");
@@ -39,6 +39,32 @@ export interface DashboardData {
   systems: Record<string, { name: string; category: string; category_name: string; car: string; slot: number }>;
 }
 
+function latestOf(manifests: Manifest[], train: string): Manifest | undefined {
+  return manifests.filter((m) => m.train === train).sort((a, b) => b.started_at.localeCompare(a.started_at))[0];
+}
+
+/**
+ * The train as a strip of rolling stock. With a run, every car, joint and the tail cab show what
+ * happened in it (the dashboard animates them: motion.css); without one, the design.
+ */
+function stripFor(t: TrainSpec, catalog: Catalog, slots: Record<string, number>, m?: Manifest): string {
+  const last = (alias: string) => { const v = m?.cars.filter((c) => c.alias === alias) ?? []; return v[v.length - 1]; };
+  const into = (alias: string) => { const c = m?.couplings.filter((x) => x.to === alias) ?? []; return c[c.length - 1]; };
+  const cars = t.cars.map((tc) => {
+    const spec = catalog.cars.get(tc.use)?.spec;
+    const system = spec?.system ?? "other";
+    const alias = aliasOf(tc);
+    const v = last(alias);
+    const status = !m ? "design" : !v ? (m.status === "running" ? "pending" : "skipped") : v.status === "failed" && into(alias)?.held === false ? "broken" : v.status;
+    return { system, status, slot: slots[system] ?? 0, ...carLook(spec, tc), alias };
+  });
+  const couplers = !m ? undefined : cars.slice(1).map((c) => {
+    const k = into(c.alias);
+    return k?.held === false ? "broken" : k && k.held === null ? "waiting" : c.status === "skipped" || c.status === "pending" ? "skipped" : "held";
+  });
+  return trainSvg({ trigger: m?.trigger.kind ?? "schedule", cars, couplers, result: m?.status ?? "design" }, CSS_PALETTE).replace("<svg ", '<svg class="train-strip" ');
+}
+
 export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live: boolean; artifactBase: string; inlineImages?: boolean }): DashboardData {
   const slots = yardSlots(catalog);
   const systems: Record<string, { name: string; category: string; category_name: string; car: string; slot: number }> = {};
@@ -54,11 +80,7 @@ export function buildData(catalog: Catalog, manifests: Manifest[], opts: { live:
     requests: t.requests,
     params: t.params,
     design_svg: svgTrain(t, catalog),
-    strip: trainSvg({ trigger: "schedule", cars: t.cars.map((tc) => {
-          const spec = catalog.cars.get(tc.use)?.spec;
-          const system = spec?.system ?? "other";
-          return { system, status: "design", slot: slots[system] ?? 0, ...carLook(spec, tc) };
-        }), result: "design" }, CSS_PALETTE).replace("<svg ", '<svg class="train-strip" '),
+    strip: stripFor(t, catalog, slots, latestOf(manifests, t.train)),
     mermaid: mermaidTrain(t, catalog),
     cars: [...t.cars, ...t.finally].map((tc, i) => {
       const car = catalog.cars.get(tc.use)?.spec;
@@ -118,7 +140,7 @@ function safeJson(v: unknown): string {
 }
 
 export function renderDashboard(data: DashboardData): string {
-  const css = readFileSync(join(ASSETS, "dashboard.css"), "utf8");
+  const css = readFileSync(join(ASSETS, "dashboard.css"), "utf8") + "\n" + readFileSync(join(ASSETS, "motion.css"), "utf8");
   const js = readFileSync(join(ASSETS, "dashboard.js"), "utf8");
   const title = `Switchyard · ${data.yard}`;
   return `<!doctype html>

@@ -283,7 +283,7 @@ function chassis(p: Palette, opts: { bogies?: number[]; couplers?: "both" | "lef
   const out: string[] = [`<rect x="0" y="65" width="128" height="2.5" rx="1" ${fo(p.rail)}/>`];
   for (const x of opts.bogies ?? [14, 90]) {
     out.push(`<rect x="${x}" y="52" width="24" height="7" rx="3" ${fo(p.dark)}/>`);
-    for (const w of [x + 6, x + 18]) out.push(`<circle cx="${w}" cy="60" r="4.6" ${fo(p.wheel)}/><circle cx="${w}" cy="60" r="1.6" ${fo(p.shade)}/>`);
+    for (const w of [x + 6, x + 18]) out.push(`<g class="g-wheel"><circle cx="${w}" cy="60" r="4.6" ${fo(p.wheel)}/><path d="M${w} 56.3 V63.7" ${so(p.shade, 0.9, "opacity:.7")}/><circle cx="${w}" cy="60" r="1.6" ${fo(p.shade)}/></g>`);
   }
   if (c !== "right") out.push(`<rect x="0.5" y="44" width="7" height="5" rx="2" ${fo(p.dark)}/>`);
   if (c !== "left") out.push(`<rect x="120.5" y="44" width="7" height="5" rx="2" ${fo(p.dark)}/>`);
@@ -292,7 +292,7 @@ function chassis(p: Palette, opts: { bogies?: number[]; couplers?: "both" | "lef
 
 /** A flush car body with rounded corners and a darker skirt along the bottom. */
 function shell(p: Palette, top = 12, rx = 8): string {
-  return `<rect x="5" y="${top}" width="118" height="${54 - top}" rx="${rx}" ${fo(p.body)}/><path d="M5 46 H123 Q123 54 115 54 H13 Q5 54 5 46 Z" ${fo(p.shade)}/>`;
+  return `<rect x="5" y="${top}" width="118" height="${54 - top}" rx="${rx}" ${fo(p.body)}/><path d="M${5 + rx} ${top + 1.6} H${123 - rx}" class="g-sheen" ${so("#ffffff", 1.4, "opacity:.45")}/><path d="M5 46 H123 Q123 54 115 54 H13 Q5 54 5 46 Z" ${fo(p.shade)}/>`;
 }
 /** The livery stripe, full length, in the system colour. */
 const stripe = (c: string, y: number, x0 = 5, x1 = 123, h = 4) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" ${fo(c)}/>`;
@@ -422,7 +422,13 @@ export function carGroup(system: string, status: Status | string = "design", p: 
   const draw: Record<string, (p: Palette, sys: string, slot?: number, g?: string) => string> = { boxcar, mailcar, tankcar, hopper, flatcar, coach, gondola, reefer, armoured, wellcar };
   const body = (draw[shape] ?? flatcar)(p, system, slot, g);
   const dashed = status === "skipped" ? `<rect x="2" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
-  return faded(status, chassis(p) + body, p) + dashed + badge(p, status);
+  return `<g class="g-car st-${status}">${faded(status, chassis(p) + body + underglow(p, status), p)}${dashed}${badge(p, status)}</g>`;
+}
+
+/** A thin light along the skirt in the status colour, so a row of cars reads at a glance. Not for design or skipped. */
+function underglow(p: Palette, st: string): string {
+  if (st === "design" || st === "skipped" || st === "unreported" || st === "pending" || st === "queued") return "";
+  return `<rect x="16" y="50.6" width="96" height="1.8" rx=".9" class="g-underglow" ${fo(statusOf(p, st))}/>`;
 }
 
 // ── locomotive (trigger) ───────────────────────────────────────────────────
@@ -463,8 +469,9 @@ export function locomotiveGroup(trigger: TriggerKind | string = "schedule", stat
   out.push(`<path d="${screen}" ${fo(p.window)}/>`, windows(p, 54, 20, 60, 10));
   out.push(trigger === "cli" ? `<path d="M6 38 H123 V42 H6 Z" ${fo(a)}/>` : `<path d="M4 44 Q30 34 70 36 H123 V40 H72 Q34 38 6 48 Z" ${fo(a)}/>`);
   out.push(`<rect x="80" y="31" width="26" height="18" rx="4" ${fo(a)}/>`, glyph(trigger, 93, 40, p.onAccent));
-  out.push(`<rect x="${trigger === "cli" ? 9 : 6}" y="${trigger === "cli" ? 32 : 42}" width="9" height="2.6" rx="1.3" ${fo(p.lamp)}/>`);
-  return out.join("") + badge(p, status);
+  const lx = trigger === "cli" ? 9 : 6, ly = trigger === "cli" ? 32 : 42;
+  out.push(`<rect x="${lx - 2}" y="${ly - 2}" width="13" height="6.6" rx="3.3" class="g-lamp-glow" ${fo(p.lamp)} opacity=".3"/><rect x="${lx}" y="${ly}" width="9" height="2.6" rx="1.3" class="g-lamp" ${fo(p.lamp)}/>`);
+  return `<g class="g-loco st-${status}">${out.join("")}${badge(p, status)}</g>`;
 }
 
 // ── tail cab (result) ──────────────────────────────────────────────────────
@@ -487,13 +494,12 @@ export function cabooseGroup(status: Status | string = "design", p: Palette = LI
     windows(p, 11, 20, 56, 10),
     `<path d="M84 21 H94 Q106 24 114 34 H84 Z" ${fo(p.window)}/>`,
     `<rect x="5" y="36" width="114" height="4" ${fo(p.shade)}/>`,
-    `<rect x="36" y="32" width="30" height="20" rx="4" ${fo(col)}/>`,
-    resultIcon(status, 51, 42),
-    `<rect x="112" y="43" width="11" height="3" rx="1.5" ${fo(status === "design" ? p.lamp : col)}/>`,
-    status === "design" ? "" : `<rect x="108" y="40" width="19" height="9" rx="4.5" ${fo(col)} opacity=".22"/>`,
+    status === "design" ? "" : `<rect x="108" y="40" width="19" height="9" rx="4.5" class="g-glow" ${fo(col)} opacity=".22"/>`,
+    `<rect x="112" y="43" width="11" height="3" rx="1.5" class="g-lightbar" ${fo(status === "design" ? p.lamp : col)}/>`,
+    `<g class="g-plate"><rect x="36" y="32" width="30" height="20" rx="4" ${fo(col)}/>${resultIcon(status, 51, 42)}</g>`,
   ].join("");
   const dashed = status === "skipped" ? `<rect x="3" y="8" width="124" height="52" rx="9" ${so(p.line, 1.2, "stroke-dasharray:4 3;opacity:.7")}/>` : "";
-  return faded(status, inner, p) + dashed;
+  return `<g class="g-tail st-${status}">${faded(status, inner, p)}${dashed}</g>`;
 }
 
 function resultIcon(st: string, cx: number, cy: number): string {
@@ -687,18 +693,21 @@ export function trainSvg(
   const items = [locomotiveGroup(parts.trigger, "design", p), ...parts.cars.map((c) => carGroup(c.system, c.status, p, c.slot, { icon: c.icon, shape: c.shape })), cabooseGroup(parts.result, p)];
   const gap = 6;
   const W = items.length * unit + (items.length - 1) * gap;
+  // Past a broken joint the rest of the train has rolled apart a little: the gap is the break.
+  const brokeAt = (parts.couplers ?? []).indexOf("broken");
+  const drift = (i: number) => (brokeAt >= 0 && i > brokeAt + 0 ? 6 : 0);
   const inner = items
     .map((g, i) => {
-      const x = i * (unit + gap);
-      const join = i > 0 ? jointMark(p, parts.couplers?.[i - 1], x - gap / 2) : "";
-      return `<g transform="translate(${x} 0)">${g}</g>${join}`;
+      const x = i * (unit + gap) + drift(i);
+      const join = i > 0 ? jointMark(p, parts.couplers?.[i - 1], x - gap / 2 - drift(i) / 2) : "";
+      return `<g class="g-unit${drift(i) ? " g-adrift" : ""}" style="--i:${i}" transform="translate(${x} 0)">${g}</g>${join}`;
     })
     .join("");
-  return svg(`<rect x="0" y="65" width="${W}" height="2.5" ${fo(p.rail)}/>${inner}`, W, 72, { width: width ?? W, label: "Train", pad: 2 });
+  return svg(`<g class="g-train result-${parts.result}"><rect x="0" y="65" width="${W + (brokeAt >= 0 ? 6 : 0)}" height="2.5" ${fo(p.rail)}/>${inner}</g>`, W + (brokeAt >= 0 ? 6 : 0), 72, { width: width ?? W, label: "Train", pad: 2 });
 }
 
 function jointMark(p: Palette, state: string | undefined, x: number): string {
-  if (!state || state === "held" || state === "design") return `<rect x="${x - 4}" y="45" width="8" height="3" ${fo(p.dark)}/>`;
+  if (!state || state === "held" || state === "design") return `<rect x="${x - 4}" y="45" width="8" height="3" class="g-joint held" ${fo(p.dark)}/>`;
   const col = state === "broken" ? p.status.broken : state === "waiting" ? p.status.running : p.status.skipped;
-  return `<path d="M${x - 2} 40 L${x + 2} 44 L${x - 2} 48 L${x + 2} 52" ${so(col, 2)}/>`;
+  return `<path d="M${x - 2} 38 L${x + 2} 42.5 L${x - 2} 47 L${x + 2} 51.5" class="g-joint ${state}" ${so(col, 2)}/>`;
 }

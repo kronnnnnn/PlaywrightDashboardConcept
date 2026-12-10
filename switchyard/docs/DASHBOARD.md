@@ -177,6 +177,10 @@ with an explanatory line at the top.
   score · time lost. The whole row links to the train's Cars tab. Sorted by time lost.
 
 ### Trains (`#/trains`) — `screenshots/trains.png`
+
+Each train's strip shows its **latest run**: the engine for its trigger, every car in its status, the
+joints held, broken or skipped (past a broken joint the cars stand apart), and the tail cab in the
+result. A train with no runs shows the design.
 One card per train: name + tendency chip, description, the cars as `■ alias → ■ alias`, and
 pass rate / runs / median on the right; the last 40 runs as bars; the latest run drawn on the
 rail diagram.
@@ -300,6 +304,16 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
   locomotive shows the trigger (label: kind, then "kind · by"); the tail cab shows the verdict
   on its plate and light bar.
 - Every car, coupling and callback has a tooltip; on a run page clicking a car selects its visit.
+- **Connections are always drawn whole.** The engine couples to the first car(s) and the last car(s)
+  to the tail cab with a line and a head, in the colour of what happened: green once the first car
+  set off, the run's result into the tail cab (dashed for broken or failed, dotted when skipped).
+  The small car on each card shows its real status (its skirt light), never just the design.
+- **Motion** (`assets/motion.css`, inlined with `dashboard.css`). When a view opens, a light runs
+  along each connection that held, left to right in run order (`--d` on each coupling); a broken
+  connection's light stops halfway and its knuckle jolts twice; a failed card's border blinks
+  twice. While a run is going, the connection being waited on marches toward the car it feeds. A
+  click or a live refresh redraws still (`.sy-still`), and nothing moves under
+  `prefers-reduced-motion`.
   Each is also focusable (Tab), named for screen readers from its tooltip, and on a run page
   a car is a button: Enter or Space selects it.
 
@@ -353,6 +367,19 @@ run), the train's Design tab (uncoloured) and the Trains page (the latest run).
    which is easier to read at 18px. Swap if the drawing reads well at that size.
 
 ## 9. Graphics: logo and rolling stock (`src/graphics.ts`)
+
+**Motion per outcome** (the classes the drawings carry, animated by `assets/motion.css`):
+
+| Outcome | What plays |
+|---|---|
+| Running | the wheels turn, the headlight breathes, the running car's skirt light and the tail light pulse, until the run ends |
+| Passed | the train rolls in and stops, each badge pops in order, the tail light glows three times |
+| Broken | past the break the train rolls apart (6 px, also in a still image), the break flickers, the badge and tail blink |
+| Failed, error | the car jolts once and its badge blinks three times; the tail light blinks |
+| Skipped, cancelled | parked: grey, dashed, still |
+
+Static upgrades in every drawing: a status light along each car's skirt, a roof sheen, a spoke on
+each wheel, a headlight glow and a tail light glow.
 
 Every drawing is generated from code, so the dashboard, the docs and the exported files are
 the same drawing. `node tools/export-graphics.mjs` writes the SVGs (light and dark) to
