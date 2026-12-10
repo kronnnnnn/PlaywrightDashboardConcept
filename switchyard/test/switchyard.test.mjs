@@ -161,6 +161,8 @@ test("diagrams and dashboard render from the definitions and manifests", async (
   const runs = await sy.listManifests(join(c.root, ".switchyard/runs"));
   const html = sy.renderDashboard(sy.buildData(c, runs, { live: false, artifactBase: "" }));
   assert.match(html, /id="sy-data"/);
+  const icons = JSON.parse(html.split('id="sy-icons">')[1].split("</script>")[0]);
+  for (const id of ["home", "runs", "failures", "advisor", "analytics", "trains", "pages", "cars", "handoffs", "design", "clusters", "flaky"]) assert.match(icons[id], /^<svg [^>]*viewBox="0 0 20 20"[^]*currentColor[^]*<\/svg>$/, id);
   assert.ok(!/<\/script>[^]*<\/script>[^]*<\/script>[^]*<\/script>/.test(html.split('id="sy-data"')[1].split("</script>")[0]), "data cannot close the script");
   const md = sy.designDoc(t, c);
   assert.match(md, /## Callbacks/);

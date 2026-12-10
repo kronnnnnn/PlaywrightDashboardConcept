@@ -17,7 +17,7 @@ import type { Catalog } from "./catalog.js";
 import { describeWhen } from "./engine.js";
 import { mermaidCar, mermaidTrain, svgTrain, yardSlots } from "./diagram.js";
 import { CATEGORIES, categoryOf, systemName } from "./systems.js";
-import { CSS_PALETTE, trainSvg } from "./graphics.js";
+import { CSS_PALETTE, MENU_ICONS, menuIcon, trainSvg } from "./graphics.js";
 import { carLook } from "./icons.js";
 import { refs } from "./expr.js";
 import type { Manifest, TrainSpec } from "./schema.js";
@@ -151,6 +151,7 @@ export function renderDashboard(data: DashboardData): string {
 <body><div class="viz-root" id="app"><noscript>The Switchyard dashboard needs JavaScript.</noscript></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script type="application/json" id="sy-data">${safeJson(data)}</script>
+<script type="application/json" id="sy-icons">${safeJson(Object.fromEntries(Object.keys(MENU_ICONS).map((k) => [k, menuIcon(k)])))}</script>
 <script>${js}</script>
 </body></html>`;
 }

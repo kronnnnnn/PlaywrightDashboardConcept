@@ -23,4 +23,7 @@ for (const [mode, P] of [["light", G.LIGHT], ["dark", G.DARK]]) {
   put("app-icon", G.appIconSvg(P, 256));
   put("favicon", G.faviconSvg(P));
 }
+// The menu and tab icons draw in currentColor, so one set serves light and dark.
+mkdirSync(`${root}menu`, { recursive: true });
+for (const id of Object.keys(G.MENU_ICONS)) { writeFileSync(`${root}menu/${id}.svg`, G.menuIcon(id, 20).replace(' class="nico"', "").replace(' aria-hidden="true" focusable="false"', ` role="img" aria-label="${G.MENU_ICONS[id].name}"`)); n++; }
 console.log(`${n} SVGs in ${root}`);

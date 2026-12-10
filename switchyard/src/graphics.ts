@@ -710,3 +710,34 @@ function jointMark(p: Palette, state: string | undefined, x: number): string {
   const col = state === "broken" ? p.status.broken : state === "waiting" ? p.status.running : p.status.skipped;
   return `<path d="M${x - 2} 38 L${x + 2} 42.5 L${x - 2} 47 L${x + 2} 51.5" class="g-joint ${state}" ${so(col, 2)}/>`;
 }
+
+// ── menu icons ─────────────────────────────────────────────────────────────
+
+const mLine = (d: string, w = 1.6) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const mBox = (x: number, y: number, wd: number, h: number, r: number, w = 1.6) => `<rect x="${x}" y="${y}" width="${wd}" height="${h}" rx="${r}" fill="none" stroke="currentColor" stroke-width="${w}"/>`;
+const mDot = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor"/>`;
+
+/**
+ * The dashboard's menu and tab icons: a piece of the railway per page, 20x20 line drawings in currentColor,
+ * so they take the text colour (and the accent when active) wherever they sit.
+ */
+export const MENU_ICONS: Record<string, { name: string; means: string; body: string }> = {
+  home: { name: "Home", means: "the station", body: mLine("M2.5 9 10 3.5 17.5 9") + mBox(4.5, 8.5, 11, 8.5, 1) + mLine("M8.5 17v-4h3v4") + mDot(10, 7.6, 1.1) },
+  runs: { name: "Runs", means: "the departures board over the track", body: mBox(3, 3, 14, 9, 2) + `<path d="M8.5 5.4v4.2l3.6-2.1z" fill="currentColor"/>` + mLine("M2.5 15h15M2.5 17.5h15M5 15v2.5M10 15v2.5M15 15v2.5", 1.25) },
+  failures: { name: "Failures", means: "a broken coupling", body: mLine("M2.5 10H5") + mBox(5, 7.5, 3.6, 5, 1.2) + mBox(11.4, 7.5, 3.6, 5, 1.2) + mLine("M15 10h2.5") + mLine("M10 3.5v2M7.3 4.6l1 1.4M12.7 4.6l-1 1.4", 1.25) },
+  advisor: { name: "Advisor", means: "a signal", body: mLine("M10 11.5v6M7 17.5h6") + mBox(6.5, 2.5, 7, 9, 3.5) + mDot(10, 5.3, 1.3) + `<circle cx="10" cy="8.8" r="1.3" fill="none" stroke="currentColor" stroke-width="1.25"/>` },
+  analytics: { name: "Analytics", means: "the yard's tally", body: mLine("M2.5 17.5h15") + mLine("M5.5 17.5V10M10 17.5V5.5M14.5 17.5V8", 3) },
+  trains: { name: "Trains", means: "a train front", body: mBox(4, 2.5, 12, 12.5, 3.5) + mLine("M6.5 5.5h7v3.5h-7z", 1.25) + mDot(7.2, 12, 0.9) + mDot(12.8, 12, 0.9) + mLine("M7 15l-2 2.5M13 15l2 2.5") },
+  pages: { name: "Page objects", means: "stacked cars", body: mBox(5, 2.5, 12, 4, 1.2, 1.25) + mBox(3, 8, 14, 4, 1.2) + mBox(3, 13.5, 14, 4, 1.2) },
+  cars: { name: "Cars", means: "one car on its wheels", body: mBox(2.5, 5, 15, 8.5, 2) + mLine("M2.5 10.5h15", 1.25) + `<circle cx="6" cy="15.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14" cy="15.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/>` },
+  handoffs: { name: "Handoffs", means: "a coupling that held", body: mLine("M2.5 10H5") + mBox(5, 7.5, 3.8, 5, 1.2) + mBox(11.2, 7.5, 3.8, 5, 1.2) + mLine("M15 10h2.5M8.8 10h2.4", 2) },
+  design: { name: "Design", means: "the set square", body: mLine("M3.5 16.5V3.5l13 13z") + mLine("M7 13V11.5l1.5 1.5z", 1.25) + mLine("M3.5 7h1.8M3.5 10h1.8M3.5 13h1.2", 1.25) },
+  clusters: { name: "Clusters", means: "cars shunted together", body: mBox(2.5, 11, 6.5, 6.5, 1.5) + mBox(11, 11, 6.5, 6.5, 1.5) + mBox(6.75, 2.5, 6.5, 6.5, 1.5) },
+  flaky: { name: "Flaky", means: "the points, going one way or the other", body: mLine("M2.5 10h5.5c3 0 4-5 7-5h2.5M8 10c3 0 4 5 7 5h2.5") + mLine("M15.5 3l2 2-2 2M15.5 13l2 2-2 2", 1.25) },
+};
+
+/** One menu icon as a standalone SVG in currentColor. Unknown ids draw nothing. */
+export function menuIcon(id: string, size = 18): string {
+  const m = MENU_ICONS[id];
+  return m ? `<svg xmlns="http://www.w3.org/2000/svg" class="nico" viewBox="0 0 20 20" width="${size}" height="${size}" aria-hidden="true" focusable="false">${m.body}</svg>` : "";
+}

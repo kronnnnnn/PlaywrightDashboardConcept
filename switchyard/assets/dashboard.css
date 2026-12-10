@@ -300,8 +300,9 @@ svg.rail g:hover > .body, svg.rail g:hover > .knuckle { filter: drop-shadow(0 0 
 .side-nav a:hover, .side-trains a:hover { background: var(--hover); }
 .side-nav a.on, .side-trains a.on { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
 .side-nav .ni { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--text-secondary); }
-.nico .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.nico .ln.thin { stroke-width: 1.25; } .nico .ln.wide { stroke-width: 3; } .nico .dot { fill: currentColor; }
+.nico { display: block; }
+.tabs .ni { width: 16px; height: 16px; display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -3px; color: var(--text-secondary); }
+.tabs .ni .nico { width: 16px; height: 16px; } .tabs a.on .ni { color: var(--accent); }
 .side-nav a.on .ni { color: var(--accent); }
 .pill-n { margin-left: auto; background: var(--critical); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 0 7px; line-height: 18px; }
 .side-h { margin: 14px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }

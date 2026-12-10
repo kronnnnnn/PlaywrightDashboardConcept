@@ -80,8 +80,8 @@ with a bottom rule.
 
 **Sidebar**, top to bottom: the logo mark (30px, section 9) + "Switchyard" + yard name; search box
 (Ctrl/⌘+K focuses it; typing filters the current Runs, Failures or Analytics page, or jumps to Runs from anywhere else); nav items, each with
-a drawn 18px line icon, a piece of the railway in the text colour (accent when active; `NAV_ICON` in
-`dashboard.js`): Home (a station), Runs (a departures board over the track), Failures (a broken
+a drawn 18px line icon, a piece of the railway in the text colour (accent when active; `MENU_ICONS` /
+`menuIcon()` in `graphics.ts`, handed to the page as `#sy-icons` and also used on the tabs): Home (a station), Runs (a departures board over the track), Failures (a broken
 coupling; red count pill of open clusters), Advisor (a signal; accent pill: recommendations not
 dismissed, design checks excluded), Analytics (tally bars), Trains (a train front), Page objects
 (stacked cars). Then "Trains (n)", one row
@@ -168,7 +168,7 @@ these three pages.
    The first broken or failed visit is selected when the page opens.
 
 ### Failures (`#/failures`, `#/failures/flaky`) — `screenshots/failures-open.png`, `flaky.png`
-Filter card, then underlined tabs **◈ Clusters (n)** / **⇄ Flaky (n)**, then one flush card
+Filter card, then underlined tabs **Clusters (n)** (cars shunted together) / **Flaky (n)** (the points), each with its 16px menu icon, then one flush card
 with an explanatory line at the top.
 - **Cluster row:** ▸/▾ · "Cluster #n" · run-count tag · Open (orange) or Resolved (green) tag ·
   badge + `train › car › step` · "last … · first …" on the right; the error in monospace
@@ -194,7 +194,7 @@ rail diagram.
    the pass-rate colours; median), Failures (open clusters · flaky cars, both links), Requests
    (the MCP policy). Right: **Run trend**, a stacked bar per run for the last 30 runs (cars passed
    / broken / failed / didn't run), labelled by run number, each bar a link.
-2. Tabs: ▷ Runs (n) · ▦ Cars (n) · ⚠ Failures (n) · ⇢ Handoffs · ◇ Design.
+2. Tabs, each with its 16px menu icon: Runs (n) (departures board) · Cars (n) (one car) · Failures (n) (broken coupling) · Handoffs (a coupling that held) · Design (set square).
    - Runs: Duration history (one dot per run, coloured by result, each a link) beside the 8
      latest runs as compact feed rows.
    - Cars: a table (car · last 20 squares · visits · passed · broken in · failed · median · p95
@@ -387,7 +387,7 @@ each wheel, a headlight glow and a tail light glow.
 
 Every drawing is generated from code, so the dashboard, the docs and the exported files are
 the same drawing. `node tools/export-graphics.mjs` writes the SVGs (light and dark) to
-`assets/graphics/`; `node tools/gallery.mjs OUT.html` builds the gallery page (every drawing,
+`assets/graphics/` (the twelve menu icons, in currentColor, to `assets/graphics/menu/`); `node tools/gallery.mjs OUT.html` builds the gallery page (every drawing,
 a Copy SVG button on each).
 
 A car's **shape and glyph** come from its system's category (`src/systems.ts`); its **panel
